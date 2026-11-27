@@ -292,6 +292,13 @@ impl Allocator {
     ///    allocation is freed before the error is returned, as [`Allocator::free`] frees
     ///    it, so a block allocated for it is freed with `vkFreeMemory` or kept empty. It
     ///    is returned at once, without trying another memory type.
+    ///    [`AllocationCreateDesc::new`] sets [`AllocationCreateDesc::mapped`] to `true`
+    ///    for a location whose memory is always `HOST_VISIBLE`, so these errors apply to
+    ///    a description made by it for
+    ///    [`MemoryLocation::CpuToGpu`](crate::MemoryLocation::CpuToGpu),
+    ///    [`MemoryLocation::GpuToCpu`](crate::MemoryLocation::GpuToCpu) or a
+    ///    [`MemoryLocation::Custom`](crate::MemoryLocation::Custom) location that
+    ///    requires `HOST_VISIBLE`.
     ///
     /// The first two are returned before any Vulkan call. No allocation is left when an
     /// error is returned, but the empty blocks of a heap in which `vkAllocateMemory` ran
@@ -349,7 +356,13 @@ impl Allocator {
     ///   allocation must not be mapped if its memory type belongs to a heap with
     ///   `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT`: neither by this call, through
     ///   [`AllocationCreateDesc::mapped`], nor later (see the safety sections of the
-    ///   mapping functions).
+    ///   mapping functions). [`AllocationCreateDesc::new`] sets
+    ///   [`AllocationCreateDesc::mapped`] to `true` for
+    ///   [`MemoryLocation::CpuToGpu`](crate::MemoryLocation::CpuToGpu),
+    ///   [`MemoryLocation::GpuToCpu`](crate::MemoryLocation::GpuToCpu) and a
+    ///   [`MemoryLocation::Custom`](crate::MemoryLocation::Custom) location that requires
+    ///   `HOST_VISIBLE`, so a description made by it for one of these locations needs it
+    ///   set to `false` when the allocation can be placed in such a heap.
     /// - The resources bound to the returned allocation must be protected resources if
     ///   its memory type has `PROTECTED`, and must not be if it does not
     ///   ([`Allocation::memory_properties`] tells). A location that only prefers

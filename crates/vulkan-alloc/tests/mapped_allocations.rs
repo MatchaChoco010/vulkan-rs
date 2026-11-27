@@ -633,6 +633,283 @@ fn a_mapping_whose_address_does_not_fit_in_a_pointer_undoes_the_allocation() {
     assert_eq!(fake.misuse(), Vec::<String>::new());
 }
 
+fn xorshift(seed: u64) -> impl FnMut() -> u64 {
+    let mut state = seed;
+    move || {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LocationClass {
+    GpuOnly,
+    CpuToGpu,
+    GpuToCpu,
+    CustomRequiringHostVisible,
+    CustomNotRequiringHostVisible,
+}
+
+const LOCATION_CLASSES: [LocationClass; 5] = [
+    LocationClass::GpuOnly,
+    LocationClass::CpuToGpu,
+    LocationClass::GpuToCpu,
+    LocationClass::CustomRequiringHostVisible,
+    LocationClass::CustomNotRequiringHostVisible,
+];
+
+impl LocationClass {
+    fn of(location: MemoryLocation) -> Self {
+        match location {
+            MemoryLocation::GpuOnly => Self::GpuOnly,
+            MemoryLocation::CpuToGpu => Self::CpuToGpu,
+            MemoryLocation::GpuToCpu => Self::GpuToCpu,
+            MemoryLocation::Custom { required, .. } => {
+                if required.as_raw() & VISIBLE.as_raw() != 0 {
+                    Self::CustomRequiringHostVisible
+                } else {
+                    Self::CustomNotRequiringHostVisible
+                }
+            }
+        }
+    }
+
+    fn index(self) -> usize {
+        self as usize
+    }
+
+    fn memory_is_always_host_visible(self) -> bool {
+        match self {
+            Self::CpuToGpu | Self::GpuToCpu | Self::CustomRequiringHostVisible => true,
+            Self::GpuOnly | Self::CustomNotRequiringHostVisible => false,
+        }
+    }
+}
+
+fn some_of(flags: &[vk::MemoryPropertyFlags], bits: u64) -> vk::MemoryPropertyFlags {
+    flags
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| bits & (1 << index) != 0)
+        .fold(vk::MemoryPropertyFlags::empty(), |all, (_, &flag)| {
+            all | flag
+        })
+}
+
+fn random_location(next: &mut impl FnMut() -> u64, any_bit: bool) -> MemoryLocation {
+    let known = [LOCAL, VISIBLE, COHERENT, CACHED];
+    match next() % 7 {
+        0 => MemoryLocation::GpuOnly,
+        1 => MemoryLocation::CpuToGpu,
+        2 => MemoryLocation::GpuToCpu,
+        3 | 4 if any_bit => MemoryLocation::custom(
+            vk::MemoryPropertyFlags::from_raw(next() as u32),
+            vk::MemoryPropertyFlags::from_raw(next() as u32),
+        ),
+        _ => MemoryLocation::custom(some_of(&known, next() & next()), some_of(&known, next())),
+    }
+}
+
+#[test]
+fn an_allocation_described_by_new_for_host_access_can_be_written_and_read_as_returned() {
+    for location in [MemoryLocation::CpuToGpu, MemoryLocation::GpuToCpu] {
+        let fake = FakeDevice::new();
+        let mut allocator = fake.allocator();
+        let requirements = vk::MemoryRequirements {
+            size: 300,
+            alignment: 16,
+            memory_type_bits: u32::MAX,
+        };
+        unsafe {
+            let mut allocation = allocator
+                .allocate(AllocationCreateDesc::new(requirements, location, true))
+                .unwrap();
+            assert!(
+                allocation.mapped_ptr().is_some(),
+                "{location:?}: mapped_ptr() of an allocation made from AllocationCreateDesc::new \
+                 with nothing added is None"
+            );
+            assert_eq!(
+                fake.calls().map,
+                1,
+                "{location:?}: vkMapMemory calls of allocate"
+            );
+            let written = allocation
+                .mapped_slice_mut()
+                .unwrap_or_else(|| panic!("{location:?}: mapped_slice_mut() is None"));
+            assert_eq!(written.len() as u64, 300);
+            for (index, byte) in written.iter_mut().enumerate() {
+                *byte = (index as u8) ^ 0xa5;
+            }
+            let expected = (0..300usize)
+                .map(|index| (index as u8) ^ 0xa5)
+                .collect::<Vec<_>>();
+            assert_eq!(
+                allocation.mapped_slice(),
+                Some(expected.as_slice()),
+                "{location:?}: mapped_slice() after writing through mapped_slice_mut()"
+            );
+            assert_eq!(
+                fake.bytes(allocation.memory(), allocation.offset(), allocation.size()),
+                Some(expected),
+                "{location:?}: the device memory after writing through mapped_slice_mut()"
+            );
+            allocator.free(allocation).unwrap();
+        }
+        assert_eq!(fake.calls().unmap, 1, "{location:?}: vkUnmapMemory calls");
+        drop(allocator);
+        assert_eq!(fake.misuse(), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn new_asks_for_a_mapping_exactly_when_the_memory_of_the_location_is_always_host_visible() {
+    let mut next = xorshift(0x9e37_79b9_7f4a_7c15);
+    let mut seen = [0usize; LOCATION_CLASSES.len()];
+    for _ in 0..7000 {
+        let location = random_location(&mut next, true);
+        let class = LocationClass::of(location);
+        let requirements = vk::MemoryRequirements {
+            size: next(),
+            alignment: next(),
+            memory_type_bits: next() as u32,
+        };
+        for linear in [true, false] {
+            assert_eq!(
+                AllocationCreateDesc::new(requirements, location, linear).mapped,
+                class.memory_is_always_host_visible(),
+                "mapped of a description made by new for {location:?}, linear {linear}, size {}, \
+                 alignment {}, memory type bits {:#b}",
+                requirements.size,
+                requirements.alignment,
+                requirements.memory_type_bits
+            );
+        }
+        seen[class.index()] += 1;
+    }
+    println!("descriptions made for each of {LOCATION_CLASSES:?}: {seen:?}");
+    assert!(
+        seen.iter().all(|&count| count >= 500),
+        "descriptions made for each of {LOCATION_CLASSES:?}: {seen:?}"
+    );
+}
+
+#[test]
+fn an_allocation_described_by_new_is_mapped_exactly_when_its_location_is_always_host_visible() {
+    let mut next = xorshift(0xbb67_ae85_84ca_a73b);
+    let mut mapped = [0usize; LOCATION_CLASSES.len()];
+    let mut unmapped_in_host_visible_memory = [0usize; LOCATION_CLASSES.len()];
+    let mut unmapped_in_other_memory = [0usize; LOCATION_CLASSES.len()];
+    let mut refused = 0usize;
+    for case in 0..4000 {
+        let types = (0..1 + next() % 5)
+            .map(|_| KINDS[(next() % KINDS.len() as u64) as usize])
+            .collect::<Vec<_>>();
+        let location = random_location(&mut next, false);
+        let class = LocationClass::of(location);
+        let expected = class.memory_is_always_host_visible();
+        let memory_type_bits = (next() | next()) as u32 & ((1 << types.len()) - 1);
+        let linear = next().is_multiple_of(2);
+        let desc = AllocationCreateDesc::new(
+            vk::MemoryRequirements {
+                size: 1 + next() % 1500,
+                alignment: 16,
+                memory_type_bits,
+            },
+            location,
+            linear,
+        );
+        let context = format!(
+            "case {case}: {location:?} in the memory types {types:?}, allowed \
+             {memory_type_bits:#b}"
+        );
+        let allowed = types.iter().enumerate().any(|(index, flags)| {
+            memory_type_bits & (1 << index) != 0 && flags.contains(required_flags(location))
+        });
+
+        let mut run = Run::new(&types);
+        let result = unsafe { run.allocator.allocate(desc) };
+        let calls = run.fake.calls();
+        if !allowed {
+            assert_eq!(
+                result,
+                Err(AllocationError::NoCompatibleMemoryType),
+                "{context}"
+            );
+            assert_eq!(calls.map, 0, "{context}: vkMapMemory calls");
+            refused += 1;
+            continue;
+        }
+        let allocation = result.unwrap_or_else(|error| panic!("{context}: {error:?}"));
+        let host_visible = allocation.memory_properties().contains(VISIBLE);
+        assert_eq!(
+            allocation.mapped_ptr().is_some(),
+            expected,
+            "{context}: whether the allocation, placed in memory with {:?}, is returned mapped",
+            allocation.memory_properties()
+        );
+        assert_eq!(
+            calls.map,
+            usize::from(expected),
+            "{context}: vkMapMemory calls of allocate"
+        );
+        assert_eq!(
+            run.fake.memory_objects()[&allocation.memory()].mapped,
+            expected,
+            "{context}: whether the memory is mapped"
+        );
+        assert_eq!(
+            allocation
+                .mapped_ptr()
+                .map(|pointer| pointer.as_ptr() as usize),
+            run.expected_pointer(&allocation).filter(|_| expected),
+            "{context}: mapped_ptr()"
+        );
+        assert_eq!(
+            unsafe { allocation.mapped_slice() }.map(<[u8]>::len),
+            expected.then_some(allocation.size() as usize),
+            "{context}: the length of mapped_slice()"
+        );
+        match (expected, host_visible) {
+            (true, true) => mapped[class.index()] += 1,
+            (true, false) => panic!("{context}: the location gave memory that is not host-visible"),
+            (false, true) => unmapped_in_host_visible_memory[class.index()] += 1,
+            (false, false) => unmapped_in_other_memory[class.index()] += 1,
+        }
+        unsafe { run.allocator.free(allocation) }
+            .unwrap_or_else(|error| panic!("{context}: free: {error:?}"));
+        assert_eq!(
+            run.fake.calls().unmap,
+            usize::from(expected),
+            "{context}: vkUnmapMemory calls of free"
+        );
+        assert_eq!(run.fake.misuse(), Vec::<String>::new(), "{context}");
+    }
+    for class in LOCATION_CLASSES {
+        let counts = (
+            mapped[class.index()],
+            unmapped_in_host_visible_memory[class.index()],
+            unmapped_in_other_memory[class.index()],
+        );
+        println!("{class:?}: {counts:?} (mapped, unmapped in host-visible memory, in other)");
+        let reached = if class.memory_is_always_host_visible() {
+            counts.0 >= 100 && counts.1 == 0 && counts.2 == 0
+        } else {
+            counts.0 == 0 && counts.1 >= 100 && counts.2 >= 100
+        };
+        assert!(
+            reached,
+            "{class:?}: {} allocations returned mapped, {} unmapped in host-visible memory, {} \
+             unmapped in other memory",
+            counts.0, counts.1, counts.2
+        );
+    }
+    println!("{refused} refused requests");
+    assert!(refused >= 100, "{refused} refused requests");
+}
+
 #[test]
 fn allocations_are_send_and_sync() {
     fn assert_send_and_sync<T: Send + Sync>() {}
