@@ -675,15 +675,17 @@ fn allocations_made_mapped_hold_what_the_host_writes_and_the_device_copies() {
     unsafe {
         let source = gpu.buffer(vk::BufferUsageFlags::TRANSFER_SRC);
         let destination = gpu.buffer(vk::BufferUsageFlags::TRANSFER_DST);
-        let mapped = |buffer, location| AllocationCreateDesc {
-            mapped: true,
-            ..desc(gpu.device.get_buffer_memory_requirements(buffer), location)
-        };
         let mut upload = allocator
-            .allocate(mapped(source, MemoryLocation::CpuToGpu))
+            .allocate(desc(
+                gpu.device.get_buffer_memory_requirements(source),
+                MemoryLocation::CpuToGpu,
+            ))
             .unwrap();
         let mut readback = allocator
-            .allocate(mapped(destination, MemoryLocation::GpuToCpu))
+            .allocate(desc(
+                gpu.device.get_buffer_memory_requirements(destination),
+                MemoryLocation::GpuToCpu,
+            ))
             .unwrap();
         gpu.device
             .bind_buffer_memory(source, upload.memory(), upload.offset())
