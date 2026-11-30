@@ -675,13 +675,22 @@ mod tests {
     use super::*;
     use crate::test_support::{registry, structure};
     use std::collections::BTreeMap;
-    use vulkan_registry::{DocItem, DocItemOutsidePages, DocTable, Docs, Enum, EnumField};
+    use vulkan_registry::{
+        DocAttribute, DocItem, DocItemOutsidePages, DocTable, Docs, Enum, EnumField,
+    };
 
     fn docs() -> Docs {
         Docs {
             commit: "000000000000".to_string(),
             anchors: BTreeMap::new(),
-            attributes: [("times".to_string(), "×".to_string())].into(),
+            attributes: [(
+                "times".to_string(),
+                DocAttribute {
+                    value: "×".to_string(),
+                    quotes: false,
+                },
+            )]
+            .into(),
             titles: BTreeMap::new(),
             pages: vec![
                 DocPage {
@@ -1857,6 +1866,91 @@ mod tests {
         "",
         "  * [[things-partial]] a thing",
     ];
+
+    #[test]
+    fn the_dump_says_for_each_attribute_whether_asciidoctor_substitutes_the_quotes_in_its_value() {
+        let attributes = [
+            ":ibit: _i_",
+            ":YCbCr: pass:q[Y′C~B~C~R~]",
+            ":both: pass:q,r[_q_]",
+            ":normal: pass:n[_n_]",
+            ":plus: pass:[+ ]",
+            ":special: pass:c[_c_]",
+        ]
+        .join("\n");
+        let specification = SPECIFICATION.join("\n").replacen(
+            "FILE config/attribs.adoc",
+            &format!("FILE config/attribs.adoc\n{attributes}"),
+            1,
+        );
+        let Some(docs) = dumped_from(&[&specification], &[]) else {
+            return;
+        };
+        let docs = docs.unwrap_or_else(|error| panic!("{error}"));
+        let attribute = |name: &str, value: &str, quotes: bool| {
+            let value = value.to_string();
+            (name.to_string(), DocAttribute { value, quotes })
+        };
+        assert_eq!(
+            docs.attributes,
+            [
+                attribute("YCbCr", "Y′C~B~C~R~", true),
+                attribute("both", "_q_", true),
+                attribute("ibit", "_i_", false),
+                attribute("normal", "_n_", true),
+                attribute("plus", "+ ", false),
+                attribute("special", "_c_", false),
+            ]
+            .into(),
+            "a plain value is read after the quotes of the text that refers to it, a passthrough with `q` or `n` substitutes the quotes in its value"
+        );
+    }
+
+    #[test]
+    fn the_dump_stops_at_an_attribute_of_the_sources_whose_value_has_quote_marks() {
+        let reference = "  * pname:bias is clamped.";
+        for (value, stops) in [
+            ("_a_", true),
+            ("*a*", true),
+            ("a`b", true),
+            ("a#b", true),
+            ("a^b", true),
+            ("a~b", true),
+            ("_a", true),
+            ("a_", true),
+            ("vulkan_core.h", false),
+            ("a+b", false),
+        ] {
+            let specification = SPECIFICATION.join("\n");
+            assert_eq!(specification.matches(reference).count(), 1);
+            let specification = specification.replacen(
+                reference,
+                &format!(":mark: {value}\n\n  * pname:bias is {{mark}} clamped."),
+                1,
+            );
+            let Some(docs) = dumped_from(&[&specification], &[]) else {
+                return;
+            };
+            let message = format!(
+                "RuntimeError: chapters/limits.adoc: the attribute `mark` that the sources set to `{value}` is referenced. Asciidoctor substitutes the quotes before it replaces the reference, so the marks of the value stay text, but this script puts the value into the text, where the generator would read them as quotes"
+            );
+            match stops {
+                true => {
+                    let error = docs.expect_err(&format!("`{value}` is dumped")).to_string();
+                    assert!(error.trim_end().ends_with(&message), "{value}: {error}");
+                }
+                false => {
+                    let docs = docs.unwrap_or_else(|error| panic!("{value}: {error}"));
+                    let page = docs.pages.iter().find(|page| page.name == "VkLimits");
+                    let item = page.and_then(|page| page.items.first()).expect("an item");
+                    assert!(
+                        item.text.contains(&format!("is {value} clamped")),
+                        "{item:?}"
+                    );
+                }
+            }
+        }
+    }
 
     #[test]
     fn the_dump_has_the_page_of_each_anchor_that_a_text_names_and_the_title_of_each_that_has_one() {

@@ -46,7 +46,7 @@ impl Registry {
 pub struct Docs {
     pub commit: String,
     pub anchors: BTreeMap<String, String>,
-    pub attributes: BTreeMap<String, String>,
+    pub attributes: BTreeMap<String, DocAttribute>,
     pub titles: BTreeMap<String, String>,
     pub pages: Vec<DocPage>,
     pub tables: Vec<DocTable>,
@@ -64,6 +64,12 @@ impl Docs {
     pub fn from_json(json: &str) -> serde_json::Result<Self> {
         serde_json::from_str(json)
     }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+pub struct DocAttribute {
+    pub value: String,
+    pub quotes: bool,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]

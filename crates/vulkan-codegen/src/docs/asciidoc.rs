@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+use vulkan_registry::DocAttribute;
+
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Link {
     Type,
@@ -86,7 +88,7 @@ const SPEC_MACROS: &[(&str, Argument, Rendering)] = &[
 const UNSUPPORTED_MACROS: &[&str] = &["footnote", "image", "xref", "stem", "anchor", "pass"];
 
 pub(crate) struct Converter<'a> {
-    pub(crate) attributes: &'a BTreeMap<String, String>,
+    pub(crate) attributes: &'a BTreeMap<String, DocAttribute>,
     pub(crate) titles: &'a BTreeMap<String, String>,
     pub(crate) section: &'a dyn Fn(&str) -> Option<String>,
     pub(crate) resolve: &'a dyn Fn(Link, &str) -> Option<String>,
@@ -688,11 +690,17 @@ impl Converter<'_> {
                 .unwrap_or(after.len());
             if name_len > 0 && after[name_len..].starts_with('}') {
                 let name = &after[..name_len];
-                let value = self
+                let attribute = self
                     .attributes
                     .get(name)
                     .ok_or_else(|| Unsupported::Attribute(name.to_string()))?;
-                out.push_str(&quoted(value)?);
+                if attribute.value.chars().any(is_reserved) {
+                    return Err(Unsupported::Markup(RESERVED));
+                }
+                match attribute.quotes {
+                    true => out.push_str(&quoted(&attribute.value)?),
+                    false => out.push_str(&attribute.value),
+                }
                 rest = &after[name_len + 1..];
             } else {
                 out.push('{');
@@ -1024,10 +1032,18 @@ mod tests {
     }
 
     fn convert(text: &str) -> Converted {
+        let attribute = |name: &str, value: &str, quotes: bool| {
+            let value = value.to_string();
+            (name.to_string(), DocAttribute { value, quotes })
+        };
         let attributes = BTreeMap::from([
-            ("times".to_string(), "×".to_string()),
-            ("YCbCr".to_string(), "Y′C~B~C~R~".to_string()),
-            ("plus".to_string(), "+ ".to_string()),
+            attribute("times", "×", false),
+            attribute("YCbCr", "Y′C~B~C~R~", true),
+            attribute("plus", "+ ", false),
+            attribute("ibit", "_i_", false),
+            attribute("texture-bold-tex", "\"`**tex**ture`\"", false),
+            attribute("ExecutionMode", "code:Execution code:Mode", false),
+            attribute("reserved", "a \u{E000} b", false),
         ]);
         let titles = BTreeMap::from([("clears-values".to_string(), "Clear Values".to_string())]);
         let resolve = |link: Link, name: &str| match (link, name) {
@@ -1221,6 +1237,27 @@ mod tests {
         assert_eq!(
             convert("{maxBlockSize} bytes"),
             Err(Unsupported::Attribute("maxBlockSize".to_string()))
+        );
+    }
+
+    #[test]
+    fn quotes_are_read_only_in_an_attribute_value_whose_quotes_asciidoctor_substitutes() {
+        assert_eq!(
+            markdown("{YCbCr} and the {ibit} bit"),
+            "Y′C<sub>B</sub>C<sub>R</sub> and the \\_i\\_ bit"
+        );
+        assert_eq!(
+            markdown("a {texture-bold-tex} b"),
+            "a \"\\`\\*\\*tex\\*\\*ture\\`\" b"
+        );
+        assert_eq!(
+            markdown("*{ibit}* and {ExecutionMode}"),
+            "**\\_i\\_** and `Execution` `Mode`",
+            "the quotes around a reference are read, and the macros in a value"
+        );
+        assert_eq!(
+            convert("a {reserved} b"),
+            Err(Unsupported::Markup(RESERVED))
         );
     }
 

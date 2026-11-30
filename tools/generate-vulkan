@@ -635,7 +635,9 @@ SPEC_SECTION_TITLE = re.compile(r"^=+ +(\S.*?)\s*$")
 SPEC_BLOCK_TITLE = re.compile(r"^\.([^\s.].*?)\s*$")
 SPEC_IMAGE_TITLE = re.compile(r"^image::.*\btitle=\"([^\"]+)\"")
 SPEC_BARE_REFERENCE = re.compile(r"<<([\w.-]+)>>")
-SPEC_PASSTHROUGH = re.compile(r"^pass:\w*\[(.*)\]$")
+SPEC_PASSTHROUGH = re.compile(r"^pass:([a-z]+(?:,[a-z-]+)*)?\[(.*)\]$")
+SPEC_QUOTES_SUBSTITUTIONS = {"q", "quotes", "n", "normal"}
+SPEC_QUOTE_MARK = re.compile(r"[*`#^~]|(?<![^\W_])_|_(?![^\W_])")
 SPEC_TABLE_DELIMITER = re.compile(r"^\|={3,}\s*$")
 SPEC_BLOCK_HEADER = re.compile(r"^(?:\[.*\]|\.[^\s.].*)\s*$")
 SPEC_INCLUDE_GENERATED = re.compile(r"^include::\{generated\}/([^\[]+)\[\]\s*$")
@@ -918,7 +920,19 @@ def spec_lines(
         generated = {}
 
     def replace(reference):
-        return local_attributes.get(reference.group(1), reference.group(0))
+        name = reference.group(1)
+        if name not in local_attributes:
+            return reference.group(0)
+        value = local_attributes[name]
+        if SPEC_QUOTE_MARK.search(value):
+            file = path.relative_to(DOCS) if path.is_relative_to(DOCS) else path
+            raise RuntimeError(
+                f"{file}: the attribute `{name}` that the sources set to `{value}` is "
+                "referenced. Asciidoctor substitutes the quotes before it replaces the "
+                "reference, so the marks of the value stay text, but this script puts the "
+                "value into the text, where the generator would read them as quotes"
+            )
+        return value
 
     conditions: list[bool] = []
     in_region = tag is None
@@ -1274,15 +1288,24 @@ def spec_items_outside_pages(
     return items
 
 
-def spec_attributes(defined: set[str]) -> dict[str, str]:
-    """The text replacements (`{times}` and the like) that the specification defines."""
+def spec_attributes(defined: set[str]) -> dict[str, dict]:
+    """The text replacements (`{times}` and the like) that the specification defines: the
+    value and whether Asciidoctor substitutes the quotes in it. It does in the value of a
+    passthrough with the quotes or the normal substitutions (`pass:q[...]`). The quotes of
+    the text that refers to an attribute are substituted before the reference is replaced,
+    so the marks of any other value are text."""
     attributes = {}
     for line in spec_lines(DOCS / "config" / "attribs.adoc", defined):
         entry = SPEC_ATTRIBUTE_ENTRY.match(line)
         if entry:
             name, _, value = entry.groups()
             passthrough = SPEC_PASSTHROUGH.match(value)
-            attributes[name] = passthrough.group(1) if passthrough else value
+            if passthrough:
+                substitutions = (passthrough.group(1) or "").split(",")
+                quotes = not SPEC_QUOTES_SUBSTITUTIONS.isdisjoint(substitutions)
+                attributes[name] = {"value": passthrough.group(2), "quotes": quotes}
+            else:
+                attributes[name] = {"value": value, "quotes": False}
     return attributes
 
 

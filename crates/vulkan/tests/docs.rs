@@ -605,6 +605,7 @@ struct Specification {
     tables_with_includes_not_read: Vec<TableNotRead>,
     extensions: BTreeSet<String>,
     attributes: BTreeMap<String, String>,
+    attributes_with_quotes: BTreeSet<String>,
     titles: BTreeMap<String, String>,
     anchors: BTreeMap<String, BTreeSet<String>>,
     published: BTreeSet<String>,
@@ -617,6 +618,8 @@ struct Markup {
     anchor: Regex,
     cross_reference: Regex,
     attribute_reference: Regex,
+    unconstrained_emphasis: Regex,
+    emphasis: Regex,
     not_replaced: Regex,
     spaced_dash: Regex,
     replacements: Vec<(Regex, &'static str)>,
@@ -687,8 +690,10 @@ impl Markup {
             anchor: regex(r"\[\[[^\]]*\]\]"),
             cross_reference: regex(r"(?s)<<([\w#/.:{][^,]*?)(?:,(.*?))?>>"),
             attribute_reference: regex(r"\{([\w-]+)\}"),
+            unconstrained_emphasis: regex(r"(?s)__(.+?)__"),
+            emphasis: regex(r"(?ms)(^|[^\w;:}])_(\S|\S.*?\S)_(\W|$)"),
             not_replaced: regex(
-                r"(?s)latexmath:\[.*?[^\\]\]|(?:^|[^\w;:\\])(\+\S(?:.*?\S)?\+)(?:\W|$)|\b(?:pname|ptext):[\w*]+(?:(?:\.|->)[\w*]+)*",
+                r"(?s)(?:\A|\n)(?:\+{4}[ \t]*\n.*?\n\+{4}|-{4,}[ \t]*\n.*?\n-{4,})[ \t]*(?:\n|\z)|latexmath:\[.*?[^\\]\]|(?:^|[^\w;:\\])(\+\S(?:.*?\S)?\+)(?:\W|$)|\b(?:pname|ptext):[\w*]+(?:(?:\.|->)[\w*]+)*",
             ),
             spaced_dash: regex(r"(?m)(^| |\n)--( |\n|$)"),
             replacements: vec![
@@ -1281,11 +1286,13 @@ impl Specification {
             &mut attributes,
             &mut configuration,
         );
-        let passthrough = regex(r"^pass:\w*\[(.*)\]$");
-        for value in attributes.values_mut() {
-            if let Some(inner) = passthrough.captures(value) {
-                *value = inner[1].to_string();
+        let mut attributes_with_quotes = BTreeSet::new();
+        for (name, value) in attributes.iter_mut() {
+            let (inner, quotes) = attribute_value(value);
+            if quotes {
+                attributes_with_quotes.insert(name.clone());
             }
+            *value = inner;
         }
         let extensions = sources
             .defined
@@ -1307,6 +1314,7 @@ impl Specification {
             tables_with_includes_not_read,
             extensions,
             attributes,
+            attributes_with_quotes,
             titles,
             anchors: defined_anchors,
             published,
@@ -1721,13 +1729,15 @@ impl Specification {
                         .unwrap_or_else(|| r[1].to_string()),
                 }
             });
+        let text = self.outside_formulas(&text, |text| self.without_emphasis(text));
         let text = markup
             .attribute_reference
-            .replace_all(&text, |r: &Captures<'_>| {
-                self.attributes
-                    .get(&r[1])
-                    .cloned()
-                    .unwrap_or_else(|| r[0].to_string())
+            .replace_all(&text, |r: &Captures<'_>| match self.attributes.get(&r[1]) {
+                Some(value) if self.attributes_with_quotes.contains(&r[1]) => {
+                    self.without_emphasis(value)
+                }
+                Some(value) => value.clone(),
+                None => r[0].to_string(),
             });
         let text = self.replaced(&text);
         let text = markup.labelled_url.replace_all(&text, |r: &Captures<'_>| {
@@ -1742,18 +1752,35 @@ impl Specification {
     }
 
     fn replaced(&self, text: &str) -> String {
-        let markup = &self.markup;
+        self.outside_formulas(text, |text| self.replaced_everywhere(text))
+    }
+
+    fn outside_formulas(&self, text: &str, change: impl Fn(&str) -> String) -> String {
         let mut out = String::with_capacity(text.len());
         let mut end = 0;
-        for kept in markup.not_replaced.captures_iter(text) {
+        for kept in self.markup.not_replaced.captures_iter(text) {
             let kept = kept
                 .get(1)
                 .unwrap_or_else(|| kept.get(0).expect("the match"));
-            out.push_str(&self.replaced_everywhere(&text[end..kept.start()]));
+            out.push_str(&change(&text[end..kept.start()]));
             out.push_str(kept.as_str());
             end = kept.end();
         }
-        out.push_str(&self.replaced_everywhere(&text[end..]));
+        out.push_str(&change(&text[end..]));
+        out
+    }
+
+    fn without_emphasis(&self, text: &str) -> String {
+        let text = self.markup.unconstrained_emphasis.replace_all(text, "$1");
+        let mut out = String::with_capacity(text.len());
+        let (mut copied, mut from) = (0, 0);
+        while let Some(found) = self.markup.emphasis.captures_at(&text, from) {
+            let group = |index: usize| found.get(index).expect("a group of the emphasis");
+            out.push_str(&text[copied..group(1).end()]);
+            out.push_str(group(2).as_str());
+            (copied, from) = (group(3).start(), group(3).start());
+        }
+        out.push_str(&text[copied..]);
         out
     }
 
@@ -2220,11 +2247,59 @@ fn generated_words(markdown: &str) -> String {
         rest = &after[after.find(')').map_or(after.len(), |close| close + 1)..];
     }
     text.push_str(rest);
-    text = text.replace("\\_", "_");
+    text = without_markdown_emphasis(&text).replace("\\_", "_");
     for tag in ["<sub>", "</sub>", "<sup>", "</sup>"] {
         text = text.replace(tag, " ");
     }
     words(&text)
+}
+
+fn attribute_value(entry: &str) -> (String, bool) {
+    let passthrough = regex(r"^pass:([a-z]+(?:,[a-z-]+)*)?\[(.*)\]$");
+    let Some(inner) = passthrough.captures(entry) else {
+        return (entry.to_string(), false);
+    };
+    let substitutions = inner
+        .get(1)
+        .map_or("", |substitutions| substitutions.as_str());
+    let quotes = substitutions
+        .split(',')
+        .any(|substitution| matches!(substitution, "q" | "quotes" | "n" | "normal"));
+    (inner[2].to_string(), quotes)
+}
+
+fn without_markdown_emphasis(markdown: &str) -> String {
+    let chars = markdown.chars().collect::<Vec<_>>();
+    let alphanumeric = |at: Option<&char>| at.is_some_and(|c| c.is_alphanumeric());
+    let mut out = String::with_capacity(markdown.len());
+    let mut at = 0;
+    while at < chars.len() {
+        let c = chars[at];
+        if c == '\\' && at + 1 < chars.len() {
+            out.push(c);
+            out.push(chars[at + 1]);
+            at += 2;
+            continue;
+        }
+        if c == '`' {
+            let marks = chars[at..].iter().take_while(|c| **c == '`').count();
+            let close = (at + marks..chars.len()).find(|close| {
+                chars[*close..].iter().take_while(|c| **c == '`').count() == marks
+                    && chars.get(close - 1) != Some(&'`')
+            });
+            let end = close.map_or(at + marks, |close| close + marks);
+            out.extend(&chars[at..end]);
+            at = end;
+            continue;
+        }
+        let intraword = alphanumeric(at.checked_sub(1).and_then(|before| chars.get(before)))
+            && alphanumeric(chars.get(at + 1));
+        if c != '_' || intraword {
+            out.push(c);
+        }
+        at += 1;
+    }
+    out
 }
 
 fn squeeze(name: &str) -> String {
@@ -2988,6 +3063,7 @@ impl Generated {
     fn visible(&self, markdown: &str) -> String {
         let text = self.link.replace_all(markdown, "$1");
         let text = self.html_tag.replace_all(&text, "");
+        let text = without_markdown_emphasis(&text);
         let text = self.escape.replace_all(&text, "$1");
         marks_removed(&text)
     }
@@ -4613,6 +4689,7 @@ fn fixture_specification() -> Specification {
         tables_with_includes_not_read: Vec::new(),
         extensions: BTreeSet::new(),
         attributes: BTreeMap::from([("times".to_string(), "×".to_string())]),
+        attributes_with_quotes: BTreeSet::new(),
         titles: BTreeMap::new(),
         anchors: BTreeMap::new(),
         published: BTreeSet::new(),
@@ -9316,4 +9393,65 @@ fn checker_reports_a_reference_to_an_untitled_anchor_that_is_not_the_link_of_its
             "{reference}"
         );
     }
+}
+
+#[test]
+fn an_attribute_value_has_its_quotes_read_only_in_a_passthrough_with_the_quotes() {
+    for (entry, value, quotes) in [
+        ("_i_", "_i_", false),
+        ("pass:q[Y′C~B~C~R~]", "Y′C~B~C~R~", true),
+        ("pass:q,r[_q_]", "_q_", true),
+        ("pass:n[_n_]", "_n_", true),
+        ("pass:[+ ]", "+ ", false),
+        ("pass:c[_c_]", "_c_", false),
+    ] {
+        assert_eq!(
+            attribute_value(entry),
+            (value.to_string(), quotes),
+            "{entry}"
+        );
+    }
+}
+
+#[test]
+fn the_marks_of_an_attribute_value_are_text_unless_asciidoctor_reads_its_quotes() {
+    let mut specification = fixture_specification();
+    let attributes = &mut specification.attributes;
+    attributes.insert("ibit".to_string(), "_i_".to_string());
+    attributes.insert("emphasis".to_string(), "_e_".to_string());
+    specification
+        .attributes_with_quotes
+        .insert("emphasis".to_string());
+    let source = "the {ibit} bit, the {emphasis} bit, _x_ and __y__ but a_b and code:_z";
+    assert_eq!(
+        specification.words(source),
+        words("the _i_ bit, the e bit, x and y but a_b and _z")
+    );
+    for (generated, matches) in [
+        (
+            "the \\_i\\_ bit, the _e_ bit, _x_ and _y_ but a_b and `_z`",
+            true,
+        ),
+        (
+            "the _i_ bit, the _e_ bit, _x_ and _y_ but a_b and `_z`",
+            false,
+        ),
+        (
+            "the \\_i\\_ bit, the \\_e\\_ bit, _x_ and _y_ but a_b and `_z`",
+            false,
+        ),
+        (
+            "the \\_i\\_ bit, the _e_ bit, `_x_` and _y_ but a_b and `_z`",
+            false,
+        ),
+    ] {
+        assert_eq!(
+            generated_words(generated) == specification.words(source),
+            matches,
+            "{generated}"
+        );
+    }
+    assert_eq!(specification.visible("{ibit} and _x_"), "_i_andx");
+    assert_eq!(Generated::new().visible("\\_i\\_ and _x_"), "_i_andx");
+    assert_eq!(Generated::new().visible("_i_ and _x_"), "iandx");
 }

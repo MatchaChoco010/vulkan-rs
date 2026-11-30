@@ -16,82 +16,310 @@
   "samplers-mipLodBias": "chapters/samplers.adoc"
  },
  "attributes": {
-  "DeltaUpper": "Δ",
-  "ExecutionMode": "code:Execution code:Mode",
-  "ExecutionModel": "code:Execution code:Model",
-  "GLSLregistry": "https://github.com/KhronosGroup/GLSL/blob/main/extensions",
-  "GLregistry": "https://registry.khronos.org/OpenGL/extensions",
-  "RGBprime": "R′G′B′",
-  "StorageClass": "code:Storage code:Class",
-  "YCbCr": "Y′C~B~C~R~",
-  "alpha": "α",
-  "beta": "β",
-  "cadsupport": "CAD support",
-  "cdot": "⋅",
-  "core_header": "vulkan_core.h",
-  "d3demulation": "D3D support",
-  "debugging": "Debugging tools",
-  "delta": "δ",
-  "devtools": "Developer tools",
-  "downarrow": "↓",
-  "elem": "∈",
-  "epsilon": "ε",
-  "eta": "η",
-  "externsyncprefix": "Host access to",
-  "externsynctitle": "Host Synchronization",
-  "forall": "∀",
-  "full_header": "vulkan.h",
-  "gamma": "γ",
-  "geq": "≥",
-  "glemulation": "OpenGL / ES support",
-  "harr": "↔",
-  "ibit": "_i_",
-  "inf": "∞",
-  "lambda": "λ",
-  "land": "∧",
-  "lceil": "⌈",
-  "ldots": "…",
-  "leftarrow": "←",
-  "leq": "≤",
-  "lfloor": "⌊",
-  "lnot": "¬",
-  "lor": "∨",
-  "minus": "- ",
-  "neq": "≠",
-  "onehalf": "½",
-  "onequarter": "¼",
-  "oplus": "⊕",
-  "partial": "∂",
-  "phi": "ϕ",
-  "pi": "π",
-  "plus": "+ ",
-  "plusmn": "±",
-  "prime": "′",
-  "proposalRefPath": "link:https://github.com/KhronosGroup/Vulkan-Docs/tree/main/",
-  "rceil": "⌉",
-  "reg": "®",
-  "rfloor": "⌋",
-  "rho": "ρ",
-  "rightarrow": "→",
-  "sigma": "σ",
-  "specRepositoryURL": "https://github.com/KhronosGroup/Vulkan-Docs/tree/main/",
-  "spirv": "https://github.khronos.org/SPIRV-Registry/extensions",
-  "spirvregistry": "https://github.khronos.org/SPIRV-Registry/",
-  "spirvspec": "https://registry.khronos.org/spir-v/specs/unified1/SPIRV.html",
-  "sqrt": "√",
-  "sym1": "✓",
-  "sym2": "†",
-  "sym3": "‡",
-  "sym4": "§",
-  "tau": "τ",
-  "texture-bold-tex": "\"`**tex**ture`\"",
-  "theta": "θ",
-  "times": "×",
-  "trade": "™",
-  "uparrow": "↑",
-  "vert": "|",
-  "vuprefix": "",
-  "wbro": ""
+  "DeltaUpper": {
+   "quotes": false,
+   "value": "Δ"
+  },
+  "ExecutionMode": {
+   "quotes": false,
+   "value": "code:Execution code:Mode"
+  },
+  "ExecutionModel": {
+   "quotes": false,
+   "value": "code:Execution code:Model"
+  },
+  "GLSLregistry": {
+   "quotes": false,
+   "value": "https://github.com/KhronosGroup/GLSL/blob/main/extensions"
+  },
+  "GLregistry": {
+   "quotes": false,
+   "value": "https://registry.khronos.org/OpenGL/extensions"
+  },
+  "RGBprime": {
+   "quotes": true,
+   "value": "R′G′B′"
+  },
+  "StorageClass": {
+   "quotes": false,
+   "value": "code:Storage code:Class"
+  },
+  "YCbCr": {
+   "quotes": true,
+   "value": "Y′C~B~C~R~"
+  },
+  "alpha": {
+   "quotes": false,
+   "value": "α"
+  },
+  "beta": {
+   "quotes": false,
+   "value": "β"
+  },
+  "cadsupport": {
+   "quotes": false,
+   "value": "CAD support"
+  },
+  "cdot": {
+   "quotes": false,
+   "value": "⋅"
+  },
+  "core_header": {
+   "quotes": false,
+   "value": "vulkan_core.h"
+  },
+  "d3demulation": {
+   "quotes": false,
+   "value": "D3D support"
+  },
+  "debugging": {
+   "quotes": false,
+   "value": "Debugging tools"
+  },
+  "delta": {
+   "quotes": false,
+   "value": "δ"
+  },
+  "devtools": {
+   "quotes": false,
+   "value": "Developer tools"
+  },
+  "downarrow": {
+   "quotes": false,
+   "value": "↓"
+  },
+  "elem": {
+   "quotes": false,
+   "value": "∈"
+  },
+  "epsilon": {
+   "quotes": false,
+   "value": "ε"
+  },
+  "eta": {
+   "quotes": false,
+   "value": "η"
+  },
+  "externsyncprefix": {
+   "quotes": false,
+   "value": "Host access to"
+  },
+  "externsynctitle": {
+   "quotes": false,
+   "value": "Host Synchronization"
+  },
+  "forall": {
+   "quotes": false,
+   "value": "∀"
+  },
+  "full_header": {
+   "quotes": false,
+   "value": "vulkan.h"
+  },
+  "gamma": {
+   "quotes": false,
+   "value": "γ"
+  },
+  "geq": {
+   "quotes": false,
+   "value": "≥"
+  },
+  "glemulation": {
+   "quotes": false,
+   "value": "OpenGL / ES support"
+  },
+  "harr": {
+   "quotes": false,
+   "value": "↔"
+  },
+  "ibit": {
+   "quotes": false,
+   "value": "_i_"
+  },
+  "inf": {
+   "quotes": false,
+   "value": "∞"
+  },
+  "lambda": {
+   "quotes": false,
+   "value": "λ"
+  },
+  "land": {
+   "quotes": false,
+   "value": "∧"
+  },
+  "lceil": {
+   "quotes": false,
+   "value": "⌈"
+  },
+  "ldots": {
+   "quotes": false,
+   "value": "…"
+  },
+  "leftarrow": {
+   "quotes": false,
+   "value": "←"
+  },
+  "leq": {
+   "quotes": false,
+   "value": "≤"
+  },
+  "lfloor": {
+   "quotes": false,
+   "value": "⌊"
+  },
+  "lnot": {
+   "quotes": false,
+   "value": "¬"
+  },
+  "lor": {
+   "quotes": false,
+   "value": "∨"
+  },
+  "minus": {
+   "quotes": false,
+   "value": "- "
+  },
+  "neq": {
+   "quotes": false,
+   "value": "≠"
+  },
+  "onehalf": {
+   "quotes": false,
+   "value": "½"
+  },
+  "onequarter": {
+   "quotes": false,
+   "value": "¼"
+  },
+  "oplus": {
+   "quotes": false,
+   "value": "⊕"
+  },
+  "partial": {
+   "quotes": false,
+   "value": "∂"
+  },
+  "phi": {
+   "quotes": false,
+   "value": "ϕ"
+  },
+  "pi": {
+   "quotes": false,
+   "value": "π"
+  },
+  "plus": {
+   "quotes": false,
+   "value": "+ "
+  },
+  "plusmn": {
+   "quotes": false,
+   "value": "±"
+  },
+  "prime": {
+   "quotes": false,
+   "value": "′"
+  },
+  "proposalRefPath": {
+   "quotes": false,
+   "value": "link:https://github.com/KhronosGroup/Vulkan-Docs/tree/main/"
+  },
+  "rceil": {
+   "quotes": false,
+   "value": "⌉"
+  },
+  "reg": {
+   "quotes": false,
+   "value": "®"
+  },
+  "rfloor": {
+   "quotes": false,
+   "value": "⌋"
+  },
+  "rho": {
+   "quotes": false,
+   "value": "ρ"
+  },
+  "rightarrow": {
+   "quotes": false,
+   "value": "→"
+  },
+  "sigma": {
+   "quotes": false,
+   "value": "σ"
+  },
+  "specRepositoryURL": {
+   "quotes": false,
+   "value": "https://github.com/KhronosGroup/Vulkan-Docs/tree/main/"
+  },
+  "spirv": {
+   "quotes": false,
+   "value": "https://github.khronos.org/SPIRV-Registry/extensions"
+  },
+  "spirvregistry": {
+   "quotes": false,
+   "value": "https://github.khronos.org/SPIRV-Registry/"
+  },
+  "spirvspec": {
+   "quotes": false,
+   "value": "https://registry.khronos.org/spir-v/specs/unified1/SPIRV.html"
+  },
+  "sqrt": {
+   "quotes": false,
+   "value": "√"
+  },
+  "sym1": {
+   "quotes": false,
+   "value": "✓"
+  },
+  "sym2": {
+   "quotes": false,
+   "value": "†"
+  },
+  "sym3": {
+   "quotes": false,
+   "value": "‡"
+  },
+  "sym4": {
+   "quotes": false,
+   "value": "§"
+  },
+  "tau": {
+   "quotes": false,
+   "value": "τ"
+  },
+  "texture-bold-tex": {
+   "quotes": false,
+   "value": "\"`**tex**ture`\""
+  },
+  "theta": {
+   "quotes": false,
+   "value": "θ"
+  },
+  "times": {
+   "quotes": false,
+   "value": "×"
+  },
+  "trade": {
+   "quotes": false,
+   "value": "™"
+  },
+  "uparrow": {
+   "quotes": false,
+   "value": "↑"
+  },
+  "vert": {
+   "quotes": false,
+   "value": "|"
+  },
+  "vuprefix": {
+   "quotes": false,
+   "value": ""
+  },
+  "wbro": {
+   "quotes": false,
+   "value": ""
+  }
  },
  "commit": "560d4305e8a6",
  "items_outside_pages": [
