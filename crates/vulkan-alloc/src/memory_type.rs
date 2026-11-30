@@ -154,7 +154,7 @@ impl MemoryLocation {
         }
     }
 
-    pub(crate) fn required_flags(self) -> vk::MemoryPropertyFlags {
+    pub(crate) const fn required_flags(self) -> vk::MemoryPropertyFlags {
         match self {
             Self::GpuOnly => vk::MemoryPropertyFlags::DEVICE_LOCAL,
             Self::CpuToGpu | Self::GpuToCpu => {
@@ -162,6 +162,11 @@ impl MemoryLocation {
             }
             Self::Custom { required, .. } => required,
         }
+    }
+
+    pub(crate) const fn requires_host_visible(self) -> bool {
+        self.required_flags()
+            .contains(vk::MemoryPropertyFlags::HOST_VISIBLE)
     }
 
     pub(crate) fn preferred_flags(self) -> vk::MemoryPropertyFlags {

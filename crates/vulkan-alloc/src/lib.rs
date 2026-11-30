@@ -28,8 +28,9 @@
 //!    memory of the last two is host-visible and host-coherent.
 //! 4. Bind the resource to [`Allocation::memory`] at [`Allocation::offset`]. The
 //!    allocator does not bind anything itself.
-//! 5. Access host-visible memory through the allocation, made with
-//!    [`AllocationCreateDesc::mapped`], or through one of the mapping functions (see
+//! 5. Access host-visible memory through the allocation, which is returned mapped for
+//!    [`MemoryLocation::CpuToGpu`] and [`MemoryLocation::GpuToCpu`] (see
+//!    [`AllocationCreateDesc::mapped`]), or through one of the mapping functions (see
 //!    [Mapping](#mapping)).
 //! 6. When the device no longer uses the resource, destroy it and pass the allocation to
 //!    [`Allocator::free`].
@@ -61,7 +62,6 @@
 //!         )?;
 //!         let mut allocation = allocator.allocate(AllocationCreateDesc {
 //!             name: Some("uniforms"),
-//!             mapped: true,
 //!             ..AllocationCreateDesc::new(
 //!                 device.get_buffer_memory_requirements(buffer),
 //!                 MemoryLocation::CpuToGpu,
@@ -182,6 +182,14 @@
 //! host-visible, so it is always mapped; for other locations, memory that is not
 //! host-visible is returned unmapped.
 //!
+//! [`AllocationCreateDesc::new`] sets [`AllocationCreateDesc::mapped`] to `true` for the
+//! locations whose memory is always host-visible: [`MemoryLocation::CpuToGpu`],
+//! [`MemoryLocation::GpuToCpu`] and a [`MemoryLocation::Custom`] location that requires
+//! `HOST_VISIBLE`. So an allocation described by it for one of them is returned mapped
+//! with nothing added, as in the example above. For [`MemoryLocation::GpuOnly`] and a
+//! [`MemoryLocation::Custom`] location that does not require `HOST_VISIBLE` it sets
+//! `false`, and the allocation is returned unmapped, also in host-visible memory.
+//!
 //! The other ways to map an allocation of host-visible memory:
 //!
 //! - [`Allocator::map_persistent`] maps an allocation that was made without
@@ -220,6 +228,12 @@
 //! such a device, allow in
 //! [`vk::MemoryRequirements::memory_type_bits`](vulkan::vk::MemoryRequirements::memory_type_bits)
 //! only the memory types of heaps without `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT`.
+//! [`AllocationCreateDesc::new`] sets [`AllocationCreateDesc::mapped`] to `true` for
+//! [`MemoryLocation::CpuToGpu`], [`MemoryLocation::GpuToCpu`] and a
+//! [`MemoryLocation::Custom`] location that requires `HOST_VISIBLE`, so on such a device
+//! a description made by it for one of these locations needs
+//! [`AllocationCreateDesc::mapped`] set to `false`, unless its memory types are limited
+//! in that way.
 //!
 //! Memory of [`MemoryLocation::CpuToGpu`] and [`MemoryLocation::GpuToCpu`] is always
 //! `HOST_COHERENT`, so mapped writes and reads need neither a flush nor an invalidate

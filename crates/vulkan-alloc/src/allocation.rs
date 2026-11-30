@@ -128,6 +128,18 @@ pub struct AllocationCreateDesc<'a> {
     /// call, and [`Allocation::mapped_ptr`] is `None`. So `true` asks for the memory to be
     /// mapped if it can be. If mapping fails, the allocation is freed and the error is
     /// returned (see the errors of [`Allocator::allocate`](crate::Allocator::allocate)).
+    ///
+    /// [`AllocationCreateDesc::new`] sets this to `true` for a location whose memory is
+    /// always `HOST_VISIBLE`: [`MemoryLocation::CpuToGpu`], [`MemoryLocation::GpuToCpu`]
+    /// and a [`MemoryLocation::Custom`] location whose `required` flags contain
+    /// `HOST_VISIBLE`. It sets it to `false` for [`MemoryLocation::GpuOnly`] and for a
+    /// [`MemoryLocation::Custom`] location that does not require the flag, so memory that
+    /// such a location happens to place in a `HOST_VISIBLE` type takes no host address
+    /// space unless this is set to `true`.
+    ///
+    /// Set it to `false` for memory that must not be mapped: on a logical device that
+    /// represents more than one physical device, memory of a heap with
+    /// `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT` (see the [crate documentation](crate#mapping)).
     pub mapped: bool,
 }
 
@@ -140,9 +152,34 @@ impl<'a> AllocationCreateDesc<'a> {
     /// [`AllocationCreateDesc::export_handle_types`], and
     /// [`AllocationCreateDesc::allocation_scheme`]
     /// [`AllocationScheme::GpuAllocatorManaged`], and [`AllocationCreateDesc::mapped`]
-    /// `false`. Such an allocation is not mapped, and is placed in a shared block unless
-    /// the allocator adds [`vk::MemoryAllocateFlags::ZERO_INITIALIZE_EXT`] to its flags
-    /// (see [`AllocationCreateDesc::memory_allocate_flags`]).
+    /// `true` if the memory of `location` is always `HOST_VISIBLE` and `false` if it is
+    /// not. Such an allocation is placed in a shared block unless the allocator adds
+    /// [`vk::MemoryAllocateFlags::ZERO_INITIALIZE_EXT`] to its flags (see
+    /// [`AllocationCreateDesc::memory_allocate_flags`]).
+    ///
+    /// The memory is always `HOST_VISIBLE` for [`MemoryLocation::CpuToGpu`],
+    /// [`MemoryLocation::GpuToCpu`] and a [`MemoryLocation::Custom`] location whose
+    /// `required` flags contain `HOST_VISIBLE`. An allocation described for one of them
+    /// is returned mapped and stays mapped until it is freed, so
+    /// [`Allocation::mapped_slice`] and [`Allocation::mapped_slice_mut`] give its bytes.
+    /// An allocation described for [`MemoryLocation::GpuOnly`] or for a
+    /// [`MemoryLocation::Custom`] location that does not require `HOST_VISIBLE` is not
+    /// mapped, also when its memory type is `HOST_VISIBLE`. Change
+    /// [`AllocationCreateDesc::mapped`] to choose otherwise.
+    ///
+    /// ```
+    /// use vulkan::vk;
+    /// use vulkan_alloc::{AllocationCreateDesc, MemoryLocation};
+    ///
+    /// let requirements = vk::MemoryRequirements {
+    ///     size: 256,
+    ///     alignment: 16,
+    ///     memory_type_bits: !0,
+    /// };
+    /// assert!(AllocationCreateDesc::new(requirements, MemoryLocation::CpuToGpu, true).mapped);
+    /// assert!(AllocationCreateDesc::new(requirements, MemoryLocation::GpuToCpu, true).mapped);
+    /// assert!(!AllocationCreateDesc::new(requirements, MemoryLocation::GpuOnly, true).mapped);
+    /// ```
     pub const fn new(
         requirements: vk::MemoryRequirements,
         location: MemoryLocation,
@@ -156,7 +193,7 @@ impl<'a> AllocationCreateDesc<'a> {
             memory_allocate_flags: vk::MemoryAllocateFlags::empty(),
             export_handle_types: vk::ExternalMemoryHandleTypeFlags::empty(),
             allocation_scheme: AllocationScheme::GpuAllocatorManaged,
-            mapped: false,
+            mapped: location.requires_host_visible(),
         }
     }
 }
@@ -432,7 +469,22 @@ mod tests {
                 AllocationScheme::GpuAllocatorManaged,
                 "allocation_scheme"
             );
-            assert!(!desc.mapped, "mapped");
+            assert!(
+                desc.mapped,
+                "mapped, for a location that requires HOST_VISIBLE"
+            );
+            let unmapped = AllocationCreateDesc::new(
+                requirements,
+                MemoryLocation::custom(
+                    vk::MemoryPropertyFlags::HOST_CACHED,
+                    vk::MemoryPropertyFlags::HOST_VISIBLE,
+                ),
+                linear,
+            );
+            assert!(
+                !unmapped.mapped,
+                "mapped, for a location that only prefers HOST_VISIBLE"
+            );
         }
     }
 
@@ -449,5 +501,25 @@ mod tests {
         );
         assert_eq!(DESC.requirements.size, 64);
         assert_eq!(DESC.location, MemoryLocation::GpuOnly);
+
+        const HOST_VISIBLE: [AllocationCreateDesc<'static>; 3] = [
+            AllocationCreateDesc::new(DESC.requirements, MemoryLocation::CpuToGpu, true),
+            AllocationCreateDesc::new(DESC.requirements, MemoryLocation::GpuToCpu, true),
+            AllocationCreateDesc::new(
+                DESC.requirements,
+                MemoryLocation::custom(
+                    vk::MemoryPropertyFlags::HOST_VISIBLE,
+                    vk::MemoryPropertyFlags::empty(),
+                ),
+                true,
+            ),
+        ];
+        const MAPPED: [bool; 4] = [
+            DESC.mapped,
+            HOST_VISIBLE[0].mapped,
+            HOST_VISIBLE[1].mapped,
+            HOST_VISIBLE[2].mapped,
+        ];
+        assert_eq!(MAPPED, [false, true, true, true]);
     }
 }

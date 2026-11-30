@@ -326,6 +326,16 @@ fn desc(
     AllocationCreateDesc::new(requirements, location, true)
 }
 
+fn unmapped(
+    requirements: vk::MemoryRequirements,
+    location: MemoryLocation,
+) -> AllocationCreateDesc<'static> {
+    AllocationCreateDesc {
+        mapped: false,
+        ..desc(requirements, location)
+    }
+}
+
 #[test]
 fn mapped_allocations_hold_data_and_share_a_block() {
     let Some(gpu) = Gpu::new() else { return };
@@ -335,10 +345,10 @@ fn mapped_allocations_hold_data_and_share_a_block() {
         let second = gpu.buffer(vk::BufferUsageFlags::TRANSFER_SRC);
         let requirements = gpu.device.get_buffer_memory_requirements(first);
         let a = allocator
-            .allocate(desc(requirements, MemoryLocation::CpuToGpu))
+            .allocate(unmapped(requirements, MemoryLocation::CpuToGpu))
             .unwrap();
         let b = allocator
-            .allocate(desc(requirements, MemoryLocation::CpuToGpu))
+            .allocate(unmapped(requirements, MemoryLocation::CpuToGpu))
             .unwrap();
         assert_eq!(a.memory(), b.memory());
         assert_ne!(a.offset(), b.offset());
@@ -585,10 +595,10 @@ fn persistent_mappings_last_until_the_allocation_is_freed() {
         let second = gpu.buffer(vk::BufferUsageFlags::TRANSFER_SRC);
         let requirements = gpu.device.get_buffer_memory_requirements(first);
         let mut a = allocator
-            .allocate(desc(requirements, MemoryLocation::CpuToGpu))
+            .allocate(unmapped(requirements, MemoryLocation::CpuToGpu))
             .unwrap();
         let mut b = allocator
-            .allocate(desc(requirements, MemoryLocation::CpuToGpu))
+            .allocate(unmapped(requirements, MemoryLocation::CpuToGpu))
             .unwrap();
         gpu.device
             .bind_buffer_memory(first, a.memory(), a.offset())
@@ -634,7 +644,7 @@ fn unmapping_a_persistent_mapping_is_an_error() {
     unsafe {
         let buffer = gpu.buffer(vk::BufferUsageFlags::TRANSFER_SRC);
         let mut allocation = allocator
-            .allocate(desc(
+            .allocate(unmapped(
                 gpu.device.get_buffer_memory_requirements(buffer),
                 MemoryLocation::CpuToGpu,
             ))
@@ -665,15 +675,17 @@ fn allocations_made_mapped_hold_what_the_host_writes_and_the_device_copies() {
     unsafe {
         let source = gpu.buffer(vk::BufferUsageFlags::TRANSFER_SRC);
         let destination = gpu.buffer(vk::BufferUsageFlags::TRANSFER_DST);
-        let mapped = |buffer, location| AllocationCreateDesc {
-            mapped: true,
-            ..desc(gpu.device.get_buffer_memory_requirements(buffer), location)
-        };
         let mut upload = allocator
-            .allocate(mapped(source, MemoryLocation::CpuToGpu))
+            .allocate(desc(
+                gpu.device.get_buffer_memory_requirements(source),
+                MemoryLocation::CpuToGpu,
+            ))
             .unwrap();
         let mut readback = allocator
-            .allocate(mapped(destination, MemoryLocation::GpuToCpu))
+            .allocate(desc(
+                gpu.device.get_buffer_memory_requirements(destination),
+                MemoryLocation::GpuToCpu,
+            ))
             .unwrap();
         gpu.device
             .bind_buffer_memory(source, upload.memory(), upload.offset())
