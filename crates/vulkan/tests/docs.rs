@@ -618,6 +618,7 @@ struct Markup {
     anchor: Regex,
     cross_reference: Regex,
     attribute_reference: Regex,
+    word_character: Regex,
     unconstrained_emphasis: Regex,
     emphasis: Regex,
     not_replaced: Regex,
@@ -690,6 +691,7 @@ impl Markup {
             anchor: regex(r"\[\[[^\]]*\]\]"),
             cross_reference: regex(r"(?s)<<([\w#/.:{][^,]*?)(?:,(.*?))?>>"),
             attribute_reference: regex(r"\{([\w-]+)\}"),
+            word_character: regex(r"\A\w\z"),
             unconstrained_emphasis: regex(r"(?s)__(.+?)__"),
             emphasis: regex(r"(?ms)(^|[^\w;:}])_(\S|\S.*?\S)_(\W|$)"),
             not_replaced: regex(
@@ -1720,6 +1722,9 @@ impl Specification {
         let text = markup
             .cross_reference
             .replace_all(&text, |r: &Captures<'_>| {
+                if r[0].ends_with("->>") || r[0].ends_with("=>>") {
+                    return r[0].to_string();
+                }
                 match r.get(2).map(|label| label.as_str().trim()) {
                     Some(label) if !label.is_empty() => label.to_string(),
                     _ => self
@@ -1758,7 +1763,7 @@ impl Specification {
     fn outside_formulas(&self, text: &str, change: impl Fn(&str) -> String) -> String {
         let mut out = String::with_capacity(text.len());
         let mut end = 0;
-        for kept in self.markup.not_replaced.captures_iter(text) {
+        while let Some(kept) = self.markup.not_replaced.captures_at(text, end) {
             let kept = kept
                 .get(1)
                 .unwrap_or_else(|| kept.get(0).expect("the match"));
@@ -1793,7 +1798,9 @@ impl Specification {
             });
         text = markup.spaced_dash.replace_all(&text, "$1—$2").into_owned();
         let chars = text.chars().collect::<Vec<_>>();
-        let word = |at: Option<&char>| at.is_some_and(|c| c.is_alphanumeric() || *c == '_');
+        let word = |at: Option<&char>| {
+            at.is_some_and(|c| markup.word_character.is_match(c.encode_utf8(&mut [0; 4])))
+        };
         let mut between_words = String::with_capacity(text.len());
         let mut at = 0;
         while at < chars.len() {
@@ -9454,4 +9461,38 @@ fn the_marks_of_an_attribute_value_are_text_unless_asciidoctor_reads_its_quotes(
     assert_eq!(specification.visible("{ibit} and _x_"), "_i_andx");
     assert_eq!(Generated::new().visible("\\_i\\_ and _x_"), "_i_andx");
     assert_eq!(Generated::new().visible("_i_ and _x_"), "iandx");
+}
+
+#[test]
+fn a_passthrough_after_a_passthrough_keeps_its_text() {
+    let specification = fixture_specification();
+    assert_eq!(
+        specification.visible("+a->b+ +c->d+ e->f"),
+        "+a->b++c->d+e→f"
+    );
+}
+
+#[test]
+fn a_cross_reference_whose_end_an_arrow_takes_is_text() {
+    let mut specification = fixture_specification();
+    specification
+        .titles
+        .insert("things-titled".to_string(), "A Title".to_string());
+    for (text, read) in [
+        ("<<things-titled,b->> c", "<<things-titled,b→> c"),
+        ("<<things-titled-->>", "<<things-titled-→>"),
+        ("<<things-titled=>>", "<<things-titled⇒>"),
+        ("<<things-titled>>", "A Title"),
+    ] {
+        assert_eq!(specification.visible(text), read.replace(' ', ""), "{text}");
+    }
+}
+
+#[test]
+fn a_dash_is_between_words_of_the_word_class_of_asciidoctor() {
+    let specification = fixture_specification();
+    assert_eq!(
+        specification.visible("x²--y, a‿--b, a\u{301}--b and ٣--b"),
+        "x²--y,a‿—b,a\u{301}—band٣—b"
+    );
 }
