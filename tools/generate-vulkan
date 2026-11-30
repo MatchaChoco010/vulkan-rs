@@ -635,7 +635,25 @@ SPEC_SECTION_TITLE = re.compile(r"^=+ +(\S.*?)\s*$")
 SPEC_BLOCK_TITLE = re.compile(r"^\.([^\s.].*?)\s*$")
 SPEC_IMAGE_TITLE = re.compile(r"^image::.*\btitle=\"([^\"]+)\"")
 SPEC_BARE_REFERENCE = re.compile(r"<<([\w.-]+)>>")
-SPEC_PASSTHROUGH = re.compile(r"^pass:\w*\[(.*)\]$")
+SPEC_PASSTHROUGH = re.compile(r"^pass:([a-z]+(?:,[a-z-]+)*)?\[(.*)\]$")
+SPEC_NORMAL_SUBSTITUTIONS = [
+    "specialcharacters", "quotes", "attributes", "replacements", "macros", "post_replacements"
+]
+SPEC_SUBSTITUTION_GROUPS = {
+    "none": [],
+    "normal": SPEC_NORMAL_SUBSTITUTIONS,
+    "specialchars": ["specialcharacters"],
+}
+SPEC_SUBSTITUTION_HINTS = {
+    "a": "attributes",
+    "m": "macros",
+    "n": "normal",
+    "p": "post_replacements",
+    "q": "quotes",
+    "r": "replacements",
+    "c": "specialcharacters",
+}
+SPEC_QUOTE_MARK = re.compile(r"[*`#^~]|(?<![^\W_])_|_(?![^\W_])")
 SPEC_TABLE_DELIMITER = re.compile(r"^\|={3,}\s*$")
 SPEC_BLOCK_HEADER = re.compile(r"^(?:\[.*\]|\.[^\s.].*)\s*$")
 SPEC_INCLUDE_GENERATED = re.compile(r"^include::\{generated\}/([^\[]+)\[\]\s*$")
@@ -918,7 +936,19 @@ def spec_lines(
         generated = {}
 
     def replace(reference):
-        return local_attributes.get(reference.group(1), reference.group(0))
+        name = reference.group(1)
+        if name not in local_attributes:
+            return reference.group(0)
+        value = local_attributes[name]
+        if SPEC_QUOTE_MARK.search(value):
+            file = path.relative_to(DOCS) if path.is_relative_to(DOCS) else path
+            raise RuntimeError(
+                f"{file}: the attribute `{name}` that the sources set to `{value}` is "
+                "referenced. Asciidoctor substitutes the quotes before it replaces the "
+                "reference, so the marks of the value stay text, but this script puts the "
+                "value into the text, where the generator would read them as quotes"
+            )
+        return value
 
     conditions: list[bool] = []
     in_region = tag is None
@@ -1274,15 +1304,59 @@ def spec_items_outside_pages(
     return items
 
 
-def spec_attributes(defined: set[str]) -> dict[str, str]:
-    """The text replacements (`{times}` and the like) that the specification defines."""
+def spec_pass_substitutions(substitutions: str, attribute: str) -> list[str]:
+    """The substitutions of a passthrough `pass:substitutions[...]`, resolved as
+    Asciidoctor's `resolve_subs` resolves them for an inline passthrough: a name or a
+    one-letter hint adds its substitutions, and `-name` takes them away again.
+    `SPEC_PASSTHROUGH`, Asciidoctor's pattern of a passthrough value, allows no `+` and no
+    `-` before the first name, so the other modifiers of `resolve_subs` cannot occur: such a
+    value is a plain one. A name that Asciidoctor does not know for an inline passthrough
+    stops this script, because Asciidoctor would only warn and leave it out."""
+    candidates = []
+    for key in substitutions.split(",") if substitutions else []:
+        remove = key.startswith("-")
+        key = key.removeprefix("-")
+        if key in ("verbatim", "v"):
+            keys = ["specialcharacters"]
+        elif key in SPEC_SUBSTITUTION_GROUPS:
+            keys = SPEC_SUBSTITUTION_GROUPS[key]
+        elif len(key) == 1 and key in SPEC_SUBSTITUTION_HINTS:
+            hint = SPEC_SUBSTITUTION_HINTS[key]
+            keys = SPEC_SUBSTITUTION_GROUPS.get(hint, [hint])
+        elif key in SPEC_NORMAL_SUBSTITUTIONS:
+            keys = [key]
+        else:
+            raise RuntimeError(
+                f"the attribute `{attribute}` of the specification is a passthrough with the "
+                f"substitution `{key}`, which Asciidoctor does not know for an inline "
+                "passthrough"
+            )
+        if remove:
+            candidates = [candidate for candidate in candidates if candidate not in keys]
+        else:
+            candidates = candidates + keys
+    return candidates
+
+
+def spec_attributes(defined: set[str]) -> dict[str, dict]:
+    """The text replacements (`{times}` and the like) that the specification defines: the
+    value and whether Asciidoctor substitutes the quotes in it. It does in the value of a
+    passthrough whose substitutions have the quotes (`pass:q[...]`, `pass:n[...]`, but not
+    `pass:n,-q[...]`). The quotes of
+    the text that refers to an attribute are substituted before the reference is replaced,
+    so the marks of any other value are text."""
     attributes = {}
     for line in spec_lines(DOCS / "config" / "attribs.adoc", defined):
         entry = SPEC_ATTRIBUTE_ENTRY.match(line)
         if entry:
             name, _, value = entry.groups()
             passthrough = SPEC_PASSTHROUGH.match(value)
-            attributes[name] = passthrough.group(1) if passthrough else value
+            if passthrough:
+                substitutions = spec_pass_substitutions(passthrough.group(1) or "", name)
+                quotes = "quotes" in substitutions
+                attributes[name] = {"value": passthrough.group(2), "quotes": quotes}
+            else:
+                attributes[name] = {"value": value, "quotes": False}
     return attributes
 
 

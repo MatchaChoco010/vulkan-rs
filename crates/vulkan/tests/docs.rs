@@ -605,6 +605,7 @@ struct Specification {
     tables_with_includes_not_read: Vec<TableNotRead>,
     extensions: BTreeSet<String>,
     attributes: BTreeMap<String, String>,
+    attributes_with_quotes: BTreeSet<String>,
     titles: BTreeMap<String, String>,
     anchors: BTreeMap<String, BTreeSet<String>>,
     published: BTreeSet<String>,
@@ -617,6 +618,12 @@ struct Markup {
     anchor: Regex,
     cross_reference: Regex,
     attribute_reference: Regex,
+    word_character: Regex,
+    unconstrained_emphasis: Regex,
+    emphasis: Regex,
+    not_replaced: Regex,
+    spaced_dash: Regex,
+    replacements: Vec<(Regex, &'static str)>,
     labelled_url: Regex,
     unconstrained_role: Regex,
     role: Regex,
@@ -682,8 +689,26 @@ impl Markup {
                 r"^include::\{(?:generated\}/(?:validity|api)|chapters\}/commonvalidity)/",
             ),
             anchor: regex(r"\[\[[^\]]*\]\]"),
-            cross_reference: regex(r"(?s)<<([^,>]*)(?:,(.*?))?>>"),
+            cross_reference: regex(r"(?s)<<([\w#/.:{][^,]*?)(?:,(.*?))?>>"),
             attribute_reference: regex(r"\{([\w-]+)\}"),
+            word_character: regex(r"\A\w\z"),
+            unconstrained_emphasis: regex(r"(?s)__(.+?)__"),
+            emphasis: regex(r"(?ms)(^|[^\w;:}])_(\S|\S.*?\S)_(\W|$)"),
+            not_replaced: regex(
+                r"(?s)(?:\A|\n)(?:\+{4}[ \t]*\n.*?\n\+{4}|-{4,}[ \t]*\n.*?\n-{4,})[ \t]*(?:\n|\z)|latexmath:\[.*?[^\\]\]|(?:^|[^\w;:\\])(\+\S(?:.*?\S)?\+)(?:\W|$)|\b(?:pname|ptext):[\w*]+(?:(?:\.|->)[\w*]+)*",
+            ),
+            spaced_dash: regex(r"(?m)(^| |\n)--( |\n|$)"),
+            replacements: vec![
+                (regex(r"\(C\)"), "©"),
+                (regex(r"\(R\)"), "®"),
+                (regex(r"\(TM\)"), "™"),
+                (regex(r"\.\.\."), "…"),
+                (regex("`'"), "’"),
+                (regex("->"), "→"),
+                (regex("=>"), "⇒"),
+                (regex("<-"), "←"),
+                (regex("<="), "⇐"),
+            ],
             labelled_url: regex(r"(?:link:)?(https?://[^\s\[]+)\[([^\]]*)\]"),
             unconstrained_role: regex(r"(?s)\[[\w.-]+\]##(.+?)##"),
             role: regex(r"(?s)\[[\w.-]+\]#(.+?)#"),
@@ -1263,11 +1288,13 @@ impl Specification {
             &mut attributes,
             &mut configuration,
         );
-        let passthrough = regex(r"^pass:\w*\[(.*)\]$");
-        for value in attributes.values_mut() {
-            if let Some(inner) = passthrough.captures(value) {
-                *value = inner[1].to_string();
+        let mut attributes_with_quotes = BTreeSet::new();
+        for (name, value) in attributes.iter_mut() {
+            let (inner, quotes) = attribute_value(value);
+            if quotes {
+                attributes_with_quotes.insert(name.clone());
             }
+            *value = inner;
         }
         let extensions = sources
             .defined
@@ -1289,6 +1316,7 @@ impl Specification {
             tables_with_includes_not_read,
             extensions,
             attributes,
+            attributes_with_quotes,
             titles,
             anchors: defined_anchors,
             published,
@@ -1694,23 +1722,29 @@ impl Specification {
         let text = markup
             .cross_reference
             .replace_all(&text, |r: &Captures<'_>| {
+                if r[0].ends_with("->>") || r[0].ends_with("=>>") {
+                    return r[0].to_string();
+                }
                 match r.get(2).map(|label| label.as_str().trim()) {
                     Some(label) if !label.is_empty() => label.to_string(),
                     _ => self
                         .titles
-                        .get(r[1].trim())
+                        .get(&r[1])
                         .cloned()
                         .unwrap_or_else(|| r[1].to_string()),
                 }
             });
+        let text = self.outside_formulas(&text, |text| self.without_emphasis(text));
         let text = markup
             .attribute_reference
-            .replace_all(&text, |r: &Captures<'_>| {
-                self.attributes
-                    .get(&r[1])
-                    .cloned()
-                    .unwrap_or_else(|| r[0].to_string())
+            .replace_all(&text, |r: &Captures<'_>| match self.attributes.get(&r[1]) {
+                Some(value) if self.attributes_with_quotes.contains(&r[1]) => {
+                    self.without_emphasis(value)
+                }
+                Some(value) => value.clone(),
+                None => r[0].to_string(),
             });
+        let text = self.replaced(&text);
         let text = markup.labelled_url.replace_all(&text, |r: &Captures<'_>| {
             match r[2].trim_end_matches('^').trim() {
                 "" => r[1].to_string(),
@@ -1720,6 +1754,73 @@ impl Specification {
         let text = markup.unconstrained_role.replace_all(&text, "$1");
         let text = markup.role.replace_all(&text, "$1");
         markup.macro_prefix.replace_all(&text, "").into_owned()
+    }
+
+    fn replaced(&self, text: &str) -> String {
+        self.outside_formulas(text, |text| self.replaced_everywhere(text))
+    }
+
+    fn outside_formulas(&self, text: &str, change: impl Fn(&str) -> String) -> String {
+        let mut out = String::with_capacity(text.len());
+        let mut end = 0;
+        while let Some(kept) = self.markup.not_replaced.captures_at(text, end) {
+            let kept = kept
+                .get(1)
+                .unwrap_or_else(|| kept.get(0).expect("the match"));
+            out.push_str(&change(&text[end..kept.start()]));
+            out.push_str(kept.as_str());
+            end = kept.end();
+        }
+        out.push_str(&change(&text[end..]));
+        out
+    }
+
+    fn without_emphasis(&self, text: &str) -> String {
+        let text = self.markup.unconstrained_emphasis.replace_all(text, "$1");
+        let mut out = String::with_capacity(text.len());
+        let (mut copied, mut from) = (0, 0);
+        while let Some(found) = self.markup.emphasis.captures_at(&text, from) {
+            let group = |index: usize| found.get(index).expect("a group of the emphasis");
+            out.push_str(&text[copied..group(1).end()]);
+            out.push_str(group(2).as_str());
+            (copied, from) = (group(3).start(), group(3).start());
+        }
+        out.push_str(&text[copied..]);
+        out
+    }
+
+    fn replaced_everywhere(&self, text: &str) -> String {
+        let markup = &self.markup;
+        let mut text = markup.replacements[..3]
+            .iter()
+            .fold(text.to_string(), |text, (pattern, symbol)| {
+                pattern.replace_all(&text, *symbol).into_owned()
+            });
+        text = markup.spaced_dash.replace_all(&text, "$1—$2").into_owned();
+        let chars = text.chars().collect::<Vec<_>>();
+        let word = |at: Option<&char>| {
+            at.is_some_and(|c| markup.word_character.is_match(c.encode_utf8(&mut [0; 4])))
+        };
+        let mut between_words = String::with_capacity(text.len());
+        let mut at = 0;
+        while at < chars.len() {
+            let dash = chars[at] == '-'
+                && chars.get(at + 1) == Some(&'-')
+                && word(at.checked_sub(1).and_then(|before| chars.get(before)))
+                && word(chars.get(at + 2));
+            if dash {
+                between_words.push('—');
+                at += 2;
+            } else {
+                between_words.push(chars[at]);
+                at += 1;
+            }
+        }
+        markup.replacements[3..]
+            .iter()
+            .fold(between_words, |text, (pattern, symbol)| {
+                pattern.replace_all(&text, *symbol).into_owned()
+            })
     }
 
     fn table_rows(
@@ -2153,10 +2254,79 @@ fn generated_words(markdown: &str) -> String {
         rest = &after[after.find(')').map_or(after.len(), |close| close + 1)..];
     }
     text.push_str(rest);
+    text = without_markdown_emphasis(&text).replace("\\_", "_");
+    for tag in ["<em>", "</em>", "<strong>", "</strong>"] {
+        text = text.replace(tag, "");
+    }
     for tag in ["<sub>", "</sub>", "<sup>", "</sup>"] {
         text = text.replace(tag, " ");
     }
     words(&text)
+}
+
+fn attribute_value(entry: &str) -> (String, bool) {
+    let passthrough = regex(r"^pass:([a-z]+(?:,[a-z-]+)*)?\[(.*)\]$");
+    let Some(inner) = passthrough.captures(entry) else {
+        return (entry.to_string(), false);
+    };
+    let substitutions = inner
+        .get(1)
+        .map_or("", |substitutions| substitutions.as_str());
+    let mut quotes = false;
+    for key in substitutions.split(',').filter(|key| !key.is_empty()) {
+        let (sign, key) = match key.strip_prefix('-') {
+            Some(name) => ("-", name),
+            None => ("", key),
+        };
+        let has_quotes = match key {
+            "q" | "quotes" | "n" | "normal" => true,
+            "a" | "m" | "p" | "r" | "c" | "v" | "none" | "verbatim" | "specialchars"
+            | "specialcharacters" | "attributes" | "replacements" | "macros"
+            | "post_replacements" => false,
+            other => panic!(
+                "{entry}: a passthrough with the substitution `{other}`, which Asciidoctor does not know"
+            ),
+        };
+        match sign {
+            "-" if has_quotes => quotes = false,
+            _ => quotes |= has_quotes,
+        }
+    }
+    (inner[2].to_string(), quotes)
+}
+
+fn without_markdown_emphasis(markdown: &str) -> String {
+    let chars = markdown.chars().collect::<Vec<_>>();
+    let alphanumeric = |at: Option<&char>| at.is_some_and(|c| c.is_alphanumeric());
+    let mut out = String::with_capacity(markdown.len());
+    let mut at = 0;
+    while at < chars.len() {
+        let c = chars[at];
+        if c == '\\' && at + 1 < chars.len() {
+            out.push(c);
+            out.push(chars[at + 1]);
+            at += 2;
+            continue;
+        }
+        if c == '`' {
+            let marks = chars[at..].iter().take_while(|c| **c == '`').count();
+            let close = (at + marks..chars.len()).find(|close| {
+                chars[*close..].iter().take_while(|c| **c == '`').count() == marks
+                    && chars.get(close - 1) != Some(&'`')
+            });
+            let end = close.map_or(at + marks, |close| close + marks);
+            out.extend(&chars[at..end]);
+            at = end;
+            continue;
+        }
+        let intraword = alphanumeric(at.checked_sub(1).and_then(|before| chars.get(before)))
+            && alphanumeric(chars.get(at + 1));
+        if c != '_' || intraword {
+            out.push(c);
+        }
+        at += 1;
+    }
+    out
 }
 
 fn squeeze(name: &str) -> String {
@@ -2911,7 +3081,7 @@ impl Generated {
             bits_of: regex(r"constants of \[`(\w+)`\]"),
             table_row: regex(r"^`(\w+)` in (?:the table “(.+)”|a table) of the specification:$"),
             link: regex(r"\[([^\]]*)\]\([^)\s]*\)"),
-            html_tag: regex(r"</?(?:sub|sup)>"),
+            html_tag: regex(r"</?(?:sub|sup|em|strong)>"),
             escape: regex(r"\\(.)"),
             code_span: regex(r"^`([^`]+)`$"),
         }
@@ -2920,6 +3090,7 @@ impl Generated {
     fn visible(&self, markdown: &str) -> String {
         let text = self.link.replace_all(markdown, "$1");
         let text = self.html_tag.replace_all(&text, "");
+        let text = without_markdown_emphasis(&text);
         let text = self.escape.replace_all(&text, "$1");
         marks_removed(&text)
     }
@@ -4545,6 +4716,7 @@ fn fixture_specification() -> Specification {
         tables_with_includes_not_read: Vec::new(),
         extensions: BTreeSet::new(),
         attributes: BTreeMap::from([("times".to_string(), "×".to_string())]),
+        attributes_with_quotes: BTreeSet::new(),
         titles: BTreeMap::new(),
         anchors: BTreeMap::new(),
         published: BTreeSet::new(),
@@ -6929,6 +7101,70 @@ fn a_row_that_starts_with_a_bare_value_is_found_with_whether_it_could_describe_t
 }
 
 #[test]
+fn the_specification_is_read_with_the_replacements_of_asciidoctor() {
+    let specification = fixture_specification();
+    assert_eq!(
+        specification.words("Khronos(R) and (C) and (TM) but (c)"),
+        words("Khronos® and © and ™ but (c)")
+    );
+    for (text, visible) in [
+        ("a -> b, c <= d, e => f and g <- h", "a→b,c⇐d,e⇒fandg←h"),
+        ("a <-> b and a <=> b and a --> b", "a<→banda<⇒banda-→b"),
+        ("wait... and the `'90s", "wait…andthe90s"),
+        (
+            "a -- b -- -- c and a--b--c and a --b",
+            "a—b—--canda—b—canda--b",
+        ),
+        ("a --\n-- b", "a——b"),
+        ("it's", "its"),
+        (
+            "pname:a->b and ptext:a->p* and reflink:a->b",
+            "a->banda->panda→b",
+        ),
+        (
+            "latexmath:[a -> b] and +a->b+ and x+a->b+",
+            "[a->b]and+a->b+andx+a→b+",
+        ),
+    ] {
+        assert_eq!(specification.visible(text), visible, "{text}");
+    }
+}
+
+#[test]
+fn a_cross_reference_starts_with_a_character_of_a_name_and_keeps_its_anchor_as_written() {
+    let mut specification = fixture_specification();
+    specification
+        .titles
+        .insert("things-titled".to_string(), "A Title".to_string());
+    for (text, read) in [
+        ("see <<things-titled>>", "see A Title"),
+        ("see <<things-titled, the text>>", "see the text"),
+        ("see << things-titled >>", "see things titled"),
+        ("see <<things-titled >>", "see things titled"),
+        ("see <<-things-titled>>", "see things titled"),
+    ] {
+        assert_eq!(specification.words(text), words(read), "{text}");
+    }
+}
+
+#[test]
+fn the_tags_of_emphasis_and_strong_text_of_the_bindings_are_no_words() {
+    assert_eq!(
+        generated_words("a<em>(b)</em>c and <strong>d</strong>"),
+        words("a(b)c and d")
+    );
+    assert_eq!(Generated::new().visible("a<em>(b)</em>c"), "a(b)c");
+}
+
+#[test]
+fn an_escaped_underscore_of_the_bindings_is_an_underscore() {
+    assert_eq!(
+        generated_words("x:\\_a\\_ and a\\_ and `b_`"),
+        words("x:_a_ and a_ and b_")
+    );
+}
+
+#[test]
 fn checker_compares_operators_and_whole_formulas_in_table_cells() {
     for (defect, replace, with) in [
         (
@@ -7203,6 +7439,10 @@ impl Leftovers {
                     regex(r"(?m)(?:^|\s)--(?:\s|$)|\w--\w"),
                 ),
                 (
+                    "text that AsciiDoc replaces with a symbol",
+                    regex(r"\((?:C|R|TM)\)|\.\.\.|`'|-\\?>|=\\?>|\\?<-|\\?<="),
+                ),
+                (
                     "a macro with a bracketed argument",
                     regex(r"\b[a-z]+:\\?\["),
                 ),
@@ -7377,6 +7617,11 @@ fn asciidoc_left_in_documentation_is_reported() {
         ("/// parameters -- no substitution", "a double hyphen"),
         ("/// parameters --\n/// no substitution", "a double hyphen"),
         ("/// a word--word", "a double hyphen"),
+        ("/// Khronos(R) and (TM)", "text that AsciiDoc replaces"),
+        ("/// wait...", "text that AsciiDoc replaces"),
+        ("/// a -\\> b and a =\\> b", "text that AsciiDoc replaces"),
+        ("/// a \\<- b and a \\<= b", "text that AsciiDoc replaces"),
+        ("/// the `'90s", "text that AsciiDoc replaces"),
         (
             "/// press kbd:\\[Ctrl\\]",
             "a macro with a bracketed argument",
@@ -7404,6 +7649,7 @@ fn markdown_that_resembles_asciidoc_is_not_reported() {
     for doc in [
         "/// `a ## b` and ``x`##`y``",
         "/// `--flag`, `a -- b` and `pname:x`",
+        "/// `a->b`, `...`, `(C)`, a - \\> b, a….b, a → b and (c)",
         "/// [`VkExtent2D`](Extent2D) and [the registry](https://a.b/c--d#x)",
         "/// See [\\[samplers-mipLodBias\\]](https://a.b/samplers.html#samplers-mipLodBias).",
         "/// a set {0, 1} and `{x}`",
@@ -9183,4 +9429,114 @@ fn checker_reports_a_reference_to_an_untitled_anchor_that_is_not_the_link_of_its
             "{reference}"
         );
     }
+}
+
+#[test]
+fn an_attribute_value_has_its_quotes_read_only_in_a_passthrough_with_the_quotes() {
+    for (entry, value, quotes) in [
+        ("_i_", "_i_", false),
+        ("pass:q[Y′C~B~C~R~]", "Y′C~B~C~R~", true),
+        ("pass:q,r[_q_]", "_q_", true),
+        ("pass:n[_n_]", "_n_", true),
+        ("pass:[+ ]", "+ ", false),
+        ("pass:c[_c_]", "_c_", false),
+        ("pass:n,-q[_a_]", "_a_", false),
+        ("pass:a,-n[_a_]", "_a_", false),
+        ("pass:a,-q,n[_a_]", "_a_", true),
+        ("pass:none[_a_]", "_a_", false),
+        ("pass:+q[_a_]", "pass:+q[_a_]", false),
+        ("pass:q+[_a_]", "pass:q+[_a_]", false),
+        ("pass:-q,q[_a_]", "pass:-q,q[_a_]", false),
+    ] {
+        assert_eq!(
+            attribute_value(entry),
+            (value.to_string(), quotes),
+            "{entry}"
+        );
+    }
+}
+
+#[test]
+fn the_marks_of_an_attribute_value_are_text_unless_asciidoctor_reads_its_quotes() {
+    let mut specification = fixture_specification();
+    let attributes = &mut specification.attributes;
+    attributes.insert("ibit".to_string(), "_i_".to_string());
+    attributes.insert("emphasis".to_string(), "_e_".to_string());
+    specification
+        .attributes_with_quotes
+        .insert("emphasis".to_string());
+    let source = "the {ibit} bit, the {emphasis} bit, _x_ and __y__ but a_b and code:_z";
+    assert_eq!(
+        specification.words(source),
+        words("the _i_ bit, the e bit, x and y but a_b and _z")
+    );
+    for (generated, matches) in [
+        (
+            "the \\_i\\_ bit, the _e_ bit, _x_ and _y_ but a_b and `_z`",
+            true,
+        ),
+        (
+            "the _i_ bit, the _e_ bit, _x_ and _y_ but a_b and `_z`",
+            false,
+        ),
+        (
+            "the \\_i\\_ bit, the \\_e\\_ bit, _x_ and _y_ but a_b and `_z`",
+            false,
+        ),
+        (
+            "the \\_i\\_ bit, the _e_ bit, `_x_` and _y_ but a_b and `_z`",
+            false,
+        ),
+    ] {
+        assert_eq!(
+            generated_words(generated) == specification.words(source),
+            matches,
+            "{generated}"
+        );
+    }
+    assert_eq!(specification.visible("{ibit} and _x_"), "_i_andx");
+    assert_eq!(Generated::new().visible("\\_i\\_ and _x_"), "_i_andx");
+    assert_eq!(Generated::new().visible("_i_ and _x_"), "iandx");
+}
+
+#[test]
+fn a_passthrough_after_a_passthrough_keeps_its_text() {
+    let specification = fixture_specification();
+    assert_eq!(
+        specification.visible("+a->b+ +c->d+ e->f"),
+        "+a->b++c->d+e→f"
+    );
+}
+
+#[test]
+fn a_cross_reference_whose_end_an_arrow_takes_is_text() {
+    let mut specification = fixture_specification();
+    specification
+        .titles
+        .insert("things-titled".to_string(), "A Title".to_string());
+    for (text, read) in [
+        ("<<things-titled,b->> c", "<<things-titled,b→> c"),
+        ("<<things-titled-->>", "<<things-titled-→>"),
+        ("<<things-titled=>>", "<<things-titled⇒>"),
+        ("<<things-titled>>", "A Title"),
+    ] {
+        assert_eq!(specification.visible(text), read.replace(' ', ""), "{text}");
+    }
+}
+
+#[test]
+fn a_dash_is_between_words_of_the_word_class_of_asciidoctor() {
+    let specification = fixture_specification();
+    assert_eq!(
+        specification.visible("x²--y, a‿--b, a\u{301}--b and ٣--b"),
+        "x²--y,a‿—b,a\u{301}—band٣—b"
+    );
+}
+
+#[test]
+#[should_panic(
+    expected = "pass:x[_a_]: a passthrough with the substitution `x`, which Asciidoctor does not know"
+)]
+fn an_attribute_value_with_a_substitution_that_asciidoctor_does_not_know_stops_the_checker() {
+    attribute_value("pass:x[_a_]");
 }

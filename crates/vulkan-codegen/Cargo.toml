@@ -8,6 +8,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+regex-syntax = "0.8"
 vulkan-registry.workspace = true
 
 [dev-dependencies]

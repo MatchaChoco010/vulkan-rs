@@ -261,7 +261,13 @@ impl<'a> Model<'a> {
                 } => {
                     let caption = match title {
                         Some(title) => {
-                            format!("**{label}: {}**", self.markdown(from, place, own, &title))
+                            let title = self.markdown(from, place, own, &title);
+                            let title = title.trim();
+                            if title.starts_with('*') || title.ends_with('*') {
+                                format!("<strong>{label}: {title}</strong>")
+                            } else {
+                                format!("**{label}: {title}**")
+                            }
                         }
                         None => format!("**{label}**"),
                     };
@@ -675,13 +681,22 @@ mod tests {
     use super::*;
     use crate::test_support::{registry, structure};
     use std::collections::BTreeMap;
-    use vulkan_registry::{DocItem, DocItemOutsidePages, DocTable, Docs, Enum, EnumField};
+    use vulkan_registry::{
+        DocAttribute, DocItem, DocItemOutsidePages, DocTable, Docs, Enum, EnumField,
+    };
 
     fn docs() -> Docs {
         Docs {
             commit: "000000000000".to_string(),
             anchors: BTreeMap::new(),
-            attributes: [("times".to_string(), "×".to_string())].into(),
+            attributes: [(
+                "times".to_string(),
+                DocAttribute {
+                    value: "×".to_string(),
+                    quotes: false,
+                },
+            )]
+            .into(),
             titles: BTreeMap::new(),
             pages: vec![
                 DocPage {
@@ -1498,6 +1513,13 @@ mod tests {
             "====",
             "",
             "+",
+            "[NOTE]",
+            ".Why it is *wide*",
+            "====",
+            "It is.",
+            "====",
+            "",
+            "+",
             "[latexmath]",
             "++++",
             "w \\geq 0",
@@ -1522,6 +1544,10 @@ mod tests {
                         text("Because `width` is **wide**."),
                     ]),
                 ]]),
+                Block::Quote(vec![
+                    text("<strong>Note: Why it is **wide**</strong>"),
+                    text("It is."),
+                ]),
                 text("`w \\geq 0`"),
                 Block::Code {
                     language: "c++".to_string(),
@@ -1859,6 +1885,121 @@ mod tests {
     ];
 
     #[test]
+    fn the_dump_says_for_each_attribute_whether_asciidoctor_substitutes_the_quotes_in_its_value() {
+        let attributes = [
+            ":ibit: _i_",
+            ":YCbCr: pass:q[Y′C~B~C~R~]",
+            ":both: pass:q,r[_q_]",
+            ":normal: pass:n[_n_]",
+            ":plus: pass:[+ ]",
+            ":special: pass:c[_c_]",
+            ":taken: pass:n,-q[_t_]",
+            ":again: pass:a,-q,n[_g_]",
+            ":none: pass:none[_x_]",
+            ":append: pass:+q[_p_]",
+            ":prepend: pass:q+[_p_]",
+            ":first: pass:-q,q[_p_]",
+        ]
+        .join("\n");
+        let specification = SPECIFICATION.join("\n").replacen(
+            "FILE config/attribs.adoc",
+            &format!("FILE config/attribs.adoc\n{attributes}"),
+            1,
+        );
+        let Some(docs) = dumped_from(&[&specification], &[]) else {
+            return;
+        };
+        let docs = docs.unwrap_or_else(|error| panic!("{error}"));
+        let attribute = |name: &str, value: &str, quotes: bool| {
+            let value = value.to_string();
+            (name.to_string(), DocAttribute { value, quotes })
+        };
+        assert_eq!(
+            docs.attributes,
+            [
+                attribute("YCbCr", "Y′C~B~C~R~", true),
+                attribute("again", "_g_", true),
+                attribute("append", "pass:+q[_p_]", false),
+                attribute("both", "_q_", true),
+                attribute("first", "pass:-q,q[_p_]", false),
+                attribute("ibit", "_i_", false),
+                attribute("none", "_x_", false),
+                attribute("normal", "_n_", true),
+                attribute("plus", "+ ", false),
+                attribute("prepend", "pass:q+[_p_]", false),
+                attribute("special", "_c_", false),
+                attribute("taken", "_t_", false),
+            ]
+            .into(),
+            "a plain value is read after the quotes of the text that refers to it, a passthrough with `q` or `n` substitutes the quotes in its value unless a later `-q` or `-n` takes them away; a `+` or a `-` before the first substitution makes no passthrough of the value"
+        );
+
+        let specification = SPECIFICATION.join("\n").replacen(
+            "FILE config/attribs.adoc",
+            "FILE config/attribs.adoc\n:odd: pass:q,x[_o_]",
+            1,
+        );
+        let Some(docs) = dumped_from(&[&specification], &[]) else {
+            return;
+        };
+        let error = docs
+            .expect_err("an unknown substitution is dumped")
+            .to_string();
+        assert!(
+            error.trim_end().ends_with(
+                "RuntimeError: the attribute `odd` of the specification is a passthrough with the substitution `x`, which Asciidoctor does not know for an inline passthrough"
+            ),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn the_dump_stops_at_an_attribute_of_the_sources_whose_value_has_quote_marks() {
+        let reference = "  * pname:bias is clamped.";
+        for (value, stops) in [
+            ("_a_", true),
+            ("*a*", true),
+            ("a`b", true),
+            ("a#b", true),
+            ("a^b", true),
+            ("a~b", true),
+            ("_a", true),
+            ("a_", true),
+            ("vulkan_core.h", false),
+            ("a+b", false),
+        ] {
+            let specification = SPECIFICATION.join("\n");
+            assert_eq!(specification.matches(reference).count(), 1);
+            let specification = specification.replacen(
+                reference,
+                &format!(":mark: {value}\n\n  * pname:bias is {{mark}} clamped."),
+                1,
+            );
+            let Some(docs) = dumped_from(&[&specification], &[]) else {
+                return;
+            };
+            let message = format!(
+                "RuntimeError: chapters/limits.adoc: the attribute `mark` that the sources set to `{value}` is referenced. Asciidoctor substitutes the quotes before it replaces the reference, so the marks of the value stay text, but this script puts the value into the text, where the generator would read them as quotes"
+            );
+            match stops {
+                true => {
+                    let error = docs.expect_err(&format!("`{value}` is dumped")).to_string();
+                    assert!(error.trim_end().ends_with(&message), "{value}: {error}");
+                }
+                false => {
+                    let docs = docs.unwrap_or_else(|error| panic!("{value}: {error}"));
+                    let page = docs.pages.iter().find(|page| page.name == "VkLimits");
+                    let item = page.and_then(|page| page.items.first()).expect("an item");
+                    assert!(
+                        item.text.contains(&format!("is {value} clamped")),
+                        "{item:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn the_dump_has_the_page_of_each_anchor_that_a_text_names_and_the_title_of_each_that_has_one() {
         let Some(docs) = dumped_from(SPECIFICATION, &["things-count"]) else {
             return;
@@ -2131,9 +2272,14 @@ mod tests {
     fn unread_markup_in_a_table_aborts_generation() {
         for (cell, unread) in [
             ("\\#none#", "EscapedSpan"),
-            ("+none +x+", "Passthrough"),
+            ("+none ++x++", "Passthrough"),
             ("must:be none", "MacroUse(\"must:be\")"),
             ("xpname:none", "MacroUse(\"pname:none\")"),
+            (
+                "a #none# b",
+                "Markup(\"highlighted text, `#...#` without a role\")",
+            ),
+            ("a\\none", "Markup(\"a backslash outside a formula\")"),
         ] {
             let (ir, mut docs) = (ir(), docs());
             docs.tables[0].text = docs.tables[0].text.replace(
