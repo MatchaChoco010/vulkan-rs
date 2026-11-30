@@ -283,7 +283,9 @@
 //! higher is out of memory (see [`Allocator::allocate`]). For an allocation that will be mapped on
 //! such a device, allow in
 //! [`vk::MemoryRequirements::memory_type_bits`](vulkan::vk::MemoryRequirements::memory_type_bits)
-//! only the memory types of heaps without `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT`.
+//! only the memory types of heaps without `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT`, or, for
+//! [`Allocator::create_buffer`] and [`Allocator::create_image`], in
+//! [`ResourceAllocationDesc::memory_type_bits`].
 //! [`AllocationCreateDesc::new`] sets [`AllocationCreateDesc::mapped`] to `true` for
 //! [`MemoryLocation::CpuToGpu`], [`MemoryLocation::GpuToCpu`] and a
 //! [`MemoryLocation::Custom`] location that requires `HOST_VISIBLE`, so on such a device

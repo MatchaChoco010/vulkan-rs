@@ -128,6 +128,7 @@ struct Create {
     make: Make,
     setup: ResourceSetup,
     location: MemoryLocation,
+    memory_type_bits: u32,
     mapped: bool,
     memory_allocate_flags: vk::MemoryAllocateFlags,
     alignment: u64,
@@ -379,6 +380,11 @@ fn create() -> impl Strategy<Value = Create> {
         ],
         setup(),
         location(),
+        prop_oneof![
+            8 => Just(u32::MAX),
+            1 => any::<u32>(),
+            1 => 0..=0b111u32,
+        ],
         any::<bool>(),
         prop::sample::select(vec![
             vk::MemoryAllocateFlags::empty(),
@@ -399,6 +405,7 @@ fn create() -> impl Strategy<Value = Create> {
                 make,
                 mut setup,
                 mut location,
+                memory_type_bits,
                 mut mapped,
                 memory_allocate_flags,
                 alignment,
@@ -417,6 +424,7 @@ fn create() -> impl Strategy<Value = Create> {
                     make,
                     setup,
                     location,
+                    memory_type_bits,
                     mapped,
                     memory_allocate_flags,
                     alignment,
@@ -755,7 +763,11 @@ impl Run<'_> {
                 Fault::ModifierQuery(result) if is_drm_image => {
                     Some(AllocationError::Vulkan(result))
                 }
-                _ if !compatible(create.location, create.setup.memory_type_bits) => {
+                _ if !compatible(
+                    create.location,
+                    create.setup.memory_type_bits & create.memory_type_bits,
+                ) =>
+                {
                     Some(AllocationError::NoCompatibleMemoryType)
                 }
                 Fault::Allocation(result) | Fault::Map(result) | Fault::Bind(result) => {
@@ -778,6 +790,7 @@ impl Run<'_> {
             name: create.named.then_some("resource"),
             mapped: create.mapped,
             memory_allocate_flags: create.memory_allocate_flags,
+            memory_type_bits: create.memory_type_bits,
             alignment: create.alignment,
             ..ResourceAllocationDesc::new(create.location)
         };

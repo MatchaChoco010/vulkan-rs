@@ -62,6 +62,20 @@ pub struct ResourceAllocationDesc<'a> {
     /// The memory property flags the memory type must have and should have, as
     /// [`AllocationCreateDesc::location`].
     pub location: MemoryLocation,
+    /// The memory types that the allocation may be made in: bit `i` allows the memory
+    /// type of index `i`, as in [`vk::MemoryRequirements::memory_type_bits`]. The memory
+    /// type is chosen among the types that both these bits and the memory requirements
+    /// of the resource allow, as [`Allocator::allocate`] chooses it.
+    /// [`ResourceAllocationDesc::new`] sets it to `u32::MAX`, which allows every type. 0
+    /// allows none.
+    ///
+    /// If no memory type that both allow has the flags that
+    /// [`ResourceAllocationDesc::location`] requires, the call fails with
+    /// [`AllocationError::NoCompatibleMemoryType`]. On a logical device that represents
+    /// more than one physical device, leave out the memory types of heaps with
+    /// `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT` for memory that is mapped (see the
+    /// [crate documentation](crate#mapping)).
+    pub memory_type_bits: u32,
     /// Whether the allocation is mapped before it is returned, if its memory type is
     /// `HOST_VISIBLE`, as [`AllocationCreateDesc::mapped`].
     ///
@@ -76,8 +90,9 @@ pub struct ResourceAllocationDesc<'a> {
     /// On a logical device that represents more than one physical device, memory of a
     /// heap with `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT` cannot be mapped (see the
     /// [crate documentation](crate#mapping)). If such memory can be chosen for a
-    /// [`MemoryLocation::CpuToGpu`] or [`MemoryLocation::GpuToCpu`] allocation, set this
-    /// to `false`.
+    /// [`MemoryLocation::CpuToGpu`] or [`MemoryLocation::GpuToCpu`] allocation, leave the
+    /// memory types of such heaps out of [`ResourceAllocationDesc::memory_type_bits`], or
+    /// set this to `false`.
     pub mapped: bool,
     /// Flags for `VkMemoryAllocateFlagsInfo`, as
     /// [`AllocationCreateDesc::memory_allocate_flags`]. The allocator adds
@@ -98,8 +113,10 @@ pub struct ResourceAllocationDesc<'a> {
 
 impl<'a> ResourceAllocationDesc<'a> {
     /// Describes memory in `location`, with [`ResourceAllocationDesc::name`] `None`,
-    /// [`ResourceAllocationDesc::mapped`] `true` for [`MemoryLocation::CpuToGpu`] and
-    /// [`MemoryLocation::GpuToCpu`] and `false` for the other locations (see that field),
+    /// [`ResourceAllocationDesc::memory_type_bits`] `u32::MAX`, which allows every memory
+    /// type, [`ResourceAllocationDesc::mapped`] `true` for [`MemoryLocation::CpuToGpu`]
+    /// and [`MemoryLocation::GpuToCpu`] and `false` for the other locations (see that
+    /// field),
     /// empty [`ResourceAllocationDesc::memory_allocate_flags`] and an
     /// [`ResourceAllocationDesc::alignment`] of 1, which adds no alignment to that of
     /// the memory requirements.
@@ -107,6 +124,7 @@ impl<'a> ResourceAllocationDesc<'a> {
         Self {
             name: None,
             location,
+            memory_type_bits: u32::MAX,
             mapped: matches!(
                 location,
                 MemoryLocation::CpuToGpu | MemoryLocation::GpuToCpu
@@ -285,7 +303,9 @@ impl Allocator {
     ///    [`ResourceAllocationDesc::name`], [`ResourceAllocationDesc::location`] and
     ///    [`ResourceAllocationDesc::mapped`] of `desc`, and:
     ///    - the memory requirements of the buffer, with an alignment raised to
-    ///      [`ResourceAllocationDesc::alignment`] if that is larger;
+    ///      [`ResourceAllocationDesc::alignment`] if that is larger, and with only the
+    ///      memory type bits that [`ResourceAllocationDesc::memory_type_bits`] allows as
+    ///      well;
     ///    - [`AllocationCreateDesc::linear`] `true`, as for every buffer;
     ///    - [`AllocationScheme::DedicatedBuffer`] with the buffer if the implementation
     ///      sets `requiresDedicatedAllocation` or `prefersDedicatedAllocation`, or if the
@@ -356,10 +376,12 @@ impl Allocator {
     ///    Vulkan call.
     /// 2. [`AllocationError::Vulkan`] with the result if `vkCreateBuffer` fails.
     /// 3. The errors of [`Allocator::allocate`] for the description above: in
-    ///    particular [`AllocationError::NoCompatibleMemoryType`],
-    ///    [`AllocationError::OutOfMemory`], [`AllocationError::Vulkan`] if
-    ///    `vkAllocateMemory` fails otherwise, and, when [`ResourceAllocationDesc::mapped`]
-    ///    is `true`, [`AllocationError::Vulkan`] if `vkMapMemory` fails and
+    ///    particular [`AllocationError::NoCompatibleMemoryType`], also when
+    ///    [`ResourceAllocationDesc::memory_type_bits`] leaves out every memory type of the
+    ///    requirements that has the required flags, [`AllocationError::OutOfMemory`],
+    ///    [`AllocationError::Vulkan`] if `vkAllocateMemory` fails otherwise, and, when
+    ///    [`ResourceAllocationDesc::mapped`] is `true`, [`AllocationError::Vulkan`] if
+    ///    `vkMapMemory` fails and
     ///    [`AllocationError::MappingFailed`] if mapping cannot give a pointer, in the
     ///    order that [`Allocator::allocate`] lists them.
     /// 4. [`AllocationError::Vulkan`] with the result if `vkBindBufferMemory` fails.
@@ -424,7 +446,8 @@ impl Allocator {
     /// - On a logical device that represents more than one physical device,
     ///   [`ResourceAllocationDesc::mapped`] must be `false`, and the allocation must not
     ///   be mapped later, if its memory type belongs to a heap with
-    ///   `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT`.
+    ///   `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT`. [`ResourceAllocationDesc::memory_type_bits`]
+    ///   can leave such memory types out.
     /// - When `vkAllocateMemory` runs out of memory, the empty blocks of the heap are
     ///   freed with `vkFreeMemory`, as for [`Allocator::allocate`]: every submitted
     ///   command that refers to memory of an empty block must have completed.
@@ -496,7 +519,9 @@ impl Allocator {
     ///    [`ResourceAllocationDesc::mapped`] and
     ///    [`ResourceAllocationDesc::memory_allocate_flags`] of `desc`, and:
     ///    - the memory requirements of the image, with an alignment raised to
-    ///      [`ResourceAllocationDesc::alignment`] if that is larger;
+    ///      [`ResourceAllocationDesc::alignment`] if that is larger, and with only the
+    ///      memory type bits that [`ResourceAllocationDesc::memory_type_bits`] allows as
+    ///      well;
     ///    - [`AllocationCreateDesc::linear`] `true` for [`vk::ImageTiling::LINEAR`] and
     ///      for [`vk::ImageTiling::DRM_FORMAT_MODIFIER_EXT`] with the modifier
     ///      `DRM_FORMAT_MOD_LINEAR` (0), and `false` otherwise, which is how Vulkan
@@ -581,7 +606,9 @@ impl Allocator {
     ///    `vkGetImageDrmFormatModifierPropertiesEXT` fails.
     /// 4. The errors of [`Allocator::allocate`] for the description above: in
     ///    particular [`AllocationError::NoCompatibleMemoryType`], which images with
-    ///    optimal tiling can get for a host-visible location,
+    ///    optimal tiling can get for a host-visible location, and which is also returned
+    ///    when [`ResourceAllocationDesc::memory_type_bits`] leaves out every memory type
+    ///    of the requirements that has the required flags,
     ///    [`AllocationError::OutOfMemory`], [`AllocationError::Vulkan`] if
     ///    `vkAllocateMemory` fails otherwise, and, when [`ResourceAllocationDesc::mapped`]
     ///    is `true`, [`AllocationError::Vulkan`] if `vkMapMemory` fails and
@@ -652,7 +679,8 @@ impl Allocator {
     /// - On a logical device that represents more than one physical device,
     ///   [`ResourceAllocationDesc::mapped`] must be `false`, and the allocation must not
     ///   be mapped later, if its memory type belongs to a heap with
-    ///   `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT`.
+    ///   `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT`. [`ResourceAllocationDesc::memory_type_bits`]
+    ///   can leave such memory types out.
     /// - When `vkAllocateMemory` runs out of memory, the empty blocks of the heap are
     ///   freed with `vkFreeMemory`, as for [`Allocator::allocate`]: every submitted
     ///   command that refers to memory of an empty block must have completed.
@@ -850,6 +878,7 @@ fn allocation_desc<'a>(
     linear: bool,
 ) -> AllocationCreateDesc<'a> {
     requirements.alignment = requirements.alignment.max(desc.alignment);
+    requirements.memory_type_bits &= desc.memory_type_bits;
     AllocationCreateDesc {
         name: desc.name,
         mapped: desc.mapped,
@@ -892,6 +921,11 @@ mod tests {
                 "memory_allocate_flags for {location:?}"
             );
             assert_eq!(desc.alignment, 1, "alignment for {location:?}");
+            assert_eq!(
+                desc.memory_type_bits,
+                u32::MAX,
+                "memory_type_bits for {location:?}"
+            );
         }
     }
 
