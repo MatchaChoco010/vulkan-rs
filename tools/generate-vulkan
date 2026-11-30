@@ -1576,7 +1576,7 @@ def spec_docs(vk, linked_anchors: set[str]):
     sources as a build with every version and extension of the `vulkan` API has them, with
     the rows that the registry gives its tables. It stops when what is declared about the
     tables that are not read does not hold for the specification, and for a table that is
-    not read although it could describe a value (`spec_check_rows_with_bare_names`)."""
+    not read although it may describe a value (`spec_check_rows_with_bare_names`)."""
     table_includes_not_read = set()
     tables_not_dumped = []
     docs = build_docs(
