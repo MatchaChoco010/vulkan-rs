@@ -30,8 +30,8 @@ const DEVICE_ADDRESS_USAGE: vk::BufferUsageFlags2 =
 /// The other fields of the [`AllocationCreateDesc`] that these functions pass to
 /// [`Allocator::allocate`] follow from the resource: its memory requirements, whether it
 /// is linear, whether it needs or prefers a dedicated allocation, the handle types it
-/// can be exported as, and, for a buffer, whether its usage needs
-/// [`vk::MemoryAllocateFlags::DEVICE_ADDRESS`].
+/// can be exported as, which also make the allocation dedicated, and, for a buffer,
+/// whether its usage needs [`vk::MemoryAllocateFlags::DEVICE_ADDRESS`].
 ///
 /// Create it with [`ResourceAllocationDesc::new`] and change the fields an allocation
 /// needs, with struct update syntax or by assigning to them.
@@ -285,11 +285,20 @@ impl Allocator {
     ///      [`ResourceAllocationDesc::alignment`] if that is larger;
     ///    - [`AllocationCreateDesc::linear`] `true`, as for every buffer;
     ///    - [`AllocationScheme::DedicatedBuffer`] with the buffer if the implementation
-    ///      sets `requiresDedicatedAllocation` or `prefersDedicatedAllocation`, and
+    ///      sets `requiresDedicatedAllocation` or `prefersDedicatedAllocation`, or if the
+    ///      buffer can be exported (see below), and
     ///      [`AllocationScheme::GpuAllocatorManaged`] otherwise;
     ///    - as [`AllocationCreateDesc::export_handle_types`], the `handleTypes` of the
     ///      `VkExternalMemoryBufferCreateInfo` in the `pNext` chain of `info`, or none if
-    ///      the chain has no such structure;
+    ///      the chain has no such structure. The buffer can be exported if they are not
+    ///      empty. Exportable memory is a `VkDeviceMemory` of its own in any case, and
+    ///      the dedicated allocation is what Vulkan requires for handle types that
+    ///      `vkGetPhysicalDeviceExternalBufferProperties` reports with
+    ///      `VK_EXTERNAL_MEMORY_FEATURE_DEDICATED_ONLY_BIT` (VUID
+    ///      `VkMemoryAllocateInfo-pNext-00639`), also when
+    ///      `VkMemoryDedicatedRequirements` asks for none. A user of the exported handle
+    ///      may have to say that the memory is dedicated when it imports it, as CUDA
+    ///      does with `cudaExternalMemoryDedicated`;
     ///    - as [`AllocationCreateDesc::memory_allocate_flags`],
     ///      [`ResourceAllocationDesc::memory_allocate_flags`], together with
     ///      [`vk::MemoryAllocateFlags::DEVICE_ADDRESS`] if the effective usage of the
@@ -449,7 +458,7 @@ impl Allocator {
         let allocation_desc = AllocationCreateDesc {
             memory_allocate_flags,
             export_handle_types: facts.export_handle_types,
-            allocation_scheme: if dedicated {
+            allocation_scheme: if dedicated || !facts.export_handle_types.is_empty() {
                 AllocationScheme::DedicatedBuffer(buffer)
             } else {
                 AllocationScheme::GpuAllocatorManaged
@@ -490,11 +499,20 @@ impl Allocator {
     ///      `DRM_FORMAT_MOD_LINEAR` (0), and `false` otherwise, which is how Vulkan
     ///      defines a linear image;
     ///    - [`AllocationScheme::DedicatedImage`] with the image if the implementation
-    ///      sets `requiresDedicatedAllocation` or `prefersDedicatedAllocation`, and
+    ///      sets `requiresDedicatedAllocation` or `prefersDedicatedAllocation`, or if the
+    ///      image can be exported (see below), and
     ///      [`AllocationScheme::GpuAllocatorManaged`] otherwise;
     ///    - as [`AllocationCreateDesc::export_handle_types`], the `handleTypes` of the
     ///      `VkExternalMemoryImageCreateInfo` in the `pNext` chain of `info`, or none if
-    ///      the chain has no such structure.
+    ///      the chain has no such structure. The image can be exported if they are not
+    ///      empty. Exportable memory is a `VkDeviceMemory` of its own in any case, and
+    ///      the dedicated allocation is what Vulkan requires for handle types that
+    ///      `vkGetPhysicalDeviceImageFormatProperties2` reports with
+    ///      `VK_EXTERNAL_MEMORY_FEATURE_DEDICATED_ONLY_BIT` (VUID
+    ///      `VkMemoryAllocateInfo-pNext-00639`), also when
+    ///      `VkMemoryDedicatedRequirements` asks for none. A user of the exported handle
+    ///      may have to say that the memory is dedicated when it imports it, as CUDA
+    ///      does with `cudaExternalMemoryDedicated`.
     ///
     ///    No usage or create flag of an image needs
     ///    [`vk::MemoryAllocateFlags::DEVICE_ADDRESS`] except the capture and replay flag
@@ -674,7 +692,7 @@ impl Allocator {
         let allocation_desc = AllocationCreateDesc {
             memory_allocate_flags: desc.memory_allocate_flags,
             export_handle_types: facts.export_handle_types,
-            allocation_scheme: if dedicated {
+            allocation_scheme: if dedicated || !facts.export_handle_types.is_empty() {
                 AllocationScheme::DedicatedImage(image)
             } else {
                 AllocationScheme::GpuAllocatorManaged

@@ -121,7 +121,13 @@ pub struct AllocationCreateDesc<'a> {
     /// Handle types the memory can be exported as (`VkExportMemoryAllocateInfo`), such
     /// as `DMA_BUF_EXT`. When not empty, the allocation gets a `VkDeviceMemory` of its
     /// own of exactly `requirements.size` bytes, at offset 0, because an exported handle
-    /// refers to the whole memory object.
+    /// refers to the whole memory object. A handle type that
+    /// `vkGetPhysicalDeviceExternalBufferProperties` or
+    /// `vkGetPhysicalDeviceImageFormatProperties2` reports with
+    /// `VK_EXTERNAL_MEMORY_FEATURE_DEDICATED_ONLY_BIT` for the resource also needs
+    /// [`AllocationCreateDesc::allocation_scheme`] to name the resource (VUID
+    /// `VkMemoryAllocateInfo-pNext-00639`), also when `VkMemoryDedicatedRequirements`
+    /// asks for no dedicated allocation.
     ///
     /// [`Allocator::create_buffer`](crate::Allocator::create_buffer) and
     /// [`Allocator::create_image`](crate::Allocator::create_image) set them to the handle
@@ -133,7 +139,7 @@ pub struct AllocationCreateDesc<'a> {
     /// [`Allocator::create_buffer`](crate::Allocator::create_buffer) and
     /// [`Allocator::create_image`](crate::Allocator::create_image) ask for dedicated
     /// memory when `VkMemoryDedicatedRequirements` says that the resource requires or
-    /// prefers it.
+    /// prefers it, and for every resource that can be exported.
     pub allocation_scheme: AllocationScheme,
     /// Whether [`Allocator::allocate`](crate::Allocator::allocate) maps the allocation
     /// before it returns it, if its memory type is `HOST_VISIBLE`.
@@ -256,7 +262,8 @@ pub enum AllocationScheme {
     /// `VkMemoryDedicatedRequirements` asks for a dedicated allocation, and bind only
     /// this buffer to the allocation.
     /// [`Allocator::create_buffer`](crate::Allocator::create_buffer) queries
-    /// `VkMemoryDedicatedRequirements` and uses this scheme by itself.
+    /// `VkMemoryDedicatedRequirements` and uses this scheme by itself, also for every
+    /// buffer that can be exported.
     DedicatedBuffer(vk::Buffer),
     /// Like [`AllocationScheme::DedicatedBuffer`], for this image.
     DedicatedImage(vk::Image),

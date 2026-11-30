@@ -97,11 +97,12 @@
 //! 2. Describe the memory in an [`AllocationCreateDesc`], made with
 //!    [`AllocationCreateDesc::new`], and pass it to [`Allocator::allocate`]. The fields
 //!    that [`Allocator::create_buffer`] and [`Allocator::create_image`] fill from the
-//!    resource are the caller's to fill: [`AllocationCreateDesc::linear`],
+//!    resource are the caller's to fill: [`AllocationCreateDesc::linear`];
 //!    [`AllocationCreateDesc::allocation_scheme`] for a resource that needs or prefers a
-//!    dedicated allocation, [`AllocationCreateDesc::export_handle_types`] and the
-//!    `DEVICE_ADDRESS` in [`AllocationCreateDesc::memory_allocate_flags`] that some
-//!    buffer usages need.
+//!    dedicated allocation or whose export handle types are `DEDICATED_ONLY` (VUID
+//!    `VkMemoryAllocateInfo-pNext-00639`); [`AllocationCreateDesc::export_handle_types`];
+//!    and the `DEVICE_ADDRESS` in [`AllocationCreateDesc::memory_allocate_flags`] that
+//!    some buffer usages need.
 //! 3. Bind the resource to [`Allocation::memory`] at [`Allocation::offset`].
 //! 4. When the device no longer uses the resource, destroy it and pass the allocation to
 //!    [`Allocator::free`].

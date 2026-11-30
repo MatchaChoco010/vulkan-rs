@@ -307,15 +307,25 @@ fn setup() -> impl Strategy<Value = ResourceSetup> {
         prop_oneof![2 => Just(0b111u32), 1 => 1..=0b111u32],
         prop::bool::weighted(0.1),
         prop::bool::weighted(0.05),
+        any::<bool>(),
         prop::sample::select(vec![0u64, 1, 0x0100_0000_0000_0001]),
     )
         .prop_map(
-            |(size, alignment, memory_type_bits, prefers, requires, modifier)| ResourceSetup {
+            |(
+                size,
+                alignment,
+                memory_type_bits,
+                prefers,
+                requires,
+                export_needs_dedicated,
+                modifier,
+            )| ResourceSetup {
                 size,
                 alignment,
                 memory_type_bits,
                 prefers_dedicated: prefers,
                 requires_dedicated: requires,
+                export_needs_dedicated,
                 drm_format_modifier: modifier,
             },
         )
@@ -882,7 +892,9 @@ impl Run<'_> {
             allocation.offset()
         );
 
-        let dedicated = create.setup.requires_dedicated || create.setup.prefers_dedicated;
+        let dedicated = create.setup.requires_dedicated
+            || create.setup.prefers_dedicated
+            || !expected.export.is_empty();
         let mut flags = create.memory_allocate_flags | self.allocator_flags;
         if expected.device_address {
             flags |= vk::MemoryAllocateFlags::DEVICE_ADDRESS;

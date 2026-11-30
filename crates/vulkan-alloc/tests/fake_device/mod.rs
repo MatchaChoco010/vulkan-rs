@@ -61,6 +61,7 @@ pub struct ResourceSetup {
     pub memory_type_bits: u32,
     pub prefers_dedicated: bool,
     pub requires_dedicated: bool,
+    pub export_needs_dedicated: bool,
     pub drm_format_modifier: u64,
 }
 
@@ -72,6 +73,7 @@ impl Default for ResourceSetup {
             memory_type_bits: 0b111,
             prefers_dedicated: false,
             requires_dedicated: false,
+            export_needs_dedicated: false,
             drm_format_modifier: 0,
         }
     }
@@ -1115,6 +1117,15 @@ fn bind_problem(
         Some(_) if offset != 0 => return Some(format!("dedicated memory at offset {offset}")),
         None if setup.requires_dedicated => {
             return Some("the resource requires a dedicated allocation".to_string());
+        }
+        None if setup.export_needs_dedicated
+            && entry.chain.export.is_some_and(|export| !export.is_empty()) =>
+        {
+            return Some(
+                "the memory is exportable as handle types that are DEDICATED_ONLY for the \
+                 resource, without VkMemoryDedicatedAllocateInfo"
+                    .to_string(),
+            );
         }
         _ => {}
     }
