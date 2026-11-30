@@ -383,10 +383,6 @@ impl<'a> Model<'a> {
         table: &Table,
         row: &[Cell],
     ) -> Option<Vec<Block>> {
-        let says_nothing = |cell: &Cell| matches!(cell, Cell::Lines(lines) if lines.is_empty());
-        if row.iter().skip(1).all(says_nothing) {
-            return None;
-        }
         let place = table_place(source, table.title.as_deref());
         let unrendered = |why: &str| -> String {
             format!(
@@ -395,6 +391,16 @@ impl<'a> Model<'a> {
                 row_text(row)
             )
         };
+        if let Some(Cell::Unsupported(_)) = row.first() {
+            panic!(
+                "{}",
+                unrendered("the first cell of the row has a style or blocks that are not read")
+            );
+        }
+        let says_nothing = |cell: &Cell| matches!(cell, Cell::Lines(lines) if lines.is_empty());
+        if row.iter().skip(1).all(says_nothing) {
+            return None;
+        }
         let Some(header) = table.header.as_ref() else {
             panic!("{}", unrendered("the table has no header row"));
         };
@@ -418,7 +424,7 @@ impl<'a> Model<'a> {
                     "{}",
                     unrendered("the header of a column of the row has several lines")
                 ),
-                Cell::Unsupported => panic!(
+                Cell::Unsupported(_) => panic!(
                     "{}",
                     unrendered(
                         "the header of a column of the row has a style or blocks that are not \
@@ -610,22 +616,24 @@ fn table_place(source: &DocTable, title: Option<&str>) -> String {
 fn row_text(row: &[Cell]) -> String {
     let cells = row.iter().map(|cell| match cell {
         Cell::Lines(lines) => format!("|{}", lines.join(" ").replace('\n', " ")),
-        Cell::Unsupported => "|(a cell with a style or blocks)".to_string(),
+        Cell::Unsupported(text) => format!("|(not read: {})", text.replace('\n', " ")),
     });
     cells.collect::<Vec<_>>().join(" ")
 }
 
 pub(crate) fn values_named(row: &[Cell]) -> Vec<&str> {
-    let Some(Cell::Lines(lines)) = row.first() else {
-        return Vec::new();
+    let lines = match row.first() {
+        Some(Cell::Lines(lines)) => lines.iter().map(String::as_str).collect(),
+        Some(Cell::Unsupported(text)) => vec![text.as_str()],
+        None => Vec::new(),
     };
     let is_name = |name: &str| {
         !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
     };
     let names = lines
-        .iter()
+        .into_iter()
         .flat_map(|line| line.split(['\n', ',']))
-        .map(str::trim)
+        .map(|part| part.trim().trim_end_matches('+').trim())
         .filter(|part| !part.is_empty())
         .map(|part| part.strip_prefix("ename:").filter(|name| is_name(name)))
         .collect::<Option<Vec<_>>>();
@@ -2358,8 +2366,7 @@ mod tests {
                 "VK_SHADE_GREY",
                 "the table “Shades and Their Extents” on the page VkShade (chapters/shades.adoc) has a row of VK_SHADE_GREY, which nothing that comes before a table row \
                  describes, and the row cannot be rendered: a cell of the row has a style or \
-                 blocks that are not read: |ename:VK_SHADE_GREY |grey |(a cell with a style or \
-                 blocks)",
+                 blocks that are not read: |ename:VK_SHADE_GREY |grey |(not read: code)",
             ),
             (
                 "VK_SHADE_BARE",
@@ -2396,7 +2403,7 @@ mod tests {
                 ],
                 unrendered(
                     "a cell of the row has a style or blocks that are not read",
-                    "|(a cell with a style or blocks)",
+                    "|(not read: code)",
                 ),
             ),
             (
@@ -2537,6 +2544,35 @@ mod tests {
             ]),
             "a superscript after a digit is an exponent"
         );
+        for (first, row) in [
+            (
+                "m|ename:VK_SHADE_GREY |ash",
+                "|(not read: ename:VK_SHADE_GREY) |ash",
+            ),
+            (
+                "m|ename:VK_SHADE_GREY |",
+                "|(not read: ename:VK_SHADE_GREY) |",
+            ),
+        ] {
+            let docs = with_the_table(
+                Some("VkShade"),
+                "chapters/shades.adoc",
+                &[header, "|===", "|Shade |Use", first, "|==="],
+            );
+            let model = Model::with_docs(&ir, &docs);
+            assert_eq!(
+                crate::test_support::catch_quietly(|| {
+                    model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_GREY")
+                }),
+                Err(format!(
+                    "an untitled table on the page VkShade (chapters/shades.adoc) has a row of \
+                     VK_SHADE_GREY, which nothing that comes before a table row describes, and \
+                     the row cannot be rendered: the first cell of the row has a style or blocks \
+                     that are not read: {row}"
+                )),
+                "a first cell with a style that names the value, whatever the other cells say"
+            );
+        }
     }
 
     #[test]

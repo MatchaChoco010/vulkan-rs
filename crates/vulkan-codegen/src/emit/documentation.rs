@@ -1066,8 +1066,11 @@ fn exactly_these_tables_of_the_specification_name_a_value_that_reaches_the_table
         unread.into_iter().collect::<Vec<_>>(),
         TABLES_THAT_CANNOT_BE_READ,
         "the dumped tables that cannot be read, by their file: 18 tables about formats and \
-         “Standard Sample Locations”, each with a cell that spans columns or rows. None of them \
-         names a value that reaches the tables: no table above is one that cannot be read"
+         “Standard Sample Locations”, each with a cell that spans columns or rows. One of them, \
+         “Mandatory tensor format support”, names a value that reaches the tables (pinned \
+         above), outside the reference pages: the value takes its list item outside the page \
+         first, so that the generator never asks the tables outside the pages for it and does \
+         not stop"
     );
 }
 

@@ -1706,6 +1706,9 @@ impl Specification {
     }
 
     fn why_not_rendered(&self, table: &Table, row: &[Cell]) -> Option<&'static str> {
+        if !self.cell_is_readable(&row[0]) {
+            return Some("its first cell cannot be read");
+        }
         let Some(header) = &table.header else {
             let says_something = row[1..].iter().any(|cell| !cell.text.is_empty());
             return says_something.then_some("the table has no header row");
@@ -1841,7 +1844,9 @@ impl Specification {
         if !on_the_page {
             rows = rows_in(true);
         }
-        rows.retain(|(_, row)| row[1..].iter().any(|cell| !cell.text.is_empty()));
+        rows.retain(|(_, row)| {
+            row[1..].iter().any(|cell| !cell.text.is_empty()) || !self.cell_is_readable(&row[0])
+        });
         (on_the_page, rows)
     }
 
@@ -4021,7 +4026,7 @@ fn generated_documentation_matches_the_specification() {
             ("chapters/formats.adoc", 17),
             ("chapters/primsrast.adoc", 1),
         ],
-        "the tables with an enumerant that the test does not read, by their file: 18 tables about formats and “Standard Sample Locations”, each with a cell that spans columns or rows, the same tables as the generator. None of them names a value that reaches the tables (see above)"
+        "the tables with an enumerant that the test does not read, by their file: 18 tables about formats and “Standard Sample Locations”, each with a cell that spans columns or rows, the same tables as the generator. One of them, “Mandatory tensor format support”, names a value that reaches the tables (pinned above), outside the reference pages: the value takes its list item outside the page first, so that the tables outside the pages are not asked for it"
     );
     for (title, expected) in TABLES_WITH_ROWS_FROM_THE_REGISTRY.into_iter().zip([46, 51]) {
         let rows = spec
@@ -6392,6 +6397,18 @@ fn checker_reports_a_row_that_the_generator_cannot_render_for_a_value_without_a_
             &[".Yellow Shades"],
             &["|Color |Steps", "|ename:VK_COLOR_YELLOW |mix"],
             "the table has no header row",
+        ),
+        (
+            "a first cell with a style",
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "m|ename:VK_COLOR_YELLOW |mix"],
+            "its first cell cannot be read",
+        ),
+        (
+            "a first cell with a style in a row that says nothing else",
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "m|ename:VK_COLOR_YELLOW |"],
+            "its first cell cannot be read",
         ),
         (
             "a first cell that names several values",
