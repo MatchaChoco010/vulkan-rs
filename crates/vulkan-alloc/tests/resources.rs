@@ -1,21 +1,25 @@
 mod fake_device;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::ffi::c_void;
 use std::ptr;
 
-use fake_device::{Dedicated, FakeDevice, HOST_COHERENT, MapFault, ResourceKind, ResourceSetup};
+use fake_device::{
+    DEVICE_LOCAL, Dedicated, FakeDevice, HOST_COHERENT, MapFault, ResourceKind, ResourceSetup,
+};
 use proptest::prelude::*;
 use proptest::sample::Index;
 use proptest::strategy::ValueTree;
 use proptest::test_runner::{RngAlgorithm, TestRng, TestRunner};
 use vulkan::vk;
 use vulkan_alloc::{
-    Allocation, AllocationError, AllocationResourceClass, Allocator, AllocatorCreateDesc,
-    MemoryLocation, ResourceAllocationDesc,
+    Allocation, AllocationCreateDesc, AllocationError, AllocationResourceClass, Allocator,
+    AllocatorCreateDesc, FreeError, MemoryLocation, ResourceAllocationDesc,
 };
 
 const LONGEST_SEQUENCE: usize = 12;
+const COVERAGE_SEQUENCES: usize = 6000;
+const LEAST_COUNT_OF_AN_EVENT: usize = 10;
 
 macro_rules! ensure {
     ($condition:expr, $($message:tt)*) => {
@@ -120,16 +124,18 @@ enum Fault {
     ModifierQuery(vk::VkResult),
     Allocation(vk::VkResult),
     Map(vk::VkResult),
+    NullMapping,
     Bind(vk::VkResult),
 }
 
 #[derive(Debug, Clone)]
 struct Create {
     make: Make,
+    buffer_size: u64,
     setup: ResourceSetup,
     location: MemoryLocation,
     memory_type_bits: u32,
-    mapped: bool,
+    mapped: Option<bool>,
     memory_allocate_flags: vk::MemoryAllocateFlags,
     alignment: u64,
     named: bool,
@@ -142,12 +148,157 @@ enum Op {
     Destroy { target: Index, mapping_held: bool },
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Refusal {
+    SparseBuffer,
+    SparseImage,
+    DisjointImage,
+    DeviceAddressCaptureReplay,
+    DescriptorBufferCaptureReplay,
+    ImageCaptureReplay,
+    DedicatedBufferNv,
+    DedicatedImageNv,
+    ExternalImageNv,
+    BufferCollectionBuffer,
+    BufferCollectionImage,
+    AndroidHardwareBuffer,
+    ScreenBuffer,
+    Swapchain,
+    ExternalFormatAndroid,
+    ExternalFormatQnx,
+    ExternalFormatOhos,
+    MetalTexture,
+    MetalIoSurface,
+    Alignment,
+    DeviceMaskInTheDescription,
+    DeviceMaskOfTheAllocator,
+}
+
+impl Refusal {
+    const ALL: [Refusal; 22] = [
+        Refusal::SparseBuffer,
+        Refusal::SparseImage,
+        Refusal::DisjointImage,
+        Refusal::DeviceAddressCaptureReplay,
+        Refusal::DescriptorBufferCaptureReplay,
+        Refusal::ImageCaptureReplay,
+        Refusal::DedicatedBufferNv,
+        Refusal::DedicatedImageNv,
+        Refusal::ExternalImageNv,
+        Refusal::BufferCollectionBuffer,
+        Refusal::BufferCollectionImage,
+        Refusal::AndroidHardwareBuffer,
+        Refusal::ScreenBuffer,
+        Refusal::Swapchain,
+        Refusal::ExternalFormatAndroid,
+        Refusal::ExternalFormatQnx,
+        Refusal::ExternalFormatOhos,
+        Refusal::MetalTexture,
+        Refusal::MetalIoSurface,
+        Refusal::Alignment,
+        Refusal::DeviceMaskInTheDescription,
+        Refusal::DeviceMaskOfTheAllocator,
+    ];
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Stage {
+    Creation,
+    ModifierQuery,
+    OwnMemoryAllocation,
+    SharedBlockAllocation,
+    OwnMemoryMap,
+    SharedBlockMap,
+    NullMapping,
+    Bind,
+}
+
+impl Stage {
+    const ALL: [Stage; 8] = [
+        Stage::Creation,
+        Stage::ModifierQuery,
+        Stage::OwnMemoryAllocation,
+        Stage::SharedBlockAllocation,
+        Stage::OwnMemoryMap,
+        Stage::SharedBlockMap,
+        Stage::NullMapping,
+        Stage::Bind,
+    ];
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Event {
+    Created,
+    CreatedImage,
+    SharedWithAnother,
+    Destroyed,
+    DestroyRefusedForAMapping,
+    RefusedOnlyFor(Refusal),
+    AcceptedDedicatedNvFalse,
+    AcceptedEmptyExternalNv,
+    AcceptedNullSwapchain,
+    AcceptedExternalFormatZero,
+    AcceptedFlags2WithoutTheRefusedFlags,
+    DeviceAddressAdded,
+    DeviceAddressAddedByUsage2,
+    DeviceAddressRemovedByUsage2,
+    FailedAt(Stage),
+    NoCompatibleMemoryType,
+    DedicatedPreferredOnly,
+    DedicatedRequired,
+    DedicatedForExport,
+    AlignmentRaisedInASharedBlock,
+    NonLinearDrmImage,
+    LinearDrmImage,
+    MemoryTypeChangedByTheMask,
+    MappedByDefault,
+    CustomLocationMappedByDefault,
+    HostVisibleMemoryUnmappedByDefault,
+    EmptyBlockReplacedOnFailure,
+}
+
+fn every_event() -> Vec<Event> {
+    let mut events = vec![
+        Event::Created,
+        Event::CreatedImage,
+        Event::SharedWithAnother,
+        Event::Destroyed,
+        Event::DestroyRefusedForAMapping,
+        Event::AcceptedDedicatedNvFalse,
+        Event::AcceptedEmptyExternalNv,
+        Event::AcceptedNullSwapchain,
+        Event::AcceptedExternalFormatZero,
+        Event::AcceptedFlags2WithoutTheRefusedFlags,
+        Event::DeviceAddressAdded,
+        Event::DeviceAddressAddedByUsage2,
+        Event::DeviceAddressRemovedByUsage2,
+        Event::NoCompatibleMemoryType,
+        Event::DedicatedPreferredOnly,
+        Event::DedicatedRequired,
+        Event::DedicatedForExport,
+        Event::AlignmentRaisedInASharedBlock,
+        Event::NonLinearDrmImage,
+        Event::LinearDrmImage,
+        Event::MemoryTypeChangedByTheMask,
+        Event::MappedByDefault,
+        Event::CustomLocationMappedByDefault,
+        Event::HostVisibleMemoryUnmappedByDefault,
+        Event::EmptyBlockReplacedOnFailure,
+    ];
+    events.extend(Refusal::ALL.map(Event::RefusedOnlyFor));
+    events.extend(Stage::ALL.map(Event::FailedAt));
+    events
+}
+
+type Outcomes = BTreeMap<Event, usize>;
+
 fn flags_of<T: Copy + std::fmt::Debug + std::ops::BitOr<Output = T> + 'static>(
     empty: T,
     choices: Vec<T>,
 ) -> impl Strategy<Value = T> {
     prop_oneof![
-        8 => Just(empty),
+        14 => Just(empty),
+        2 => prop::sample::select(choices.clone()),
         1 => prop::sample::subsequence(choices.clone(), 0..=choices.len()).prop_map(move |chosen| {
             chosen.into_iter().fold(empty, |flags, flag| flags | flag)
         }),
@@ -167,7 +318,7 @@ fn handle_types() -> impl Strategy<Value = vk::ExternalMemoryHandleTypeFlags> {
 fn sometimes<T: std::fmt::Debug + Clone>(
     value: impl Strategy<Value = T>,
 ) -> impl Strategy<Value = Option<T>> {
-    prop::option::weighted(0.04, value)
+    prop::option::weighted(0.06, value)
 }
 
 fn buffer_make() -> impl Strategy<Value = BufferMake> {
@@ -201,7 +352,7 @@ fn buffer_make() -> impl Strategy<Value = BufferMake> {
                 vk::BufferUsageFlags2::MEMORY_DECOMPRESSION_EXT,
             ]),
         ),
-        prop::option::weighted(0.15, handle_types()),
+        prop::option::weighted(0.2, handle_types()),
         sometimes(any::<bool>()),
         prop::bool::weighted(0.03),
     )
@@ -221,6 +372,7 @@ fn image_flags() -> Vec<vk::ImageCreateFlags> {
     vec![
         vk::ImageCreateFlags::SPARSE_BINDING,
         vk::ImageCreateFlags::SPARSE_RESIDENCY,
+        vk::ImageCreateFlags::SPARSE_ALIASED,
         vk::ImageCreateFlags::DISJOINT,
         vk::ImageCreateFlags::DESCRIPTOR_HEAP_CAPTURE_REPLAY_EXT,
         vk::ImageCreateFlags::MUTABLE_FORMAT,
@@ -247,9 +399,9 @@ fn image_make() -> impl Strategy<Value = ImageMake> {
             vk::ImageTiling::DRM_FORMAT_MODIFIER_EXT,
         ]),
         prop::option::weighted(
-            0.15,
+            0.25,
             prop_oneof![
-                4 => handle_types(),
+                6 => handle_types(),
                 1 => Just(vk::ExternalMemoryHandleTypeFlags::ANDROID_HARDWARE_BUFFER_ANDROID),
                 1 => Just(vk::ExternalMemoryHandleTypeFlags::SCREEN_BUFFER_QNX),
             ],
@@ -257,16 +409,19 @@ fn image_make() -> impl Strategy<Value = ImageMake> {
         sometimes(any::<bool>()),
         sometimes(any::<bool>()),
         sometimes(any::<bool>()),
-        sometimes((
-            prop::sample::select(vec![
-                vk::StructureType::EXTERNAL_FORMAT_ANDROID,
-                vk::StructureType::EXTERNAL_FORMAT_QNX,
-                vk::StructureType::EXTERNAL_FORMAT_OHOS,
-            ]),
-            prop::sample::select(vec![0, 7]),
-        )),
         prop::option::weighted(
-            0.03,
+            0.15,
+            (
+                prop::sample::select(vec![
+                    vk::StructureType::EXTERNAL_FORMAT_ANDROID,
+                    vk::StructureType::EXTERNAL_FORMAT_QNX,
+                    vk::StructureType::EXTERNAL_FORMAT_OHOS,
+                ]),
+                prop::sample::select(vec![0, 7]),
+            ),
+        ),
+        prop::option::weighted(
+            0.07,
             prop::sample::select(vec![
                 vk::StructureType::BUFFER_COLLECTION_IMAGE_CREATE_INFO_FUCHSIA,
                 vk::StructureType::IMPORT_METAL_TEXTURE_INFO_EXT,
@@ -299,12 +454,22 @@ fn image_make() -> impl Strategy<Value = ImageMake> {
         )
 }
 
-fn setup() -> impl Strategy<Value = ResourceSetup> {
+fn sizes() -> impl Strategy<Value = (u64, u64)> {
     (
         prop_oneof![
             3 => 1..=fake_device::BLOCK_SIZE / 8,
             1 => 1..=3 * fake_device::BLOCK_SIZE,
         ],
+        prop_oneof![
+            1 => Just(0u64),
+            2 => 1..=256u64,
+            1 => 257..=fake_device::BLOCK_SIZE / 2,
+        ],
+    )
+}
+
+fn setup() -> impl Strategy<Value = ResourceSetup> {
+    (
         prop::sample::select(vec![1u64, 2, 16, 16, 256, 1024, 4096]),
         prop_oneof![2 => Just(0b111u32), 1 => 1..=0b111u32],
         prop::bool::weighted(0.1),
@@ -313,22 +478,16 @@ fn setup() -> impl Strategy<Value = ResourceSetup> {
         prop::sample::select(vec![0u64, 1, 0x0100_0000_0000_0001]),
     )
         .prop_map(
-            |(
-                size,
-                alignment,
-                memory_type_bits,
-                prefers,
-                requires,
-                export_needs_dedicated,
-                modifier,
-            )| ResourceSetup {
-                size,
-                alignment,
-                memory_type_bits,
-                prefers_dedicated: prefers,
-                requires_dedicated: requires,
-                export_needs_dedicated,
-                drm_format_modifier: modifier,
+            |(alignment, memory_type_bits, prefers, requires, export_needs_dedicated, modifier)| {
+                ResourceSetup {
+                    size: 0,
+                    alignment,
+                    memory_type_bits,
+                    prefers_dedicated: prefers,
+                    requires_dedicated: requires,
+                    export_needs_dedicated,
+                    drm_format_modifier: modifier,
+                }
             },
         )
 }
@@ -353,6 +512,14 @@ fn location() -> impl Strategy<Value = MemoryLocation> {
     prop::sample::select(locations)
 }
 
+fn memory_type_bits() -> impl Strategy<Value = u32> {
+    prop_oneof![
+        8 => Just(u32::MAX),
+        1 => any::<u32>(),
+        1 => 0..=0b111u32,
+    ]
+}
+
 fn failure() -> impl Strategy<Value = vk::VkResult> {
     prop::sample::select(vec![
         vk::VkResult::ERROR_OUT_OF_HOST_MEMORY,
@@ -363,12 +530,13 @@ fn failure() -> impl Strategy<Value = vk::VkResult> {
 
 fn fault() -> impl Strategy<Value = Fault> {
     prop_oneof![
-        10 => Just(Fault::None),
+        12 => Just(Fault::None),
         1 => failure().prop_map(Fault::Creation),
-        1 => failure().prop_map(Fault::ModifierQuery),
-        1 => failure().prop_map(Fault::Allocation),
-        1 => failure().prop_map(Fault::Map),
-        1 => failure().prop_map(Fault::Bind),
+        2 => failure().prop_map(Fault::ModifierQuery),
+        2 => failure().prop_map(Fault::Allocation),
+        3 => failure().prop_map(Fault::Map),
+        2 => Just(Fault::NullMapping),
+        3 => failure().prop_map(Fault::Bind),
     ]
 }
 
@@ -378,24 +546,28 @@ fn create() -> impl Strategy<Value = Create> {
             buffer_make().prop_map(Make::Buffer),
             image_make().prop_map(Make::Image),
         ],
+        sizes(),
         setup(),
-        location(),
+        (
+            location(),
+            memory_type_bits(),
+            prop::option::of(any::<bool>()),
+        ),
         prop_oneof![
-            8 => Just(u32::MAX),
-            1 => any::<u32>(),
-            1 => 0..=0b111u32,
+            10 => Just(vk::MemoryAllocateFlags::empty()),
+            3 => Just(vk::MemoryAllocateFlags::DEVICE_ADDRESS),
+            1 => Just(vk::MemoryAllocateFlags::ZERO_INITIALIZE_EXT),
+            1 => Just(vk::MemoryAllocateFlags::DEVICE_MASK),
         ],
-        any::<bool>(),
-        prop::sample::select(vec![
-            vk::MemoryAllocateFlags::empty(),
-            vk::MemoryAllocateFlags::empty(),
-            vk::MemoryAllocateFlags::DEVICE_ADDRESS,
-            vk::MemoryAllocateFlags::ZERO_INITIALIZE_EXT,
-            vk::MemoryAllocateFlags::empty(),
-            vk::MemoryAllocateFlags::empty(),
-            vk::MemoryAllocateFlags::DEVICE_MASK,
-        ]),
-        prop::sample::select(vec![0u64, 1, 1, 1, 1, 2, 64, 256, 8192, 3, 48]),
+        prop_oneof![
+            8 => Just(1u64),
+            1 => Just(0u64),
+            1 => Just(2u64),
+            3 => Just(64u64),
+            3 => Just(256u64),
+            1 => Just(8192u64),
+            1 => prop::sample::select(vec![3u64, 48]),
+        ],
         any::<bool>(),
         fault(),
         prop::sample::select(host_locations()),
@@ -403,25 +575,23 @@ fn create() -> impl Strategy<Value = Create> {
         .prop_map(
             |(
                 make,
+                (buffer_size, padding),
                 mut setup,
-                mut location,
-                memory_type_bits,
-                mut mapped,
+                (mut location, memory_type_bits, mut mapped),
                 memory_allocate_flags,
                 alignment,
                 named,
                 fault,
                 host_location,
             )| {
-                if matches!(fault, Fault::Allocation(_) | Fault::Map(_)) {
-                    setup.requires_dedicated = true;
-                }
-                if matches!(fault, Fault::Map(_)) {
+                setup.size = buffer_size + padding;
+                if matches!(fault, Fault::Map(_) | Fault::NullMapping) {
                     location = host_location;
-                    mapped = true;
+                    mapped = Some(true);
                 }
                 Create {
                     make,
+                    buffer_size,
                     setup,
                     location,
                     memory_type_bits,
@@ -445,78 +615,150 @@ fn operations() -> impl Strategy<Value = (Vec<Op>, vk::MemoryAllocateFlags)> {
             ],
             1..=LONGEST_SEQUENCE,
         ),
-        prop::sample::select(vec![
-            vk::MemoryAllocateFlags::empty(),
-            vk::MemoryAllocateFlags::DEVICE_ADDRESS,
-        ]),
+        prop_oneof![
+            10 => Just(vk::MemoryAllocateFlags::empty()),
+            8 => Just(vk::MemoryAllocateFlags::DEVICE_ADDRESS),
+            1 => Just(vk::MemoryAllocateFlags::DEVICE_MASK),
+        ],
     )
 }
 
+const BUFFER_DEVICE_ADDRESS_USAGE: vk::BufferUsageFlags =
+    vk::BufferUsageFlags::SHADER_DEVICE_ADDRESS.union(vk::BufferUsageFlags::DESCRIPTOR_HEAP_EXT);
+const BUFFER_DEVICE_ADDRESS_USAGE2: vk::BufferUsageFlags2 =
+    vk::BufferUsageFlags2::SHADER_DEVICE_ADDRESS.union(vk::BufferUsageFlags2::DESCRIPTOR_HEAP_EXT);
+
 struct Expected {
-    refused: bool,
+    refusals: Vec<Refusal>,
     linear: bool,
     export: vk::ExternalMemoryHandleTypeFlags,
     device_address: bool,
 }
 
-fn expected_of(make: &Make, setup: &ResourceSetup) -> Expected {
-    match make {
+fn image_flags_named(flags: vk::ImageCreateFlags) -> vk::ImageCreateFlags2KHR {
+    vk::ImageCreateFlags2KHR::from_raw(u64::from(flags.as_raw()))
+}
+
+fn expected_of(create: &Create, allocator_flags: vk::MemoryAllocateFlags) -> Expected {
+    let mut refusals = Vec::new();
+    let mut refuse_if = |condition: bool, refusal: Refusal| {
+        if condition {
+            refusals.push(refusal);
+        }
+    };
+    let expected = match &create.make {
         Make::Buffer(buffer) => {
-            let refused_flags = vk::BufferCreateFlags::SPARSE_BINDING
-                | vk::BufferCreateFlags::SPARSE_RESIDENCY
-                | vk::BufferCreateFlags::SPARSE_ALIASED
-                | vk::BufferCreateFlags::DEVICE_ADDRESS_CAPTURE_REPLAY
-                | vk::BufferCreateFlags::DESCRIPTOR_BUFFER_CAPTURE_REPLAY_EXT;
+            refuse_if(
+                buffer.flags.intersects(
+                    vk::BufferCreateFlags::SPARSE_BINDING
+                        | vk::BufferCreateFlags::SPARSE_RESIDENCY
+                        | vk::BufferCreateFlags::SPARSE_ALIASED,
+                ),
+                Refusal::SparseBuffer,
+            );
+            refuse_if(
+                buffer
+                    .flags
+                    .contains(vk::BufferCreateFlags::DEVICE_ADDRESS_CAPTURE_REPLAY),
+                Refusal::DeviceAddressCaptureReplay,
+            );
+            refuse_if(
+                buffer
+                    .flags
+                    .contains(vk::BufferCreateFlags::DESCRIPTOR_BUFFER_CAPTURE_REPLAY_EXT),
+                Refusal::DescriptorBufferCaptureReplay,
+            );
+            refuse_if(
+                buffer.dedicated_nv == Some(true),
+                Refusal::DedicatedBufferNv,
+            );
+            refuse_if(buffer.buffer_collection, Refusal::BufferCollectionBuffer);
             let device_address = match buffer.usage2 {
-                Some(usage) => usage.intersects(
-                    vk::BufferUsageFlags2::SHADER_DEVICE_ADDRESS
-                        | vk::BufferUsageFlags2::DESCRIPTOR_HEAP_EXT,
-                ),
-                None => buffer.usage.intersects(
-                    vk::BufferUsageFlags::SHADER_DEVICE_ADDRESS
-                        | vk::BufferUsageFlags::DESCRIPTOR_HEAP_EXT,
-                ),
+                Some(usage) => usage.intersects(BUFFER_DEVICE_ADDRESS_USAGE2),
+                None => buffer.usage.intersects(BUFFER_DEVICE_ADDRESS_USAGE),
             };
             Expected {
-                refused: buffer.flags.intersects(refused_flags)
-                    || buffer.dedicated_nv == Some(true)
-                    || buffer.buffer_collection,
+                refusals: Vec::new(),
                 linear: true,
                 export: buffer.external.unwrap_or_default(),
                 device_address,
             }
         }
         Make::Image(image) => {
-            let refused_flags = vk::ImageCreateFlags::SPARSE_BINDING
-                | vk::ImageCreateFlags::SPARSE_RESIDENCY
-                | vk::ImageCreateFlags::SPARSE_ALIASED
-                | vk::ImageCreateFlags::DISJOINT
-                | vk::ImageCreateFlags::DESCRIPTOR_HEAP_CAPTURE_REPLAY_EXT;
-            let flags_refused = match image.flags2 {
-                Some(flags) => flags.intersects(vk::ImageCreateFlags2KHR::from_raw(u64::from(
-                    refused_flags.as_raw(),
-                ))),
-                None => image.flags.intersects(refused_flags),
-            };
+            let flags = image.flags2.unwrap_or(image_flags_named(image.flags));
+            refuse_if(
+                flags.intersects(
+                    vk::ImageCreateFlags2KHR::SPARSE_BINDING
+                        | vk::ImageCreateFlags2KHR::SPARSE_RESIDENCY
+                        | vk::ImageCreateFlags2KHR::SPARSE_ALIASED,
+                ),
+                Refusal::SparseImage,
+            );
+            refuse_if(
+                flags.contains(vk::ImageCreateFlags2KHR::DISJOINT),
+                Refusal::DisjointImage,
+            );
+            refuse_if(
+                flags.contains(vk::ImageCreateFlags2KHR::DESCRIPTOR_BUFFER_CAPTURE_REPLAY_EXT),
+                Refusal::ImageCaptureReplay,
+            );
             let export = image.external.unwrap_or_default();
+            refuse_if(
+                export.contains(vk::ExternalMemoryHandleTypeFlags::ANDROID_HARDWARE_BUFFER_ANDROID),
+                Refusal::AndroidHardwareBuffer,
+            );
+            refuse_if(
+                export.contains(vk::ExternalMemoryHandleTypeFlags::SCREEN_BUFFER_QNX),
+                Refusal::ScreenBuffer,
+            );
+            refuse_if(image.external_nv == Some(true), Refusal::ExternalImageNv);
+            refuse_if(image.dedicated_nv == Some(true), Refusal::DedicatedImageNv);
+            refuse_if(image.swapchain == Some(true), Refusal::Swapchain);
+            if let Some((s_type, external_format)) = image.external_format {
+                let refusal = match s_type {
+                    vk::StructureType::EXTERNAL_FORMAT_ANDROID => Refusal::ExternalFormatAndroid,
+                    vk::StructureType::EXTERNAL_FORMAT_QNX => Refusal::ExternalFormatQnx,
+                    _ => Refusal::ExternalFormatOhos,
+                };
+                refuse_if(external_format != 0, refusal);
+            }
+            if let Some(s_type) = image.imported_from {
+                let refusal = match s_type {
+                    vk::StructureType::BUFFER_COLLECTION_IMAGE_CREATE_INFO_FUCHSIA => {
+                        Refusal::BufferCollectionImage
+                    }
+                    vk::StructureType::IMPORT_METAL_TEXTURE_INFO_EXT => Refusal::MetalTexture,
+                    _ => Refusal::MetalIoSurface,
+                };
+                refuse_if(true, refusal);
+            }
             Expected {
-                refused: flags_refused
-                    || export.contains(
-                        vk::ExternalMemoryHandleTypeFlags::ANDROID_HARDWARE_BUFFER_ANDROID,
-                    )
-                    || export.contains(vk::ExternalMemoryHandleTypeFlags::SCREEN_BUFFER_QNX)
-                    || image.external_nv == Some(true)
-                    || image.dedicated_nv == Some(true)
-                    || image.swapchain == Some(true)
-                    || image.external_format.is_some_and(|(_, format)| format != 0)
-                    || image.imported_from.is_some(),
+                refusals: Vec::new(),
                 linear: image.tiling == vk::ImageTiling::LINEAR
                     || (image.tiling == vk::ImageTiling::DRM_FORMAT_MODIFIER_EXT
-                        && setup.drm_format_modifier == 0),
+                        && create.setup.drm_format_modifier == 0),
                 export,
                 device_address: false,
             }
         }
+    };
+    refuse_if(
+        create.alignment != 0 && !create.alignment.is_power_of_two(),
+        Refusal::Alignment,
+    );
+    refuse_if(
+        create
+            .memory_allocate_flags
+            .contains(vk::MemoryAllocateFlags::DEVICE_MASK),
+        Refusal::DeviceMaskInTheDescription,
+    );
+    refuse_if(
+        allocator_flags.contains(vk::MemoryAllocateFlags::DEVICE_MASK),
+        Refusal::DeviceMaskOfTheAllocator,
+    );
+    Expected {
+        refusals,
+        ..expected
     }
 }
 
@@ -595,27 +837,54 @@ fn image_chain(image: &ImageMake) -> Chain {
     Chain(nodes)
 }
 
-fn compatible(location: MemoryLocation, memory_type_bits: u32) -> bool {
-    let required = match location {
-        MemoryLocation::GpuOnly => vk::MemoryPropertyFlags::DEVICE_LOCAL,
-        MemoryLocation::CpuToGpu | MemoryLocation::GpuToCpu => {
-            vk::MemoryPropertyFlags::HOST_VISIBLE | vk::MemoryPropertyFlags::HOST_COHERENT
+fn location_flags(location: MemoryLocation) -> (vk::MemoryPropertyFlags, vk::MemoryPropertyFlags) {
+    let host = vk::MemoryPropertyFlags::HOST_VISIBLE | vk::MemoryPropertyFlags::HOST_COHERENT;
+    match location {
+        MemoryLocation::GpuOnly => (
+            vk::MemoryPropertyFlags::DEVICE_LOCAL,
+            vk::MemoryPropertyFlags::DEVICE_LOCAL,
+        ),
+        MemoryLocation::CpuToGpu => (host, host | vk::MemoryPropertyFlags::DEVICE_LOCAL),
+        MemoryLocation::GpuToCpu => (host, host | vk::MemoryPropertyFlags::HOST_CACHED),
+        MemoryLocation::Custom {
+            required,
+            preferred,
+        } => (required, preferred),
+    }
+}
+
+fn mapped_by(create: &Create) -> bool {
+    let host_visible_location = match create.location {
+        MemoryLocation::GpuOnly => false,
+        MemoryLocation::CpuToGpu | MemoryLocation::GpuToCpu => true,
+        MemoryLocation::Custom { required, .. } => {
+            required.contains(vk::MemoryPropertyFlags::HOST_VISIBLE)
         }
-        MemoryLocation::Custom { required, .. } => required,
     };
+    create.mapped.unwrap_or(host_visible_location)
+}
+
+fn chosen_memory_type(location: MemoryLocation, memory_type_bits: u32) -> Option<u32> {
+    let (required, preferred) = location_flags(location);
     let properties = FakeDevice::memory_properties();
-    (0..properties.memory_type_count).any(|index| {
-        memory_type_bits & (1 << index) != 0
-            && properties.memory_types[index as usize]
-                .property_flags
-                .contains(required)
-    })
+    (0..properties.memory_type_count)
+        .filter(|&index| {
+            memory_type_bits & (1 << index) != 0
+                && properties.memory_types[index as usize]
+                    .property_flags
+                    .contains(required)
+        })
+        .min_by_key(|&index| {
+            let missing = preferred & !properties.memory_types[index as usize].property_flags;
+            (missing.as_raw().count_ones(), index)
+        })
 }
 
 struct Live {
     raw: u64,
     kind: ResourceKind,
     allocation: Allocation,
+    required_size: u64,
     linear: bool,
 }
 
@@ -627,59 +896,75 @@ struct Run<'f> {
     outcomes: Outcomes,
 }
 
-#[derive(Debug, Default)]
-struct Outcomes {
-    created: usize,
-    created_images: usize,
-    dedicated: usize,
-    device_address_added: usize,
-    shared_with_another: usize,
-    linear_drm_images: usize,
-    refused: usize,
-    vulkan_errors: usize,
-    no_compatible_type: usize,
-    destroyed: usize,
-    destroys_refused: usize,
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct EmptyBlock {
+    memory_type_index: u32,
+    flags: vk::MemoryAllocateFlags,
+    size: u64,
 }
 
-fn empty_shared_blocks(allocator: &Allocator) -> HashSet<vk::DeviceMemory> {
-    allocator
-        .snapshot()
-        .memory_types
-        .iter()
-        .flat_map(|memory_type| &memory_type.blocks)
-        .filter(|block| block.allocated_region_count == 0 && !block.dedicated)
-        .map(|block| block.memory)
-        .collect()
-}
-
-fn empty_shared_block_sizes(
-    allocator: &Allocator,
-) -> HashMap<vk::DeviceMemory, (u32, vk::MemoryAllocateFlags, u64)> {
+fn empty_shared_blocks(allocator: &Allocator) -> HashMap<vk::DeviceMemory, EmptyBlock> {
     allocator
         .snapshot()
         .memory_types
         .iter()
         .flat_map(|memory_type| {
-            memory_type
-                .blocks
-                .iter()
-                .filter(|block| block.allocated_region_count == 0 && !block.dedicated)
-                .map(move |block| {
-                    (
-                        block.memory,
-                        (
-                            memory_type.memory_type_index,
-                            block.memory_allocate_flags,
-                            block.size,
-                        ),
-                    )
-                })
+            memory_type.blocks.iter().map(|block| {
+                (
+                    block,
+                    EmptyBlock {
+                        memory_type_index: memory_type.memory_type_index,
+                        flags: block.memory_allocate_flags,
+                        size: block.size,
+                    },
+                )
+            })
         })
+        .filter(|(block, _)| block.allocated_region_count == 0 && !block.dedicated)
+        .map(|(block, empty)| (block.memory, empty))
         .collect()
 }
 
+fn has_a_shared_block_for(
+    allocator: &Allocator,
+    memory_type_index: u32,
+    flags: vk::MemoryAllocateFlags,
+    linear: bool,
+) -> bool {
+    let class = if linear {
+        AllocationResourceClass::Linear
+    } else {
+        AllocationResourceClass::Optimal
+    };
+    allocator
+        .snapshot()
+        .memory_types
+        .iter()
+        .filter(|memory_type| memory_type.memory_type_index == memory_type_index)
+        .flat_map(|memory_type| &memory_type.blocks)
+        .any(|block| {
+            !block.dedicated
+                && block.memory_allocate_flags == flags
+                && (block.allocated_region_count == 0 || block.resource_class == class)
+        })
+}
+
+enum Expectation {
+    Success,
+    Error(AllocationError, Option<Stage>),
+    ErrorIfCalled {
+        error: AllocationError,
+        stage: Stage,
+        allocation: bool,
+        shared_block_existed: bool,
+    },
+}
+
 impl Run<'_> {
+    fn count(&mut self, event: Event) {
+        *self.outcomes.entry(event).or_default() += 1;
+    }
+
     fn check_no_misuse(&self, context: &str) -> Result<(), TestCaseError> {
         let misuse = self.fake.misuse();
         ensure!(
@@ -695,9 +980,10 @@ impl Run<'_> {
         context: &str,
         resources_before: &HashMap<u64, fake_device::ResourceObject>,
         memory_before: &HashSet<vk::DeviceMemory>,
-        empty_before: &HashMap<vk::DeviceMemory, (u32, vk::MemoryAllocateFlags, u64)>,
+        empty_before: &HashMap<vk::DeviceMemory, EmptyBlock>,
+        replaced_in: Option<(u32, vk::MemoryAllocateFlags)>,
         live_before: usize,
-    ) -> Result<(), TestCaseError> {
+    ) -> Result<usize, TestCaseError> {
         ensure!(
             self.fake.resources() == *resources_before,
             "{context}: the resources of the device changed: {:?} became {:?}",
@@ -709,73 +995,136 @@ impl Run<'_> {
             "{context}: {} allocations are live instead of {live_before}",
             self.allocator.live_allocation_count()
         );
+        let replaced =
+            self.check_freed_memory(context, memory_before, empty_before, replaced_in)?;
         let memory_after: HashSet<_> = self.fake.memory_objects().into_keys().collect();
-        let empty_after = empty_shared_block_sizes(&self.allocator);
-        let mut replaced = HashSet::new();
-        for memory in memory_before.difference(&memory_after) {
-            let Some(&(memory_type_index, flags, size)) = empty_before.get(memory) else {
-                return Err(TestCaseError::fail(format!(
-                    "{context}: {memory:?}, which was not an empty shared block, was freed"
-                )));
-            };
-            ensure!(
-                empty_after
-                    .values()
-                    .any(
-                        |&(index, block_flags, block_size)| index == memory_type_index
-                            && block_flags == flags
-                            && block_size > size
-                    ),
-                "{context}: the empty block {memory:?} of {size} bytes was freed, and no larger \
-                 empty block of memory type {memory_type_index} with {flags:?} is kept"
-            );
-            ensure!(
-                replaced.insert((memory_type_index, flags)),
-                "{context}: more than one empty block of memory type {memory_type_index} with \
-                 {flags:?} was freed"
-            );
-        }
         let empty = empty_shared_blocks(&self.allocator);
         for memory in memory_after.difference(memory_before) {
             ensure!(
-                empty.contains(memory),
+                empty.contains_key(memory),
                 "{context}: {memory:?} was allocated and is not an empty shared block"
             );
         }
-        Ok(())
+        Ok(replaced)
     }
 
-    unsafe fn create(&mut self, create: &Create) -> Result<(), TestCaseError> {
-        let expected = expected_of(&create.make, &create.setup);
-        let alignment_accepted = create.alignment == 0 || create.alignment.is_power_of_two();
-        let flags_accepted = !(create.memory_allocate_flags | self.allocator_flags)
-            .contains(vk::MemoryAllocateFlags::DEVICE_MASK);
-        let refused = expected.refused || !alignment_accepted || !flags_accepted;
+    fn check_freed_memory(
+        &self,
+        context: &str,
+        memory_before: &HashSet<vk::DeviceMemory>,
+        empty_before: &HashMap<vk::DeviceMemory, EmptyBlock>,
+        replaced_in: Option<(u32, vk::MemoryAllocateFlags)>,
+    ) -> Result<usize, TestCaseError> {
+        let memory_after: HashSet<_> = self.fake.memory_objects().into_keys().collect();
+        let empty_after = empty_shared_blocks(&self.allocator);
+        let mut replaced = HashSet::new();
+        for memory in memory_before.difference(&memory_after) {
+            let before = empty_before.get(memory).copied();
+            let Some(freed) =
+                before.filter(|block| replaced_in == Some((block.memory_type_index, block.flags)))
+            else {
+                return Err(TestCaseError::fail(format!(
+                    "{context}: {memory:?} was freed, which was the empty shared block \
+                     {before:?} before the call, while only an empty shared block of the \
+                     memory type and flags {replaced_in:?} may be replaced"
+                )));
+            };
+            ensure!(
+                empty_after.values().any(|block| {
+                    block.memory_type_index == freed.memory_type_index
+                        && block.flags == freed.flags
+                        && block.size > freed.size
+                }),
+                "{context}: the empty block {memory:?} ({freed:?}) was freed, and no larger \
+                 empty block of its memory type and flags is kept: {empty_after:?}"
+            );
+            ensure!(
+                replaced.insert((freed.memory_type_index, freed.flags)),
+                "{context}: more than one empty block of memory type {} with {:?} was freed",
+                freed.memory_type_index,
+                freed.flags
+            );
+        }
+        Ok(replaced.len())
+    }
+
+    fn expectation(
+        &self,
+        create: &Create,
+        expected: &Expected,
+        memory_type: Option<u32>,
+        flags: vk::MemoryAllocateFlags,
+    ) -> Expectation {
+        if !expected.refusals.is_empty() {
+            return Expectation::Error(AllocationError::InvalidAllocationCreateDesc, None);
+        }
         let is_drm_image = matches!(
             &create.make,
             Make::Image(image) if image.tiling == vk::ImageTiling::DRM_FORMAT_MODIFIER_EXT
         );
-        let expected_error = if refused {
-            Some(AllocationError::InvalidAllocationCreateDesc)
-        } else {
-            match create.fault {
-                Fault::Creation(result) => Some(AllocationError::Vulkan(result)),
-                Fault::ModifierQuery(result) if is_drm_image => {
-                    Some(AllocationError::Vulkan(result))
+        let own_memory = create.setup.requires_dedicated
+            || create.setup.prefers_dedicated
+            || !expected.export.is_empty()
+            || flags.contains(vk::MemoryAllocateFlags::ZERO_INITIALIZE_EXT);
+        let shared_block_existed = memory_type.is_some_and(|memory_type| {
+            has_a_shared_block_for(&self.allocator, memory_type, flags, expected.linear)
+        });
+        let pending = |error, own: Stage, shared: Stage, allocation: bool| {
+            if own_memory {
+                Expectation::Error(error, Some(own))
+            } else {
+                Expectation::ErrorIfCalled {
+                    error,
+                    stage: shared,
+                    allocation,
+                    shared_block_existed,
                 }
-                _ if !compatible(
-                    create.location,
-                    create.setup.memory_type_bits & create.memory_type_bits,
-                ) =>
-                {
-                    Some(AllocationError::NoCompatibleMemoryType)
-                }
-                Fault::Allocation(result) | Fault::Map(result) | Fault::Bind(result) => {
-                    Some(AllocationError::Vulkan(result))
-                }
-                _ => None,
             }
         };
+        match create.fault {
+            Fault::Creation(result) => {
+                Expectation::Error(AllocationError::Vulkan(result), Some(Stage::Creation))
+            }
+            Fault::ModifierQuery(result) if is_drm_image => {
+                Expectation::Error(AllocationError::Vulkan(result), Some(Stage::ModifierQuery))
+            }
+            _ if memory_type.is_none() => {
+                Expectation::Error(AllocationError::NoCompatibleMemoryType, None)
+            }
+            Fault::Allocation(result) => pending(
+                AllocationError::Vulkan(result),
+                Stage::OwnMemoryAllocation,
+                Stage::SharedBlockAllocation,
+                true,
+            ),
+            Fault::Map(result) => pending(
+                AllocationError::Vulkan(result),
+                Stage::OwnMemoryMap,
+                Stage::SharedBlockMap,
+                false,
+            ),
+            Fault::NullMapping => pending(
+                AllocationError::MappingFailed,
+                Stage::NullMapping,
+                Stage::NullMapping,
+                false,
+            ),
+            Fault::Bind(result) => {
+                Expectation::Error(AllocationError::Vulkan(result), Some(Stage::Bind))
+            }
+            Fault::None | Fault::ModifierQuery(_) => Expectation::Success,
+        }
+    }
+
+    unsafe fn create(&mut self, create: &Create) -> Result<(), TestCaseError> {
+        let expected = expected_of(create, self.allocator_flags);
+        let mut flags = create.memory_allocate_flags | self.allocator_flags;
+        if expected.device_address {
+            flags |= vk::MemoryAllocateFlags::DEVICE_ADDRESS;
+        }
+        let memory_type_bits = create.setup.memory_type_bits & create.memory_type_bits;
+        let memory_type = chosen_memory_type(create.location, memory_type_bits);
+        let expectation = self.expectation(create, &expected, memory_type, flags);
 
         self.fake.set_resource_setup(create.setup);
         match create.fault {
@@ -784,19 +1133,23 @@ impl Run<'_> {
             Fault::ModifierQuery(result) => self.fake.fail_next_modifier_query(result),
             Fault::Allocation(result) => self.fake.fail_next_allocation(result),
             Fault::Map(result) => self.fake.fault_next_map(MapFault::Fails(result)),
+            Fault::NullMapping => self.fake.fault_next_map(MapFault::ReturnsNull),
             Fault::Bind(result) => self.fake.fail_next_bind(result),
         }
-        let desc = ResourceAllocationDesc {
-            name: create.named.then_some("resource"),
-            mapped: create.mapped,
-            memory_allocate_flags: create.memory_allocate_flags,
+        let name = create.named.then_some("resource");
+        let mut desc = ResourceAllocationDesc {
+            name,
             memory_type_bits: create.memory_type_bits,
+            memory_allocate_flags: create.memory_allocate_flags,
             alignment: create.alignment,
             ..ResourceAllocationDesc::new(create.location)
         };
+        if let Some(mapped) = create.mapped {
+            desc.mapped = mapped;
+        }
         let resources_before = self.fake.resources();
         let memory_before: HashSet<_> = self.fake.memory_objects().into_keys().collect();
-        let empty_before = empty_shared_block_sizes(&self.allocator);
+        let empty_before = empty_shared_blocks(&self.allocator);
         let live_before = self.allocator.live_allocation_count();
         let calls_before = self.fake.calls();
 
@@ -805,7 +1158,7 @@ impl Run<'_> {
                 let mut chain = buffer_chain(buffer);
                 let mut info = vk::BufferCreateInfo::default()
                     .flags(buffer.flags)
-                    .size(create.setup.size)
+                    .size(create.buffer_size)
                     .usage(buffer.usage);
                 info.p_next = chain.link();
                 let result = unsafe { self.allocator.create_buffer(&info, desc) };
@@ -838,38 +1191,77 @@ impl Run<'_> {
             }
         };
         self.fake.clear_faults();
-        let context = format!("{create:?}");
+        let context = format!(
+            "{create:?} with the allocator flags {:?}",
+            self.allocator_flags
+        );
         self.check_no_misuse(&context)?;
+        let calls_after = self.fake.calls();
+
+        let expected_error = match expectation {
+            Expectation::Success => None,
+            Expectation::Error(error, stage) => Some((error, stage)),
+            Expectation::ErrorIfCalled {
+                error,
+                stage,
+                allocation,
+                shared_block_existed,
+            } => {
+                let called = if allocation {
+                    calls_after.allocate > calls_before.allocate
+                } else {
+                    calls_after.map > calls_before.map
+                };
+                ensure!(
+                    called || shared_block_existed || !allocation,
+                    "{context}: no shared block could take the allocation, and vkAllocateMemory \
+                     was not called"
+                );
+                called.then_some((error, Some(stage)))
+            }
+        };
 
         let (raw, allocation) = match (result, expected_error) {
             (Ok(made), None) => made,
-            (Err(error), Some(expected_error)) => {
+            (Err(error), Some((expected_error, stage))) => {
                 ensure!(
                     error == expected_error,
                     "{context}: the error is {error:?} instead of {expected_error:?}"
                 );
-                if refused {
+                if error == AllocationError::InvalidAllocationCreateDesc {
                     ensure!(
-                        self.fake.calls() == calls_before,
+                        calls_after == calls_before,
                         "{context}: a refused description made Vulkan calls: {:?} became {:?}",
                         calls_before,
-                        self.fake.calls()
+                        calls_after
                     );
-                    self.outcomes.refused += 1;
+                    if let [refusal] = expected.refusals[..] {
+                        self.count(Event::RefusedOnlyFor(refusal));
+                    }
                 } else if error == AllocationError::NoCompatibleMemoryType {
-                    self.outcomes.no_compatible_type += 1;
-                } else {
-                    self.outcomes.vulkan_errors += 1;
+                    self.count(Event::NoCompatibleMemoryType);
                 }
-                return self.check_nothing_left_by(
+                if let Some(stage) = stage {
+                    self.count(Event::FailedAt(stage));
+                }
+                let allocated_a_block = calls_after.allocate > calls_before.allocate
+                    && !matches!(create.fault, Fault::Allocation(_));
+                let replaced = self.check_nothing_left_by(
                     &context,
                     &resources_before,
                     &memory_before,
                     &empty_before,
+                    memory_type
+                        .filter(|_| allocated_a_block)
+                        .map(|memory_type| (memory_type, flags)),
                     live_before,
-                );
+                )?;
+                if replaced > 0 {
+                    self.count(Event::EmptyBlockReplacedOnFailure);
+                }
+                return Ok(());
             }
-            (Ok((raw, allocation)), Some(expected_error)) => {
+            (Ok((raw, allocation)), Some((expected_error, _))) => {
                 return Err(TestCaseError::fail(format!(
                     "{context}: made {raw:#x} in {allocation:?} instead of failing with \
                      {expected_error:?}"
@@ -881,6 +1273,11 @@ impl Run<'_> {
                 )));
             }
         };
+        let replaced = self.check_freed_memory(&context, &memory_before, &empty_before, None)?;
+        ensure!(
+            replaced == 0,
+            "{context}: a successful call freed an empty block"
+        );
 
         let resource = self
             .fake
@@ -906,14 +1303,37 @@ impl Run<'_> {
             "{context}: offset {} is not a multiple of {alignment}",
             allocation.offset()
         );
+        ensure!(
+            allocation.size() >= create.setup.size,
+            "{context}: the allocation has {} bytes, the requirements {}",
+            allocation.size(),
+            create.setup.size
+        );
+        ensure!(
+            Some(allocation.memory_type_index()) == memory_type,
+            "{context}: the allocation is in memory type {} instead of {memory_type:?}",
+            allocation.memory_type_index()
+        );
+        let (required, _) = location_flags(create.location);
+        ensure!(
+            allocation.memory_properties().contains(required),
+            "{context}: the memory has the properties {:?}, without {required:?}",
+            allocation.memory_properties()
+        );
+        let named = self
+            .allocator
+            .live_allocations()
+            .into_iter()
+            .find(|live| live.memory == allocation.memory() && live.offset == allocation.offset())
+            .map(|live| live.name);
+        ensure!(
+            named == Some(name.map(str::to_string)),
+            "{context}: the live allocation has the name {named:?} instead of {name:?}"
+        );
 
         let dedicated = create.setup.requires_dedicated
             || create.setup.prefers_dedicated
             || !expected.export.is_empty();
-        let mut flags = create.memory_allocate_flags | self.allocator_flags;
-        if expected.device_address {
-            flags |= vk::MemoryAllocateFlags::DEVICE_ADDRESS;
-        }
         let chain = self
             .fake
             .chains()
@@ -941,9 +1361,7 @@ impl Run<'_> {
             chain.flags,
             expected_flags
         );
-        let own_memory = dedicated
-            || !expected.export.is_empty()
-            || flags.contains(vk::MemoryAllocateFlags::ZERO_INITIALIZE_EXT);
+        let own_memory = dedicated || flags.contains(vk::MemoryAllocateFlags::ZERO_INITIALIZE_EXT);
         ensure!(
             allocation.is_dedicated() == own_memory,
             "{context}: is_dedicated is {} instead of {own_memory}",
@@ -952,11 +1370,12 @@ impl Run<'_> {
         let host_visible = allocation
             .memory_properties()
             .contains(vk::MemoryPropertyFlags::HOST_VISIBLE);
+        let mapped = mapped_by(create);
         ensure!(
-            allocation.mapped_ptr().is_some() == (create.mapped && host_visible),
-            "{context}: the mapped pointer is {:?} for mapped {} in memory that is {}host-visible",
+            allocation.mapped_ptr().is_some() == (mapped && host_visible),
+            "{context}: the mapped pointer is {:?} for mapped {mapped} in memory that is \
+             {}host-visible",
             allocation.mapped_ptr(),
-            create.mapped,
             if host_visible { "" } else { "not " }
         );
         let expected_class = if expected.linear {
@@ -976,41 +1395,134 @@ impl Run<'_> {
             class == Some(expected_class),
             "{context}: the block of the allocation holds {class:?} instead of {expected_class:?}"
         );
+        let start = allocation.offset();
+        let end = start + create.setup.size;
+        let mut shared_with_another = false;
         for other in &self.live {
-            if other.allocation.memory() == allocation.memory() {
-                ensure!(
-                    other.linear == expected.linear,
-                    "{context}: a resource that is {}linear shares {:?} with one that is not",
-                    if expected.linear { "" } else { "not " },
-                    allocation.memory()
-                );
-                self.outcomes.shared_with_another += 1;
+            if other.allocation.memory() != allocation.memory() {
+                continue;
             }
+            ensure!(
+                other.linear == expected.linear,
+                "{context}: a resource that is {}linear shares {:?} with one that is not",
+                if expected.linear { "" } else { "not " },
+                allocation.memory()
+            );
+            let other_start = other.allocation.offset();
+            let other_end = other_start + other.required_size;
+            ensure!(
+                end <= other_start || other_end <= start,
+                "{context}: the resource takes [{start}, {end}) of {:?}, which overlaps \
+                 [{other_start}, {other_end}) of {:#x}",
+                allocation.memory(),
+                other.raw
+            );
+            shared_with_another = true;
         }
 
-        self.outcomes.created += 1;
-        if kind == ResourceKind::Image {
-            self.outcomes.created_images += 1;
-            if is_drm_image && expected.linear {
-                self.outcomes.linear_drm_images += 1;
-            }
+        self.count_created(create, &expected, memory_type, own_memory, start);
+        if shared_with_another {
+            self.count(Event::SharedWithAnother);
         }
-        if dedicated {
-            self.outcomes.dedicated += 1;
+        if create.mapped.is_none() && host_visible {
+            self.count(if mapped {
+                Event::MappedByDefault
+            } else {
+                Event::HostVisibleMemoryUnmappedByDefault
+            });
         }
-        if expected.device_address
-            && !(create.memory_allocate_flags | self.allocator_flags)
-                .contains(vk::MemoryAllocateFlags::DEVICE_ADDRESS)
+        if create.mapped.is_none()
+            && matches!(create.location, MemoryLocation::Custom { .. })
+            && mapped
         {
-            self.outcomes.device_address_added += 1;
+            self.count(Event::CustomLocationMappedByDefault);
         }
         self.live.push(Live {
             raw,
             kind,
             allocation,
+            required_size: create.setup.size,
             linear: expected.linear,
         });
         Ok(())
+    }
+
+    fn count_created(
+        &mut self,
+        create: &Create,
+        expected: &Expected,
+        memory_type: Option<u32>,
+        own_memory: bool,
+        offset: u64,
+    ) {
+        self.count(Event::Created);
+        let setup = &create.setup;
+        if setup.requires_dedicated {
+            self.count(Event::DedicatedRequired);
+        } else if setup.prefers_dedicated {
+            self.count(Event::DedicatedPreferredOnly);
+        } else if !expected.export.is_empty() && setup.export_needs_dedicated {
+            self.count(Event::DedicatedForExport);
+        }
+        if !own_memory && create.alignment > setup.alignment.max(1) && offset > 0 {
+            self.count(Event::AlignmentRaisedInASharedBlock);
+        }
+        if chosen_memory_type(create.location, setup.memory_type_bits) != memory_type {
+            self.count(Event::MemoryTypeChangedByTheMask);
+        }
+        if expected.device_address
+            && !(create.memory_allocate_flags | self.allocator_flags)
+                .contains(vk::MemoryAllocateFlags::DEVICE_ADDRESS)
+        {
+            self.count(Event::DeviceAddressAdded);
+        }
+        match &create.make {
+            Make::Buffer(buffer) => {
+                if buffer.dedicated_nv == Some(false) {
+                    self.count(Event::AcceptedDedicatedNvFalse);
+                }
+                let by_usage = buffer.usage.intersects(BUFFER_DEVICE_ADDRESS_USAGE);
+                match buffer.usage2 {
+                    Some(_) if expected.device_address && !by_usage => {
+                        self.count(Event::DeviceAddressAddedByUsage2);
+                    }
+                    Some(_) if !expected.device_address && by_usage => {
+                        self.count(Event::DeviceAddressRemovedByUsage2);
+                    }
+                    _ => {}
+                }
+            }
+            Make::Image(image) => {
+                self.count(Event::CreatedImage);
+                if image.tiling == vk::ImageTiling::DRM_FORMAT_MODIFIER_EXT {
+                    self.count(if expected.linear {
+                        Event::LinearDrmImage
+                    } else {
+                        Event::NonLinearDrmImage
+                    });
+                }
+                if image.dedicated_nv == Some(false) {
+                    self.count(Event::AcceptedDedicatedNvFalse);
+                }
+                if image.external_nv == Some(false) {
+                    self.count(Event::AcceptedEmptyExternalNv);
+                }
+                if image.swapchain == Some(false) {
+                    self.count(Event::AcceptedNullSwapchain);
+                }
+                if image.external_format.is_some_and(|(_, format)| format == 0) {
+                    self.count(Event::AcceptedExternalFormatZero);
+                }
+                let refused_flags = vk::ImageCreateFlags::SPARSE_BINDING
+                    | vk::ImageCreateFlags::SPARSE_RESIDENCY
+                    | vk::ImageCreateFlags::SPARSE_ALIASED
+                    | vk::ImageCreateFlags::DISJOINT
+                    | vk::ImageCreateFlags::DESCRIPTOR_HEAP_CAPTURE_REPLAY_EXT;
+                if image.flags2.is_some() && image.flags.intersects(refused_flags) {
+                    self.count(Event::AcceptedFlags2WithoutTheRefusedFlags);
+                }
+            }
+        }
     }
 
     unsafe fn destroy_live(&mut self, live: Live) -> Result<(), FakeFree> {
@@ -1070,7 +1582,7 @@ impl Run<'_> {
                 "{context}: the resource was destroyed although its memory was not freed"
             );
             self.check_no_misuse(&context)?;
-            self.outcomes.destroys_refused += 1;
+            self.count(Event::DestroyRefusedForAMapping);
             unsafe { self.allocator.unmap_memory(&refused.live.allocation) }
                 .map_err(|e| TestCaseError::fail(format!("{context}: unmap_memory: {e}")))?;
             refused.live
@@ -1099,14 +1611,16 @@ impl Run<'_> {
             .any(|other| other.allocation.memory() == memory);
         let memory_live = self.fake.memory_objects().contains_key(&memory);
         ensure!(
-            still_used || !memory_live || empty_shared_blocks(&self.allocator).contains(&memory),
+            still_used
+                || !memory_live
+                || empty_shared_blocks(&self.allocator).contains_key(&memory),
             "{context}: {memory:?} holds nothing and is neither freed nor an empty shared block"
         );
         ensure!(
             !still_used || memory_live,
             "{context}: {memory:?} was freed although other resources are bound to it"
         );
-        self.outcomes.destroyed += 1;
+        self.count(Event::Destroyed);
         Ok(())
     }
 
@@ -1117,7 +1631,7 @@ impl Run<'_> {
             self.fake.resources()
         );
         ensure!(self.allocator.is_empty(), "allocations are left");
-        let empty = empty_shared_blocks(&self.allocator);
+        let empty: HashSet<_> = empty_shared_blocks(&self.allocator).into_keys().collect();
         let memory: HashSet<_> = self.fake.memory_objects().into_keys().collect();
         ensure!(
             memory == empty,
@@ -1165,7 +1679,7 @@ fn run(
         allocator,
         allocator_flags,
         live: Vec::new(),
-        outcomes: Outcomes::default(),
+        outcomes: Outcomes::new(),
     };
     for operation in operations {
         unsafe {
@@ -1217,46 +1731,69 @@ fn the_generated_cases_reach_every_outcome() {
         TestRng::deterministic_rng(RngAlgorithm::ChaCha),
     );
     let strategy = operations();
-    let mut total = Outcomes::default();
-    for _ in 0..400 {
+    let mut total = Outcomes::new();
+    for _ in 0..COVERAGE_SEQUENCES {
         let (operations, allocator_flags) = strategy.new_tree(&mut runner).unwrap().current();
-        let outcomes = run(&operations, allocator_flags).unwrap();
-        total.created += outcomes.created;
-        total.created_images += outcomes.created_images;
-        total.dedicated += outcomes.dedicated;
-        total.device_address_added += outcomes.device_address_added;
-        total.shared_with_another += outcomes.shared_with_another;
-        total.linear_drm_images += outcomes.linear_drm_images;
-        total.refused += outcomes.refused;
-        total.vulkan_errors += outcomes.vulkan_errors;
-        total.no_compatible_type += outcomes.no_compatible_type;
-        total.destroyed += outcomes.destroyed;
-        total.destroys_refused += outcomes.destroys_refused;
+        for (event, count) in run(&operations, allocator_flags).unwrap() {
+            *total.entry(event).or_default() += count;
+        }
     }
     println!("{total:#?}");
-    for (name, count) in [
-        ("resources created", total.created),
-        ("images created", total.created_images),
-        ("dedicated allocations", total.dedicated),
-        (
-            "DEVICE_ADDRESS added for the usage",
-            total.device_address_added,
-        ),
-        (
-            "resources in memory with another",
-            total.shared_with_another,
-        ),
-        ("linear DRM-modifier images", total.linear_drm_images),
-        ("refused descriptions", total.refused),
-        ("Vulkan errors", total.vulkan_errors),
-        ("no compatible memory type", total.no_compatible_type),
-        ("resources destroyed", total.destroyed),
-        (
-            "destroys refused for a held mapping",
-            total.destroys_refused,
-        ),
-    ] {
-        assert!(count > 0, "never reached: {name}");
+    let rare: Vec<_> = every_event()
+        .into_iter()
+        .map(|event| (event, total.get(&event).copied().unwrap_or(0)))
+        .filter(|&(_, count)| count < LEAST_COUNT_OF_AN_EVENT)
+        .collect();
+    assert!(
+        rare.is_empty(),
+        "reached fewer than {LEAST_COUNT_OF_AN_EVENT} times: {rare:?}"
+    );
+}
+
+unsafe fn create_kind(allocator: &mut Allocator, kind: ResourceKind) -> (u64, Allocation) {
+    let desc = ResourceAllocationDesc::new(MemoryLocation::GpuOnly);
+    unsafe {
+        match kind {
+            ResourceKind::Buffer => allocator
+                .create_buffer(
+                    &vk::BufferCreateInfo::default()
+                        .size(64)
+                        .usage(vk::BufferUsageFlags::STORAGE_BUFFER),
+                    desc,
+                )
+                .map(|(buffer, allocation)| (buffer.as_raw(), allocation)),
+            ResourceKind::Image => allocator
+                .create_image(
+                    &vk::ImageCreateInfo::default()
+                        .image_type(vk::ImageType::_2D)
+                        .format(vk::Format::R8G8B8A8_UNORM)
+                        .extent(vk::Extent3D {
+                            width: 4,
+                            height: 4,
+                            depth: 1,
+                        })
+                        .mip_levels(1)
+                        .array_layers(1)
+                        .usage(vk::ImageUsageFlags::SAMPLED),
+                    desc,
+                )
+                .map(|(image, allocation)| (image.as_raw(), allocation)),
+        }
+    }
+    .expect("the fake device creates the resource")
+}
+
+unsafe fn destroy_kind(
+    allocator: &mut Allocator,
+    kind: ResourceKind,
+    raw: u64,
+    allocation: Allocation,
+) -> Result<(), FreeError> {
+    unsafe {
+        match kind {
+            ResourceKind::Buffer => allocator.destroy_buffer(vk::Buffer::from_raw(raw), allocation),
+            ResourceKind::Image => allocator.destroy_image(vk::Image::from_raw(raw), allocation),
+        }
     }
 }
 
@@ -1300,5 +1837,149 @@ fn a_uniform_buffer_is_created_in_host_coherent_memory_bound_to_it_and_mapped() 
     );
     unsafe { allocator.destroy_buffer(buffer, allocation) }.unwrap();
     assert!(fake.resources().is_empty(), "the buffer is destroyed");
+    assert!(fake.misuse().is_empty(), "{:?}", fake.misuse());
+}
+
+#[test]
+fn a_resource_is_kept_when_it_is_passed_with_an_allocation_of_another_allocator() {
+    let fake = FakeDevice::new();
+    let mut allocator = fake.allocator();
+    let mut other = fake.allocator();
+    for kind in [ResourceKind::Buffer, ResourceKind::Image] {
+        let (raw, allocation) = unsafe { create_kind(&mut allocator, kind) };
+        let foreign = unsafe { other.allocate(fake_device::desc(256, 16, DEVICE_LOCAL)) }.unwrap();
+        let foreign_memory = foreign.memory();
+        let calls = fake.calls();
+        let refused = unsafe { destroy_kind(&mut allocator, kind, raw, foreign) }
+            .expect_err("an allocation of another allocator is refused");
+        assert_eq!(
+            refused.error,
+            AllocationError::InvalidAllocation,
+            "the {kind:?} is passed with an allocation the allocator does not hold"
+        );
+        assert_eq!(
+            refused.allocation.memory(),
+            foreign_memory,
+            "the refused allocation is handed back"
+        );
+        assert!(
+            fake.resources().contains_key(&raw),
+            "the {kind:?} is not destroyed when the allocation is refused"
+        );
+        assert_eq!(
+            fake.calls(),
+            calls,
+            "nothing is called for a refused allocation of a {kind:?}"
+        );
+        assert_eq!(
+            allocator.live_allocation_count(),
+            1,
+            "the allocation of the {kind:?} stays live"
+        );
+        unsafe { other.free(refused.allocation) }.unwrap();
+        unsafe { destroy_kind(&mut allocator, kind, raw, allocation) }.unwrap();
+        assert!(
+            !fake.resources().contains_key(&raw),
+            "the {kind:?} is destroyed with its own allocation"
+        );
+    }
+    assert!(allocator.is_empty() && other.is_empty());
+    assert!(fake.misuse().is_empty(), "{:?}", fake.misuse());
+}
+
+#[test]
+fn a_null_resource_is_passed_with_an_allocation_that_is_then_freed() {
+    let fake = FakeDevice::new();
+    let mut allocator = fake.allocator();
+    for kind in [ResourceKind::Buffer, ResourceKind::Image] {
+        let allocation =
+            unsafe { allocator.allocate(fake_device::desc(256, 16, DEVICE_LOCAL)) }.unwrap();
+        let calls = fake.calls();
+        unsafe { destroy_kind(&mut allocator, kind, 0, allocation) }
+            .expect("a null resource is accepted");
+        assert!(
+            allocator.is_empty(),
+            "the allocation passed with a null {kind:?} is freed"
+        );
+        assert_eq!(
+            fake.calls().destroy_resource,
+            calls.destroy_resource + 1,
+            "the null {kind:?} is passed to vkDestroy*"
+        );
+    }
+    assert!(fake.misuse().is_empty(), "{:?}", fake.misuse());
+}
+
+#[test]
+fn a_resource_that_the_caller_created_and_bound_is_destroyed_with_its_allocation() {
+    let fake = FakeDevice::new();
+    let mut allocator = fake.allocator();
+    let device = fake.device().clone();
+    unsafe {
+        let buffer = device
+            .create_buffer(
+                &vk::BufferCreateInfo::default()
+                    .size(256)
+                    .usage(vk::BufferUsageFlags::STORAGE_BUFFER),
+                None,
+            )
+            .unwrap();
+        let mut requirements = vk::MemoryRequirements2::default();
+        device.get_buffer_memory_requirements2(
+            &vk::BufferMemoryRequirementsInfo2::default().buffer(buffer),
+            &mut requirements,
+        );
+        let allocation = allocator
+            .allocate(AllocationCreateDesc::new(
+                requirements.memory_requirements,
+                MemoryLocation::GpuOnly,
+                true,
+            ))
+            .unwrap();
+        device
+            .bind_buffer_memory(buffer, allocation.memory(), allocation.offset())
+            .unwrap();
+
+        let image = device
+            .create_image(
+                &vk::ImageCreateInfo::default()
+                    .image_type(vk::ImageType::_2D)
+                    .format(vk::Format::R8G8B8A8_UNORM)
+                    .extent(vk::Extent3D {
+                        width: 4,
+                        height: 4,
+                        depth: 1,
+                    })
+                    .mip_levels(1)
+                    .array_layers(1)
+                    .usage(vk::ImageUsageFlags::SAMPLED),
+                None,
+            )
+            .unwrap();
+        let mut image_requirements = vk::MemoryRequirements2::default();
+        device.get_image_memory_requirements2(
+            &vk::ImageMemoryRequirementsInfo2::default().image(image),
+            &mut image_requirements,
+        );
+        let image_allocation = allocator
+            .allocate(AllocationCreateDesc::new(
+                image_requirements.memory_requirements,
+                MemoryLocation::GpuOnly,
+                false,
+            ))
+            .unwrap();
+        device
+            .bind_image_memory(image, image_allocation.memory(), image_allocation.offset())
+            .unwrap();
+
+        allocator.destroy_buffer(buffer, allocation).unwrap();
+        assert!(
+            !fake.resources().contains_key(&buffer.as_raw()),
+            "the buffer is destroyed"
+        );
+        allocator.destroy_image(image, image_allocation).unwrap();
+    }
+    assert!(fake.resources().is_empty(), "the image is destroyed");
+    assert!(allocator.is_empty(), "both allocations are freed");
     assert!(fake.misuse().is_empty(), "{:?}", fake.misuse());
 }

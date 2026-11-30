@@ -1010,6 +1010,7 @@ struct Coverage {
     over_the_live_bytes_limit: usize,
     created_by_the_allocator: usize,
     images_created_by_the_allocator: usize,
+    device_address_buffers_created_by_the_allocator: usize,
     destroyed_by_the_allocator: usize,
 }
 
@@ -1038,6 +1039,8 @@ impl Coverage {
         self.over_the_live_bytes_limit += other.over_the_live_bytes_limit;
         self.created_by_the_allocator += other.created_by_the_allocator;
         self.images_created_by_the_allocator += other.images_created_by_the_allocator;
+        self.device_address_buffers_created_by_the_allocator +=
+            other.device_address_buffers_created_by_the_allocator;
         self.destroyed_by_the_allocator += other.destroyed_by_the_allocator;
     }
 }
@@ -1520,6 +1523,8 @@ impl<'g> Sequence<'g> {
         }
         if device_address {
             self.coverage.device_address += 1;
+            self.coverage
+                .device_address_buffers_created_by_the_allocator += 1;
         }
         self.live.push(Live {
             allocation,
@@ -1964,6 +1969,11 @@ fn the_generated_sequences_reach_every_kind_of_placement_and_mapping() {
         (
             "images created by the allocator",
             coverage.images_created_by_the_allocator,
+        ),
+        (
+            "buffers with a device address created by the allocator, which validation checks \
+             for DEVICE_ADDRESS (VUID-vkBindBufferMemory-bufferDeviceAddress-03339)",
+            coverage.device_address_buffers_created_by_the_allocator,
         ),
         (
             "resources destroyed by the allocator",
