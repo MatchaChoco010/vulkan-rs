@@ -2,7 +2,7 @@ use super::{header, w};
 use crate::docs::{Doc, join_and, join_or};
 use crate::model::{Cfg, Depends, Model, named_version, parse_version};
 use crate::naming::{const_name, extension_name_const};
-use vulkan_registry::Extension;
+use vulkan_registry::{Extension, VideoHeader, VideoHeaderVersion};
 
 pub(crate) fn emit(model: &Model<'_>) -> String {
     let mut out = header(&[]);
@@ -28,7 +28,74 @@ pub(crate) fn emit(model: &Model<'_>) -> String {
             version = ext.spec_version,
         );
     }
+    for header in &model.ir.video_headers {
+        if let Some(version) = &header.version {
+            out.push_str(&video_header_version(header, version));
+        }
+    }
     out.push_str(&lookup_table(model));
+    out
+}
+
+fn video_header_version(header: &VideoHeader, version: &VideoHeaderVersion) -> String {
+    let VideoHeaderVersion {
+        version_macro,
+        major,
+        minor,
+        patch,
+        spec_version_macro,
+        name_macro,
+        name,
+    } = version;
+    let of_the_header = format!(
+        "the Vulkan Video Std header `{}` (`{}`)",
+        header.name, header.header_file
+    );
+    let version_const = const_name(version_macro);
+    let spec_version_const = const_name(spec_version_macro);
+    let name_const = extension_name_const(name_macro);
+    let properties_const = format!(
+        "{}_PROPERTIES",
+        name_const
+            .strip_suffix("_NAME")
+            .expect("the name of an extension name constant ends in _NAME")
+    );
+    let version_doc = Doc::new()
+        .text(format!(
+            "The version of {of_the_header} that these bindings were generated from, the C \
+             macro `{version_macro}`."
+        ))
+        .alias(version_macro);
+    let spec_version_doc = Doc::new()
+        .text(format!(
+            "The specification version of {of_the_header}, the C macro \
+             `{spec_version_macro}`: the version [`{version_const}`]."
+        ))
+        .alias(spec_version_macro);
+    let name_doc = Doc::new()
+        .text(format!(
+            "The name of {of_the_header}, the C macro `{name_macro}`."
+        ))
+        .alias(name_macro);
+    let properties_doc = Doc::new().text(format!(
+        "The name and the specification version of {of_the_header} as the \
+         [`ExtensionProperties`] that \
+         [`VideoSessionCreateInfoKHR::std_header_version`] takes: \
+         [`{name_const}`] and [`{spec_version_const}`]."
+    ));
+    let mut out = String::new();
+    w!(
+        out,
+        "{}pub const {version_const}: u32 = make_video_std_version({major}, {minor}, {patch});
+{}pub const {spec_version_const}: u32 = {version_const};
+{}pub const {name_const}: &CStr = c\"{name}\";
+{}pub const {properties_const}: ExtensionProperties =
+    ExtensionProperties::new({name_const}, {spec_version_const});\n",
+        version_doc.render(),
+        spec_version_doc.render(),
+        name_doc.render(),
+        properties_doc.render(),
+    );
     out
 }
 
@@ -225,7 +292,7 @@ fn lookup_table(model: &Model<'_>) -> String {
 mod tests {
     use super::super::squash;
     use super::*;
-    use crate::test_support::registry;
+    use crate::test_support::{registry, run_with_the_tool};
 
     fn extension(
         name: &str,
@@ -399,5 +466,135 @@ mod tests {
         assert!(table.contains(
             "level: ExtensionLevel::Instance, depends: None, promoted_to_version: None, promoted_to_extension: Some(c\"VK_EXT_debug_utils\"),"
         ));
+    }
+
+    const VIDEO_REGISTRY: &str = "<registry>
+  <types>
+    <type category='define'>#define <name>VK_MAKE_VIDEO_STD_VERSION</name>(major, minor, patch) x</type>
+    <type category='define' requires='VK_MAKE_VIDEO_STD_VERSION'>
+#define <name>VK_STD_THING_API_VERSION_1_2_3</name> <type>VK_MAKE_VIDEO_STD_VERSION</type>(1, 2, 3)</type>
+  </types>
+  <extensions>
+    <extension name='vulkan_video_codec_thing' supported='vulkan'>
+      <require>
+        <type name='VK_STD_THING_API_VERSION_1_2_3'/>
+        <enum name='VK_STD_THING_SPEC_VERSION' value='VK_STD_THING_API_VERSION_1_2_3'/>
+        <enum name='VK_STD_THING_EXTENSION_NAME' value='&quot;VK_STD_vulkan_video_codec_thing&quot;'/>
+        <enum name='STD_VIDEO_THING_SIZE' value='2' type='uint32_t'/>
+      </require>
+    </extension>
+  </extensions>
+</registry>";
+
+    fn dumped_version(video: &str, version: &str) -> Option<Result<String, String>> {
+        let steps = [
+            "from xml.etree import ElementTree",
+            "tree = ElementTree.fromstring(sys.stdin.read())",
+            "header = types.SimpleNamespace(name='vulkan_video_codec_thing', version=sys.argv[2] or None)",
+            "print(json.dumps(tool.video_header_version(header, tree), sort_keys=True))",
+        ];
+        run_with_the_tool(&steps, &[version], video)
+    }
+
+    #[test]
+    fn the_dump_has_the_version_the_specification_version_and_the_name_of_a_video_header() {
+        let Some(dumped) = dumped_version(VIDEO_REGISTRY, "VK_STD_THING_API_VERSION_1_2_3") else {
+            return;
+        };
+        assert_eq!(
+            dumped.unwrap_or_else(|error| panic!("{error}")).trim(),
+            "{\"macro\": \"VK_STD_THING_API_VERSION_1_2_3\", \"major\": 1, \"minor\": 2, \"name\": \"VK_STD_vulkan_video_codec_thing\", \"name_macro\": \"VK_STD_THING_EXTENSION_NAME\", \"patch\": 3, \"spec_version_macro\": \"VK_STD_THING_SPEC_VERSION\"}"
+        );
+        let Some(shared) = dumped_version(VIDEO_REGISTRY, "") else {
+            return;
+        };
+        assert_eq!(
+            shared.unwrap_or_else(|error| panic!("{error}")).trim(),
+            "null",
+            "a shared header has no version"
+        );
+    }
+
+    #[test]
+    fn the_dump_stops_at_a_version_of_a_video_header_that_it_does_not_read() {
+        let version = "VK_STD_THING_API_VERSION_1_2_3";
+        for (replace, with, message) in [
+            (
+                "<type>VK_MAKE_VIDEO_STD_VERSION</type>(1, 2, 3)",
+                "((1 &lt;&lt; 22) | (2 &lt;&lt; 12) | 3)",
+                "the version VK_STD_THING_API_VERSION_1_2_3 of the Vulkan Video Std header vulkan_video_codec_thing is `#define VK_STD_THING_API_VERSION_1_2_3 ((1 << 22) | (2 << 12) | 3)`, not `#define VK_STD_THING_API_VERSION_1_2_3 VK_MAKE_VIDEO_STD_VERSION(major, minor, patch)`",
+            ),
+            (
+                "<enum name='STD_VIDEO_THING_SIZE'",
+                "<enum name='VK_STD_OTHER_SPEC_VERSION' value='1'/><enum name='STD_VIDEO_THING_SIZE'",
+                "the Vulkan Video Std header vulkan_video_codec_thing has 2 enums that end in _SPEC_VERSION in its <extension> of the registry, not one",
+            ),
+            (
+                "<enum name='VK_STD_THING_EXTENSION_NAME'",
+                "<enum name='VK_STD_THING_NAME'",
+                "the Vulkan Video Std header vulkan_video_codec_thing has 0 enums that end in _EXTENSION_NAME in its <extension> of the registry, not one",
+            ),
+            (
+                "value='VK_STD_THING_API_VERSION_1_2_3'/>",
+                "value='1'/>",
+                "VK_STD_THING_SPEC_VERSION of the Vulkan Video Std header vulkan_video_codec_thing is `1`, not its version VK_STD_THING_API_VERSION_1_2_3",
+            ),
+            (
+                "&quot;VK_STD_vulkan_video_codec_thing&quot;",
+                "VK_STD_vulkan_video_codec_thing",
+                "VK_STD_THING_EXTENSION_NAME of the Vulkan Video Std header vulkan_video_codec_thing is `VK_STD_vulkan_video_codec_thing`, not a quoted name that starts with VK_STD_",
+            ),
+        ] {
+            assert_eq!(VIDEO_REGISTRY.matches(replace).count(), 1, "{replace}");
+            let registry = VIDEO_REGISTRY.replacen(replace, with, 1);
+            let Some(dumped) = dumped_version(&registry, version) else {
+                return;
+            };
+            let error = dumped.expect_err(&format!("`{with}` is dumped"));
+            assert!(
+                error
+                    .trim_end()
+                    .ends_with(&format!("RuntimeError: {message}")),
+                "{with}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_video_header_with_a_version_has_constants_for_it_and_its_properties() {
+        let mut ir = registry();
+        ir.video_headers.push(VideoHeader {
+            name: "vulkan_video_codec_thing".to_string(),
+            header_file: "vk_video/vulkan_video_codec_thing.h".to_string(),
+            depends: Vec::new(),
+            version: Some(VideoHeaderVersion {
+                version_macro: "VK_STD_THING_API_VERSION_1_2_3".to_string(),
+                major: 1,
+                minor: 2,
+                patch: 3,
+                spec_version_macro: "VK_STD_THING_SPEC_VERSION".to_string(),
+                name_macro: "VK_STD_THING_EXTENSION_NAME".to_string(),
+                name: "VK_STD_vulkan_video_codec_thing".to_string(),
+            }),
+        });
+        ir.video_headers.push(VideoHeader {
+            name: "vulkan_video_codec_shared".to_string(),
+            header_file: "vk_video/vulkan_video_codec_shared.h".to_string(),
+            ..Default::default()
+        });
+        let out = squash(&emit(&Model::new(&ir)));
+        for expected in [
+            "pub const STD_THING_API_VERSION_1_2_3: u32 = make_video_std_version(1, 2, 3);",
+            "pub const STD_THING_SPEC_VERSION: u32 = STD_THING_API_VERSION_1_2_3;",
+            "pub const STD_THING_NAME: &CStr = c\"VK_STD_vulkan_video_codec_thing\";",
+            "pub const STD_THING_PROPERTIES: ExtensionProperties = ExtensionProperties::new(STD_THING_NAME, STD_THING_SPEC_VERSION);",
+            "#[doc(alias = \"VK_STD_THING_EXTENSION_NAME\")]",
+        ] {
+            assert!(out.contains(&squash(expected)), "{expected} in {out}");
+        }
+        assert!(
+            !out.contains("shared`"),
+            "a shared header has no constants: {out}"
+        );
     }
 }

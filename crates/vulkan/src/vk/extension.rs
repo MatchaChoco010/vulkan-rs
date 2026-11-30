@@ -212,6 +212,53 @@ impl fmt::Display for Dependency {
     }
 }
 
+impl super::ExtensionProperties {
+    /// The properties of an extension or of a Vulkan Video Std header with this name and
+    /// specification version, as `VkExtensionProperties` carries them: `extension_name` holds
+    /// the bytes of `name` and zeros after them.
+    ///
+    /// For the header that a video session uses, the constants such as
+    /// [`STD_VULKAN_VIDEO_CODEC_H264_DECODE_PROPERTIES`](super::STD_VULKAN_VIDEO_CODEC_H264_DECODE_PROPERTIES)
+    /// are made with this function from the name and the specification version of the
+    /// header:
+    ///
+    /// ```
+    /// use vulkan::vk;
+    ///
+    /// let header = vk::STD_VULKAN_VIDEO_CODEC_H264_DECODE_PROPERTIES;
+    /// assert_eq!(
+    ///     header.extension_name_as_c_str(),
+    ///     Ok(vk::STD_VULKAN_VIDEO_CODEC_H264_DECODE_NAME)
+    /// );
+    /// assert_eq!(header.spec_version, vk::STD_VULKAN_VIDEO_CODEC_H264_DECODE_SPEC_VERSION);
+    /// let session = vk::VideoSessionCreateInfoKHR::default()
+    ///     .std_header_version(&vk::STD_VULKAN_VIDEO_CODEC_H264_DECODE_PROPERTIES);
+    /// ```
+    ///
+    /// # Panics
+    ///
+    /// If `name` with its terminating NUL is longer than
+    /// [`MAX_EXTENSION_NAME_SIZE`](super::MAX_EXTENSION_NAME_SIZE) bytes. In a constant, this
+    /// stops the compilation.
+    pub const fn new(name: &CStr, spec_version: u32) -> Self {
+        let bytes = name.to_bytes();
+        assert!(
+            bytes.len() < super::MAX_EXTENSION_NAME_SIZE,
+            "the name does not fit in VK_MAX_EXTENSION_NAME_SIZE bytes with its NUL"
+        );
+        let mut extension_name = [0; super::MAX_EXTENSION_NAME_SIZE];
+        let mut index = 0;
+        while index < bytes.len() {
+            extension_name[index] = bytes[index] as core::ffi::c_char;
+            index += 1;
+        }
+        Self {
+            extension_name,
+            spec_version,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::{API_VERSION_1_2, API_VERSION_1_3};

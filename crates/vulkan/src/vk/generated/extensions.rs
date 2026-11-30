@@ -7754,6 +7754,209 @@ pub const VALVE_VIDEO_ENCODE_RGB_CONVERSION_NAME: &CStr = c"VK_VALVE_video_encod
 #[doc(alias = "VK_VALVE_VIDEO_ENCODE_RGB_CONVERSION_SPEC_VERSION")]
 pub const VALVE_VIDEO_ENCODE_RGB_CONVERSION_SPEC_VERSION: u32 = 1;
 
+/// The version of the Vulkan Video Std header `vulkan_video_codec_av1std_decode`
+/// (`vk_video/vulkan_video_codec_av1std_decode.h`) that these bindings were generated from, the
+/// C macro `VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_API_VERSION_1_0_0`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_API_VERSION_1_0_0")]
+pub const STD_VULKAN_VIDEO_CODEC_AV1_DECODE_API_VERSION_1_0_0: u32 =
+    make_video_std_version(1, 0, 0);
+/// The specification version of the Vulkan Video Std header `vulkan_video_codec_av1std_decode`
+/// (`vk_video/vulkan_video_codec_av1std_decode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_SPEC_VERSION`: the version
+/// [`STD_VULKAN_VIDEO_CODEC_AV1_DECODE_API_VERSION_1_0_0`].
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_SPEC_VERSION")]
+pub const STD_VULKAN_VIDEO_CODEC_AV1_DECODE_SPEC_VERSION: u32 =
+    STD_VULKAN_VIDEO_CODEC_AV1_DECODE_API_VERSION_1_0_0;
+/// The name of the Vulkan Video Std header `vulkan_video_codec_av1std_decode`
+/// (`vk_video/vulkan_video_codec_av1std_decode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_EXTENSION_NAME`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_EXTENSION_NAME")]
+pub const STD_VULKAN_VIDEO_CODEC_AV1_DECODE_NAME: &CStr = c"VK_STD_vulkan_video_codec_av1_decode";
+/// The name and the specification version of the Vulkan Video Std header
+/// `vulkan_video_codec_av1std_decode` (`vk_video/vulkan_video_codec_av1std_decode.h`) as the
+/// [`ExtensionProperties`] that [`VideoSessionCreateInfoKHR::std_header_version`] takes:
+/// [`STD_VULKAN_VIDEO_CODEC_AV1_DECODE_NAME`] and
+/// [`STD_VULKAN_VIDEO_CODEC_AV1_DECODE_SPEC_VERSION`].
+pub const STD_VULKAN_VIDEO_CODEC_AV1_DECODE_PROPERTIES: ExtensionProperties =
+    ExtensionProperties::new(
+        STD_VULKAN_VIDEO_CODEC_AV1_DECODE_NAME,
+        STD_VULKAN_VIDEO_CODEC_AV1_DECODE_SPEC_VERSION,
+    );
+
+/// The version of the Vulkan Video Std header `vulkan_video_codec_av1std_encode`
+/// (`vk_video/vulkan_video_codec_av1std_encode.h`) that these bindings were generated from, the
+/// C macro `VK_STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_API_VERSION_1_0_0`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_API_VERSION_1_0_0")]
+pub const STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_API_VERSION_1_0_0: u32 =
+    make_video_std_version(1, 0, 0);
+/// The specification version of the Vulkan Video Std header `vulkan_video_codec_av1std_encode`
+/// (`vk_video/vulkan_video_codec_av1std_encode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_SPEC_VERSION`: the version
+/// [`STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_API_VERSION_1_0_0`].
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_SPEC_VERSION")]
+pub const STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_SPEC_VERSION: u32 =
+    STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_API_VERSION_1_0_0;
+/// The name of the Vulkan Video Std header `vulkan_video_codec_av1std_encode`
+/// (`vk_video/vulkan_video_codec_av1std_encode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_EXTENSION_NAME`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_EXTENSION_NAME")]
+pub const STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_NAME: &CStr = c"VK_STD_vulkan_video_codec_av1_encode";
+/// The name and the specification version of the Vulkan Video Std header
+/// `vulkan_video_codec_av1std_encode` (`vk_video/vulkan_video_codec_av1std_encode.h`) as the
+/// [`ExtensionProperties`] that [`VideoSessionCreateInfoKHR::std_header_version`] takes:
+/// [`STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_NAME`] and
+/// [`STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_SPEC_VERSION`].
+pub const STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_PROPERTIES: ExtensionProperties =
+    ExtensionProperties::new(
+        STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_NAME,
+        STD_VULKAN_VIDEO_CODEC_AV1_ENCODE_SPEC_VERSION,
+    );
+
+/// The version of the Vulkan Video Std header `vulkan_video_codec_h264std_decode`
+/// (`vk_video/vulkan_video_codec_h264std_decode.h`) that these bindings were generated from,
+/// the C macro `VK_STD_VULKAN_VIDEO_CODEC_H264_DECODE_API_VERSION_1_0_0`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H264_DECODE_API_VERSION_1_0_0")]
+pub const STD_VULKAN_VIDEO_CODEC_H264_DECODE_API_VERSION_1_0_0: u32 =
+    make_video_std_version(1, 0, 0);
+/// The specification version of the Vulkan Video Std header `vulkan_video_codec_h264std_decode`
+/// (`vk_video/vulkan_video_codec_h264std_decode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_H264_DECODE_SPEC_VERSION`: the version
+/// [`STD_VULKAN_VIDEO_CODEC_H264_DECODE_API_VERSION_1_0_0`].
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H264_DECODE_SPEC_VERSION")]
+pub const STD_VULKAN_VIDEO_CODEC_H264_DECODE_SPEC_VERSION: u32 =
+    STD_VULKAN_VIDEO_CODEC_H264_DECODE_API_VERSION_1_0_0;
+/// The name of the Vulkan Video Std header `vulkan_video_codec_h264std_decode`
+/// (`vk_video/vulkan_video_codec_h264std_decode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_H264_DECODE_EXTENSION_NAME`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H264_DECODE_EXTENSION_NAME")]
+pub const STD_VULKAN_VIDEO_CODEC_H264_DECODE_NAME: &CStr = c"VK_STD_vulkan_video_codec_h264_decode";
+/// The name and the specification version of the Vulkan Video Std header
+/// `vulkan_video_codec_h264std_decode` (`vk_video/vulkan_video_codec_h264std_decode.h`) as the
+/// [`ExtensionProperties`] that [`VideoSessionCreateInfoKHR::std_header_version`] takes:
+/// [`STD_VULKAN_VIDEO_CODEC_H264_DECODE_NAME`] and
+/// [`STD_VULKAN_VIDEO_CODEC_H264_DECODE_SPEC_VERSION`].
+pub const STD_VULKAN_VIDEO_CODEC_H264_DECODE_PROPERTIES: ExtensionProperties =
+    ExtensionProperties::new(
+        STD_VULKAN_VIDEO_CODEC_H264_DECODE_NAME,
+        STD_VULKAN_VIDEO_CODEC_H264_DECODE_SPEC_VERSION,
+    );
+
+/// The version of the Vulkan Video Std header `vulkan_video_codec_h264std_encode`
+/// (`vk_video/vulkan_video_codec_h264std_encode.h`) that these bindings were generated from,
+/// the C macro `VK_STD_VULKAN_VIDEO_CODEC_H264_ENCODE_API_VERSION_1_0_0`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H264_ENCODE_API_VERSION_1_0_0")]
+pub const STD_VULKAN_VIDEO_CODEC_H264_ENCODE_API_VERSION_1_0_0: u32 =
+    make_video_std_version(1, 0, 0);
+/// The specification version of the Vulkan Video Std header `vulkan_video_codec_h264std_encode`
+/// (`vk_video/vulkan_video_codec_h264std_encode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_H264_ENCODE_SPEC_VERSION`: the version
+/// [`STD_VULKAN_VIDEO_CODEC_H264_ENCODE_API_VERSION_1_0_0`].
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H264_ENCODE_SPEC_VERSION")]
+pub const STD_VULKAN_VIDEO_CODEC_H264_ENCODE_SPEC_VERSION: u32 =
+    STD_VULKAN_VIDEO_CODEC_H264_ENCODE_API_VERSION_1_0_0;
+/// The name of the Vulkan Video Std header `vulkan_video_codec_h264std_encode`
+/// (`vk_video/vulkan_video_codec_h264std_encode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_H264_ENCODE_EXTENSION_NAME`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H264_ENCODE_EXTENSION_NAME")]
+pub const STD_VULKAN_VIDEO_CODEC_H264_ENCODE_NAME: &CStr = c"VK_STD_vulkan_video_codec_h264_encode";
+/// The name and the specification version of the Vulkan Video Std header
+/// `vulkan_video_codec_h264std_encode` (`vk_video/vulkan_video_codec_h264std_encode.h`) as the
+/// [`ExtensionProperties`] that [`VideoSessionCreateInfoKHR::std_header_version`] takes:
+/// [`STD_VULKAN_VIDEO_CODEC_H264_ENCODE_NAME`] and
+/// [`STD_VULKAN_VIDEO_CODEC_H264_ENCODE_SPEC_VERSION`].
+pub const STD_VULKAN_VIDEO_CODEC_H264_ENCODE_PROPERTIES: ExtensionProperties =
+    ExtensionProperties::new(
+        STD_VULKAN_VIDEO_CODEC_H264_ENCODE_NAME,
+        STD_VULKAN_VIDEO_CODEC_H264_ENCODE_SPEC_VERSION,
+    );
+
+/// The version of the Vulkan Video Std header `vulkan_video_codec_h265std_decode`
+/// (`vk_video/vulkan_video_codec_h265std_decode.h`) that these bindings were generated from,
+/// the C macro `VK_STD_VULKAN_VIDEO_CODEC_H265_DECODE_API_VERSION_1_0_0`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H265_DECODE_API_VERSION_1_0_0")]
+pub const STD_VULKAN_VIDEO_CODEC_H265_DECODE_API_VERSION_1_0_0: u32 =
+    make_video_std_version(1, 0, 0);
+/// The specification version of the Vulkan Video Std header `vulkan_video_codec_h265std_decode`
+/// (`vk_video/vulkan_video_codec_h265std_decode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_H265_DECODE_SPEC_VERSION`: the version
+/// [`STD_VULKAN_VIDEO_CODEC_H265_DECODE_API_VERSION_1_0_0`].
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H265_DECODE_SPEC_VERSION")]
+pub const STD_VULKAN_VIDEO_CODEC_H265_DECODE_SPEC_VERSION: u32 =
+    STD_VULKAN_VIDEO_CODEC_H265_DECODE_API_VERSION_1_0_0;
+/// The name of the Vulkan Video Std header `vulkan_video_codec_h265std_decode`
+/// (`vk_video/vulkan_video_codec_h265std_decode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_H265_DECODE_EXTENSION_NAME`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H265_DECODE_EXTENSION_NAME")]
+pub const STD_VULKAN_VIDEO_CODEC_H265_DECODE_NAME: &CStr = c"VK_STD_vulkan_video_codec_h265_decode";
+/// The name and the specification version of the Vulkan Video Std header
+/// `vulkan_video_codec_h265std_decode` (`vk_video/vulkan_video_codec_h265std_decode.h`) as the
+/// [`ExtensionProperties`] that [`VideoSessionCreateInfoKHR::std_header_version`] takes:
+/// [`STD_VULKAN_VIDEO_CODEC_H265_DECODE_NAME`] and
+/// [`STD_VULKAN_VIDEO_CODEC_H265_DECODE_SPEC_VERSION`].
+pub const STD_VULKAN_VIDEO_CODEC_H265_DECODE_PROPERTIES: ExtensionProperties =
+    ExtensionProperties::new(
+        STD_VULKAN_VIDEO_CODEC_H265_DECODE_NAME,
+        STD_VULKAN_VIDEO_CODEC_H265_DECODE_SPEC_VERSION,
+    );
+
+/// The version of the Vulkan Video Std header `vulkan_video_codec_h265std_encode`
+/// (`vk_video/vulkan_video_codec_h265std_encode.h`) that these bindings were generated from,
+/// the C macro `VK_STD_VULKAN_VIDEO_CODEC_H265_ENCODE_API_VERSION_1_0_0`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H265_ENCODE_API_VERSION_1_0_0")]
+pub const STD_VULKAN_VIDEO_CODEC_H265_ENCODE_API_VERSION_1_0_0: u32 =
+    make_video_std_version(1, 0, 0);
+/// The specification version of the Vulkan Video Std header `vulkan_video_codec_h265std_encode`
+/// (`vk_video/vulkan_video_codec_h265std_encode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_H265_ENCODE_SPEC_VERSION`: the version
+/// [`STD_VULKAN_VIDEO_CODEC_H265_ENCODE_API_VERSION_1_0_0`].
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H265_ENCODE_SPEC_VERSION")]
+pub const STD_VULKAN_VIDEO_CODEC_H265_ENCODE_SPEC_VERSION: u32 =
+    STD_VULKAN_VIDEO_CODEC_H265_ENCODE_API_VERSION_1_0_0;
+/// The name of the Vulkan Video Std header `vulkan_video_codec_h265std_encode`
+/// (`vk_video/vulkan_video_codec_h265std_encode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_H265_ENCODE_EXTENSION_NAME`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_H265_ENCODE_EXTENSION_NAME")]
+pub const STD_VULKAN_VIDEO_CODEC_H265_ENCODE_NAME: &CStr = c"VK_STD_vulkan_video_codec_h265_encode";
+/// The name and the specification version of the Vulkan Video Std header
+/// `vulkan_video_codec_h265std_encode` (`vk_video/vulkan_video_codec_h265std_encode.h`) as the
+/// [`ExtensionProperties`] that [`VideoSessionCreateInfoKHR::std_header_version`] takes:
+/// [`STD_VULKAN_VIDEO_CODEC_H265_ENCODE_NAME`] and
+/// [`STD_VULKAN_VIDEO_CODEC_H265_ENCODE_SPEC_VERSION`].
+pub const STD_VULKAN_VIDEO_CODEC_H265_ENCODE_PROPERTIES: ExtensionProperties =
+    ExtensionProperties::new(
+        STD_VULKAN_VIDEO_CODEC_H265_ENCODE_NAME,
+        STD_VULKAN_VIDEO_CODEC_H265_ENCODE_SPEC_VERSION,
+    );
+
+/// The version of the Vulkan Video Std header `vulkan_video_codec_vp9std_decode`
+/// (`vk_video/vulkan_video_codec_vp9std_decode.h`) that these bindings were generated from, the
+/// C macro `VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_API_VERSION_1_0_0`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_API_VERSION_1_0_0")]
+pub const STD_VULKAN_VIDEO_CODEC_VP9_DECODE_API_VERSION_1_0_0: u32 =
+    make_video_std_version(1, 0, 0);
+/// The specification version of the Vulkan Video Std header `vulkan_video_codec_vp9std_decode`
+/// (`vk_video/vulkan_video_codec_vp9std_decode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_SPEC_VERSION`: the version
+/// [`STD_VULKAN_VIDEO_CODEC_VP9_DECODE_API_VERSION_1_0_0`].
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_SPEC_VERSION")]
+pub const STD_VULKAN_VIDEO_CODEC_VP9_DECODE_SPEC_VERSION: u32 =
+    STD_VULKAN_VIDEO_CODEC_VP9_DECODE_API_VERSION_1_0_0;
+/// The name of the Vulkan Video Std header `vulkan_video_codec_vp9std_decode`
+/// (`vk_video/vulkan_video_codec_vp9std_decode.h`), the C macro
+/// `VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_EXTENSION_NAME`.
+#[doc(alias = "VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_EXTENSION_NAME")]
+pub const STD_VULKAN_VIDEO_CODEC_VP9_DECODE_NAME: &CStr = c"VK_STD_vulkan_video_codec_vp9_decode";
+/// The name and the specification version of the Vulkan Video Std header
+/// `vulkan_video_codec_vp9std_decode` (`vk_video/vulkan_video_codec_vp9std_decode.h`) as the
+/// [`ExtensionProperties`] that [`VideoSessionCreateInfoKHR::std_header_version`] takes:
+/// [`STD_VULKAN_VIDEO_CODEC_VP9_DECODE_NAME`] and
+/// [`STD_VULKAN_VIDEO_CODEC_VP9_DECODE_SPEC_VERSION`].
+pub const STD_VULKAN_VIDEO_CODEC_VP9_DECODE_PROPERTIES: ExtensionProperties =
+    ExtensionProperties::new(
+        STD_VULKAN_VIDEO_CODEC_VP9_DECODE_NAME,
+        STD_VULKAN_VIDEO_CODEC_VP9_DECODE_SPEC_VERSION,
+    );
+
 /// Every extension of the registry, sorted by name as bytes. [`ExtensionInfo::get`] searches it.
 pub const EXTENSIONS: &[ExtensionInfo] = &[
     ExtensionInfo {

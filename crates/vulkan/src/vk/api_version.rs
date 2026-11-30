@@ -13,6 +13,25 @@ pub const fn make_api_version(variant: u32, major: u32, minor: u32, patch: u32) 
     (variant << 29) | (major << 22) | (minor << 12) | patch
 }
 
+/// Packs the version of a Vulkan Video Std header, like the C macro
+/// `VK_MAKE_VIDEO_STD_VERSION`.
+///
+/// The fields are not masked, as in C: `major` must fit in 10 bits, `minor` in 10 bits and
+/// `patch` in 12 bits.
+///
+/// ```
+/// use vulkan::vk;
+///
+/// assert_eq!(
+///     vk::make_video_std_version(1, 0, 0),
+///     vk::STD_VULKAN_VIDEO_CODEC_H264_DECODE_API_VERSION_1_0_0
+/// );
+/// ```
+#[doc(alias = "VK_MAKE_VIDEO_STD_VERSION")]
+pub const fn make_video_std_version(major: u32, minor: u32, patch: u32) -> u32 {
+    (major << 22) | (minor << 12) | patch
+}
+
 /// The variant field of a packed version number, like `VK_API_VERSION_VARIANT`.
 pub const fn api_version_variant(version: u32) -> u32 {
     version >> 29
