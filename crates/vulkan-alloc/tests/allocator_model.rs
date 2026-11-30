@@ -161,6 +161,8 @@ fn the_generated_sequences_reach_every_outcome_the_model_distinguishes() {
         "allocate: the new block is smaller than the block size and larger than the largest",
         "allocate: a request larger than half the block size gets a block of its own size",
         "allocate: a block made for one large request does not make the next block larger",
+        "allocate: a block of the size of a request made when the heap is full does not make the \
+         next block larger",
         "free releases the last mapping of a block",
         "free: the empty block is kept",
         "free: the empty block is freed",

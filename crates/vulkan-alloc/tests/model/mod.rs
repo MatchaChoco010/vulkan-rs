@@ -1446,6 +1446,25 @@ fn blocks_and_failed_allocations(world: &World, memory_types: Vec<u32>) -> Boxed
                 ])
                 .boxed(),
             ));
+            let shared = world.shared_block_size(memory_type);
+            if shared / 4 + 1 < shared / 2
+                && sizes_asked_for_a_new_block(&world, memory_type, shared / 2 - 1) == 3
+            {
+                variants.push((
+                    3,
+                    (shared / 4 + 1..shared / 2, any::<bool>())
+                        .prop_map(move |(size, linear)| {
+                            vec![
+                                Op::FreeEmptyBlocks,
+                                Op::FailNextAllocation(out_of_device_memory),
+                                Op::FailNextAllocation(out_of_device_memory),
+                                Op::Allocate(Request::plain(size, 1, memory_type)),
+                                Op::Allocate(Request { linear, ..small }),
+                            ]
+                        })
+                        .boxed(),
+                ));
+            }
             if out_of_memory_after.len() > 1 {
                 variants.push((
                     2,
@@ -2199,39 +2218,47 @@ impl Harness {
             if holding.is_some() || empty.is_some() {
                 break (memory_type, alignment, holding, empty, 0, false);
             }
-            let largest_of = |counted: bool| {
+            let shared = self.world.shared_block_size(memory_type);
+            let largest_of = |counted: &dyn Fn(&Block) -> bool| {
                 self.blocks
                     .values()
                     .filter(|block| {
-                        block.memory_type == memory_type
-                            && !block.own
-                            && !(counted && block.made_for_one_request)
+                        block.memory_type == memory_type && !block.own && counted(block)
                     })
                     .map(|block| block.size)
                     .max()
                     .unwrap_or(0)
             };
-            let largest_block = largest_of(true);
+            let largest_block = largest_of(&|block| !block.made_for_one_request);
             let first_size = if own {
                 request.size
             } else {
                 self.world
                     .new_shared_block_size(memory_type, request.size, largest_block)
             };
-            let shared = self.world.shared_block_size(memory_type);
             let mut made_for_one_request = own || request.size > shared / 2;
-            if !own
-                && first_size
-                    != self.world.new_shared_block_size(
-                        memory_type,
-                        request.size,
-                        largest_of(false),
-                    )
-            {
-                self.coverage.note(
+            for (also_counted, event) in [
+                (
+                    &(|block: &Block| block.size > shared / 2) as &dyn Fn(&Block) -> bool,
                     "allocate: a block made for one large request does not make the next block \
                      larger",
-                );
+                ),
+                (
+                    &|block: &Block| block.size <= shared / 2,
+                    "allocate: a block of the size of a request made when the heap is full does \
+                     not make the next block larger",
+                ),
+            ] {
+                let counting_it =
+                    largest_of(&|block| !block.made_for_one_request || also_counted(block));
+                if !own
+                    && first_size
+                        != self
+                            .world
+                            .new_shared_block_size(memory_type, request.size, counting_it)
+                {
+                    self.coverage.note(event);
+                }
             }
             if !own && request.size > shared / 2 && request.size <= shared {
                 self.coverage.note(

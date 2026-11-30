@@ -516,3 +516,33 @@ fn of_two_empty_blocks_the_larger_is_kept_whichever_is_emptied_last() {
         assert_eq!(fake.misuse(), Vec::<String>::new());
     }
 }
+
+#[test]
+fn a_block_of_exactly_the_request_made_when_the_heap_is_full_does_not_make_the_next_larger() {
+    let fake = FakeDevice::new();
+    let mut allocator = allocator(&fake, 64, 0);
+    fake.script_allocations([OOM, OOM]);
+    let large = unsafe { allocator.allocate(request(20, Kind::Shared)) }.unwrap();
+    assert_eq!(
+        calls_since(&fake, 0),
+        [(PREFERRED, 64), (PREFERRED, 32), (PREFERRED, 20)],
+        "the block size, then its half, which is not smaller than the request, then exactly the \
+         request, since a quarter of the block size is smaller than the request"
+    );
+    assert_eq!(fake.memory_objects()[&large.memory()].size, 20);
+    let small = unsafe { allocator.allocate(request(1, Kind::Shared)) }.unwrap();
+    assert_eq!(
+        calls_since(&fake, 3),
+        [(PREFERRED, 8)],
+        "the block of exactly the request does not count, so the next block is an eighth of the \
+         block size, not half of it"
+    );
+    assert_ne!(small.memory(), large.memory());
+    unsafe {
+        allocator.free(large).unwrap();
+        allocator.free(small).unwrap();
+    }
+    drop(allocator);
+    assert!(fake.memory_objects().is_empty());
+    assert_eq!(fake.misuse(), Vec::<String>::new());
+}
