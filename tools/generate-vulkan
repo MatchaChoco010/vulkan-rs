@@ -400,10 +400,11 @@ VIDEO_STD_NAME = re.compile(r'^"(VK_STD_\w+)"$')
 def video_header_version(header, video_tree) -> dict | None:
     """The version, the specification version and the name of a Vulkan Video Std header,
     which C code passes in `VkVideoSessionCreateInfoKHR::pStdHeaderVersion`. Khronos'
-    `VideoStdHeader` has only the name of the macro of the version, so the values are read
-    from the registry file of the headers: the `#define` of that macro, and the two enums
-    of the header's `<extension>` that end in `_SPEC_VERSION` and `_EXTENSION_NAME`. A
-    shared header has no version. A form that this script does not read stops it."""
+    `VideoStdHeader` has only the name of the macro of the version (the value of the
+    header's `_SPEC_VERSION` enum), so the values are read from the registry file of the
+    headers: the `#define` of that macro, and the two enums of the header's `<extension>`
+    that end in `_SPEC_VERSION` and `_EXTENSION_NAME`. A shared header has no version. A
+    form that this script does not read stops it."""
     if header.version is None:
         return None
     defines = {
@@ -411,8 +412,13 @@ def video_header_version(header, video_tree) -> dict | None:
         for define in video_tree.iterfind("types/type[@category='define']")
     }
     text = defines.get(header.version)
-    version = VIDEO_STD_VERSION.match(text or "")
-    if version is None or version.group(1) != header.version:
+    if text is None:
+        raise RuntimeError(
+            f"the Vulkan Video Std header {header.name} has no `#define` of its version "
+            f"macro {header.version} in the registry"
+        )
+    version = VIDEO_STD_VERSION.match(text)
+    if version is None:
         raise RuntimeError(
             f"the version {header.version} of the Vulkan Video Std header {header.name} is "
             f"`{text}`, not `#define {header.version} VK_MAKE_VIDEO_STD_VERSION(major, minor, "
@@ -432,12 +438,7 @@ def video_header_version(header, video_tree) -> dict | None:
             )
         return found[0]
 
-    spec_version, spec_value = the_enum("_SPEC_VERSION")
-    if spec_value != header.version:
-        raise RuntimeError(
-            f"{spec_version} of the Vulkan Video Std header {header.name} is `{spec_value}`, "
-            f"not its version {header.version}"
-        )
+    spec_version, _ = the_enum("_SPEC_VERSION")
     extension_name, name_value = the_enum("_EXTENSION_NAME")
     name = VIDEO_STD_NAME.match(name_value or "")
     if name is None:

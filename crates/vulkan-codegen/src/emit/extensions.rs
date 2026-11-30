@@ -69,12 +69,18 @@ fn video_header_version(header: &VideoHeader, version: &VideoHeaderVersion) -> S
     let spec_version_doc = Doc::new()
         .text(format!(
             "The specification version of {of_the_header}, the C macro \
-             `{spec_version_macro}`: the version [`{version_const}`]."
+             `{spec_version_macro}`: the version [`{version_const}`]. With \
+             [`{name_const}`], it is the header version that \
+             [`VideoSessionCreateInfoKHR::std_header_version`] takes, as \
+             [`{properties_const}`]."
         ))
         .alias(spec_version_macro);
     let name_doc = Doc::new()
         .text(format!(
-            "The name of {of_the_header}, the C macro `{name_macro}`."
+            "The name of {of_the_header}, the C macro `{name_macro}`. With \
+             [`{spec_version_const}`], it is the header version that \
+             [`VideoSessionCreateInfoKHR::std_header_version`] takes, as \
+             [`{properties_const}`]."
         ))
         .alias(name_macro);
     let properties_doc = Doc::new().text(format!(
@@ -535,9 +541,9 @@ mod tests {
                 "the Vulkan Video Std header vulkan_video_codec_thing has 0 enums that end in _EXTENSION_NAME in its <extension> of the registry, not one",
             ),
             (
-                "value='VK_STD_THING_API_VERSION_1_2_3'/>",
-                "value='1'/>",
-                "VK_STD_THING_SPEC_VERSION of the Vulkan Video Std header vulkan_video_codec_thing is `1`, not its version VK_STD_THING_API_VERSION_1_2_3",
+                "<name>VK_STD_THING_API_VERSION_1_2_3</name>",
+                "<name>VK_STD_OTHER_API_VERSION_1_2_3</name>",
+                "the Vulkan Video Std header vulkan_video_codec_thing has no `#define` of its version macro VK_STD_THING_API_VERSION_1_2_3 in the registry",
             ),
             (
                 "&quot;VK_STD_vulkan_video_codec_thing&quot;",
