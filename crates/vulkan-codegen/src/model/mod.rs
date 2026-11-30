@@ -20,7 +20,7 @@ pub(crate) use rust_types::Scalar;
 pub(crate) use void_arrays::{TypedValues, VoidArrayLength, void_array_len, void_array_length};
 
 use crate::docs::{
-    LegacyAttributes, LegacyMarks, Links, Table, ValueDescriptions, legacy_attributes,
+    LegacyAttributes, LegacyMarks, Links, Refused, Table, ValueDescriptions, legacy_attributes,
     legacy_marks, read_table, value_descriptions,
 };
 use crate::naming::enum_variant_name;
@@ -35,7 +35,7 @@ pub(crate) struct Model<'a> {
     pub(crate) docs: &'a Docs,
     pub(crate) pages: BTreeMap<&'a str, &'a DocPage>,
     pub(crate) tables: Vec<(&'a DocTable, Table)>,
-    pub(crate) unread_tables: Vec<&'a DocTable>,
+    pub(crate) unread_tables: Vec<(&'a DocTable, Refused)>,
     pub(crate) value_descriptions: ValueDescriptions<'a>,
     pub(crate) command_aliases: BTreeMap<&'a str, &'a str>,
     pub(crate) links: Links,
@@ -93,8 +93,8 @@ impl<'a> Model<'a> {
         let mut unread_tables = Vec::new();
         for table in &docs.tables {
             match read_table(&table.text) {
-                Some(read) => tables.push((table, read)),
-                None => unread_tables.push(table),
+                Ok(read) => tables.push((table, read)),
+                Err(refused) => unread_tables.push((table, refused)),
             }
         }
         let mut model = Self {

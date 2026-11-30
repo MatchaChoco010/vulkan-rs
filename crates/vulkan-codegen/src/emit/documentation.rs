@@ -773,8 +773,9 @@ fn a_table_that_cannot_be_read_stops_the_generator_at_its_place_among_the_source
     };
     let stop = |place: &str| {
         format!(
-            "a table of {place} names VK_COLOR_BLUE, which nothing that comes before a row of \
-             this table describes, and the generator cannot read the table: "
+            "the table “Uses” {place} names VK_COLOR_BLUE, which nothing that comes before a \
+             row of this table describes, and the generator cannot read the table because it \
+             has a footer:\n.Uses\n"
         )
     };
     docs.tables = vec![unread(Some("VkColor"), "VK_COLOR_RED")];
@@ -789,7 +790,10 @@ fn a_table_that_cannot_be_read_stops_the_generator_at_its_place_among_the_source
     for page in [Some("VkColor"), None] {
         docs.tables = vec![unread(page, "VK_COLOR_BLUE")];
         let stopped = blue(&docs).expect_err("the value is documented by the name of its type");
-        let place = page.unwrap_or("chapters/queues.adoc");
+        let place = match page {
+            Some(_) => "on the page VkColor (chapters/queues.adoc)",
+            None => "in chapters/queues.adoc",
+        };
         assert!(stopped.starts_with(&stop(place)), "{stopped}");
     }
     docs.items_outside_pages = vec![DocItemOutsidePages {
@@ -804,7 +808,10 @@ fn a_table_that_cannot_be_read_stops_the_generator_at_its_place_among_the_source
     );
     docs.tables = vec![unread(Some("VkColor"), "VK_COLOR_BLUE")];
     let stopped = blue(&docs).expect_err("a table of the page comes before the list item");
-    assert!(stopped.starts_with(&stop("VkColor")), "{stopped}");
+    assert!(
+        stopped.starts_with(&stop("on the page VkColor (chapters/queues.adoc)")),
+        "{stopped}"
+    );
 }
 
 const IMAGE_VIEW_TYPES: &[&str] = &[
@@ -817,23 +824,77 @@ const IMAGE_VIEW_TYPES: &[&str] = &[
     "VK_IMAGE_VIEW_TYPE_CUBE_ARRAY",
 ];
 
-const TABLES_THAT_NAME_A_VALUE_THAT_NOTHING_DESCRIBES: &[(&str, &str, &[&str])] = &[
+const TABLES_THAT_NAME_A_VALUE_THAT_REACHES_THEM: &[(&str, &str, &[&str])] = &[
+    (
+        "Feature bits in pname:linearTilingTensorFeatures",
+        "a row starts with the value, outside the reference pages, in the file of the page of its type; documented with a list item outside its page or under an alias name",
+        &["VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM"],
+    ),
+    (
+        "Feature bits in pname:optimalTilingTensorFeatures",
+        "a row starts with the value, outside the reference pages, in the file of the page of its type; documented with a list item outside its page or under an alias name",
+        &["VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM"],
+    ),
+    (
+        "Format Feature Dependent Image Usage Flags",
+        "no row starts with the value, outside the reference pages, in the file of the page of its type; documented with a list item outside its page or under an alias name",
+        &["VK_FORMAT_FEATURE_2_TENSOR_IMAGE_ALIASING_BIT_ARM"],
+    ),
+    (
+        "Format feature dependent tensor usage flags",
+        "no row starts with the value, outside the reference pages, in the file of the page of its type; documented with a list item outside its page or under an alias name",
+        &[
+            "VK_FORMAT_FEATURE_2_TENSOR_DATA_GRAPH_BIT_ARM",
+            "VK_FORMAT_FEATURE_2_TENSOR_IMAGE_ALIASING_BIT_ARM",
+            "VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM",
+        ],
+    ),
     (
         "Image Type and Image View Type Compatibility Requirements",
-        "a row starts with the value, on the reference page of another type, \
-         VkImageViewCreateInfo",
+        "a row starts with the value, on the reference page of another type, VkImageViewCreateInfo; documented with only the name of its type",
         IMAGE_VIEW_TYPES,
+    ),
+    (
+        "Indirect Execution State Invalidation",
+        "a row starts with the value, on the reference page of another type, vkCmdExecuteGeneratedCommandsEXT; documented with a row of another table",
+        &[
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_EXECUTION_SET_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_INDEX_BUFFER_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_PUSH_CONSTANT_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_PUSH_DATA_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_PUSH_DATA_SEQUENCE_INDEX_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_SEQUENCE_INDEX_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_VERTEX_BUFFER_EXT",
+        ],
+    ),
+    (
+        "Mandatory tensor format support",
+        "the table cannot be read, outside the reference pages, in the file of the page of its type; documented with a list item outside its page or under an alias name",
+        &["VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM"],
     ),
     (
         "SPIR-V and Vulkan ImageView Dimension Compatibility",
-        "no row starts with the value, outside the reference pages, in another file than the \
-         page of its type",
+        "no row starts with the value, outside the reference pages, in another file than the page of its type; documented with only the name of its type",
         IMAGE_VIEW_TYPES,
     ),
     (
+        "Supported Access Types",
+        "no row starts with the value, on the reference page of another type, VkAccessFlagBits; documented with a list item outside its page or under an alias name",
+        &["VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT"],
+    ),
+    (
+        "Supported Access Types",
+        "no row starts with the value, on the reference page of another type, VkAccessFlagBits; documented with a row of another table",
+        &["VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM"],
+    ),
+    (
+        "Supported Pipeline Stage Flags",
+        "a row starts with the value, outside the reference pages, in the file of the page of its type; documented with a list item outside its page or under an alias name",
+        &["VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT"],
+    ),
+    (
         "a table without a title in chapters/shaders.adoc",
-        "no row starts with the value, outside the reference pages, in another file than the \
-         page of its type",
+        "no row starts with the value, outside the reference pages, in another file than the page of its type; documented with only the name of its type",
         &["VK_SHADER_STAGE_SUBPASS_SHADING_BIT_HUAWEI"],
     ),
 ];
@@ -844,28 +905,62 @@ const TABLES_THAT_CANNOT_BE_READ: &[(&str, usize)] = &[
     ("chapters/primsrast.adoc", 1),
 ];
 
+fn documentation_of_the_values(emitted: &str) -> std::collections::BTreeMap<String, String> {
+    let mut documented = std::collections::BTreeMap::new();
+    let mut doc = String::new();
+    for line in emitted.lines().map(str::trim) {
+        if let Some(text) = line.strip_prefix("///") {
+            doc.push_str(text);
+            doc.push(' ');
+        } else if let Some(value) = line
+            .strip_prefix("#[doc(alias = \"")
+            .or_else(|| line.strip_prefix("alias = \""))
+        {
+            let flat = doc.split_whitespace().collect::<Vec<_>>().join(" ");
+            if let Some(value) = value.split('"').next() {
+                documented.entry(value.to_string()).or_insert(flat);
+            }
+            doc.clear();
+        } else if line != "#[doc(" {
+            doc.clear();
+        }
+    }
+    documented
+}
+
 #[test]
-fn exactly_these_tables_of_the_specification_name_a_value_that_nothing_describes() {
+fn exactly_these_tables_of_the_specification_name_a_value_that_reaches_the_tables() {
     let (ir, docs) = (Registry::get(), Docs::get());
     let model = Model::with_docs(ir, docs);
     let emitted = [enums::emit(&model), bitmasks::emit(&model)].concat();
-    let undescribed = emitted
-        .lines()
-        .filter_map(|line| line.trim().strip_prefix("/// `"))
-        .filter_map(|line| line.strip_suffix("`, a value of"))
-        .collect::<std::collections::BTreeSet<_>>();
-    assert!(undescribed.len() >= 100, "{} values", undescribed.len());
+    let documentation = documentation_of_the_values(&emitted);
+    let cfg = crate::model::Cfg::default();
     let enumerations = ir.enums.iter().map(|e| (&e.name, &e.fields));
     let bitmasks = ir.bitmasks.iter().map(|b| (&b.name, &b.fields));
-    let owners = enumerations
-        .chain(bitmasks)
-        .flat_map(|(owner, fields)| {
-            fields
-                .iter()
-                .flat_map(|field| std::iter::once(&field.name).chain(&field.aliases))
-                .map(move |name| (name.as_str(), owner.as_str()))
-        })
-        .collect::<std::collections::BTreeMap<_, _>>();
+    let mut reaching = std::collections::BTreeMap::new();
+    for (owner, fields) in enumerations.chain(bitmasks) {
+        if model.page(owner).is_none() {
+            continue;
+        }
+        for field in fields {
+            let structure = owner == "VkStructureType"
+                && ir
+                    .structs
+                    .iter()
+                    .any(|s| s.s_type.as_deref() == Some(&field.name));
+            let handle =
+                owner == "VkObjectType" && ir.handles.iter().any(|h| h.object_type == field.name);
+            let described = model.described(&cfg, owner, &field.name).is_some();
+            if !(structure || handle || described) {
+                reaching.insert(field.name.as_str(), owner.as_str());
+            }
+        }
+    }
+    assert!(
+        reaching.len() >= 300,
+        "{} values reach the tables",
+        reaching.len()
+    );
     let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
     let names = |text: &str, value: &str| {
         let named = format!("ename:{value}");
@@ -876,24 +971,42 @@ fn exactly_these_tables_of_the_specification_name_a_value_that_nothing_describes
         .tables
         .iter()
         .map(|(source, table)| (*source, Some(table)));
-    let unread = model.unread_tables.iter().map(|source| (*source, None));
+    let unread = model
+        .unread_tables
+        .iter()
+        .map(|(source, _)| (*source, None));
     let mut naming = std::collections::BTreeMap::<(String, String), Vec<&str>>::new();
     for (source, table) in read.chain(unread) {
-        let title = match source.text.lines().find_map(|line| line.strip_prefix('.')) {
+        let title = source
+            .text
+            .lines()
+            .take_while(|line| !line.starts_with('|'))
+            .find_map(|line| line.trim().strip_prefix('.'));
+        let label = match title {
             Some(title) => title.to_string(),
             None => format!("a table without a title in {}", source.file),
         };
-        for value in undescribed
-            .iter()
-            .filter(|value| names(&source.text, value))
-        {
-            let page = model.page(owners[value]);
+        for (value, owner) in &reaching {
+            if !names(&source.text, value) {
+                continue;
+            }
+            let page = model.page(owner);
             let starts_a_row = table.map(|table| {
-                table.rows.iter().any(|row| {
-                    let first = row.first().and_then(|cell| cell.single_line());
-                    first.and_then(|cell| cell.strip_prefix("ename:")) == Some(*value)
-                })
+                table
+                    .rows
+                    .iter()
+                    .any(|row| crate::docs::values_named(row).contains(value))
             });
+            let lead = match title {
+                Some(title) => format!("`{value}` in the table “{title}” of the specification:"),
+                None => format!("`{value}` in a table of the specification:"),
+            };
+            let taken = documentation
+                .get(*value)
+                .is_some_and(|doc| doc.contains(&lead));
+            if starts_a_row == Some(true) && taken {
+                continue;
+            }
             let rows = match starts_a_row {
                 None => "the table cannot be read",
                 Some(true) => "a row starts with the value",
@@ -912,8 +1025,15 @@ fn exactly_these_tables_of_the_specification_name_a_value_that_nothing_describes
                         .to_string()
                 }
             };
-            let why = format!("{rows}, {place}");
-            naming.entry((title.clone(), why)).or_default().push(value);
+            let documented = match documentation.get(*value) {
+                Some(doc) if doc.starts_with(&format!("`{value}`, a value of")) => {
+                    "only the name of its type"
+                }
+                Some(doc) if doc.contains("of the specification:") => "a row of another table",
+                _ => "a list item outside its page or under an alias name",
+            };
+            let why = format!("{rows}, {place}; documented with {documented}");
+            naming.entry((label.clone(), why)).or_default().push(value);
         }
     }
     let naming = naming
@@ -921,19 +1041,21 @@ fn exactly_these_tables_of_the_specification_name_a_value_that_nothing_describes
         .map(|((table, why), values)| (table.as_str(), why.as_str(), values.as_slice()))
         .collect::<Vec<_>>();
     assert_eq!(
-        naming, TABLES_THAT_NAME_A_VALUE_THAT_NOTHING_DESCRIBES,
-        "exactly these dumped tables name a value that is documented only by the name of its \
-         type, each with what keeps the table from describing the value. A table that joins \
-         them has to be looked at: it may say something about the value that the documentation \
-         should have"
+        naming, TABLES_THAT_NAME_A_VALUE_THAT_REACHES_THEM,
+        "exactly these dumped tables name a value that nothing before the tables describes, \
+         other than the row that documents it, each with what keeps the table from describing \
+         the value. A table that joins them has to be looked at: it may say something about the \
+         value that the documentation should have. The dump leaves out the tables in which no \
+         cell has `ename:`, such as “Heap Image View Type Dimensionality”, whose rows start with \
+         the bare names of the seven VK_IMAGE_VIEW_TYPE_* values: crates/vulkan/tests/docs.rs \
+         reads every table and pins those"
     );
     let mut unread = std::collections::BTreeMap::<&str, usize>::new();
-    let spans = regex::Regex::new(r"(?m)(?:^|[ \t])(?:\d+(?:\.\d+)?|\.\d+)\+[<^>.]*[a-z]?\|")
-        .expect("a regular expression");
-    for table in &model.unread_tables {
+    for (table, refused) in &model.unread_tables {
         *unread.entry(table.file.as_str()).or_default() += 1;
-        assert!(
-            spans.is_match(&table.text),
+        assert_eq!(
+            *refused,
+            crate::docs::Refused::Span,
             "a table of {} cannot be read for another reason than a cell that spans columns or \
              rows: {}",
             table.file,
@@ -945,7 +1067,7 @@ fn exactly_these_tables_of_the_specification_name_a_value_that_nothing_describes
         TABLES_THAT_CANNOT_BE_READ,
         "the dumped tables that cannot be read, by their file: 18 tables about formats and \
          “Standard Sample Locations”, each with a cell that spans columns or rows. None of them \
-         names a value that nothing describes: no table above is one that cannot be read"
+         names a value that reaches the tables: no table above is one that cannot be read"
     );
 }
 

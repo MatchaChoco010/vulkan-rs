@@ -4,20 +4,48 @@ pub(crate) enum Cell {
     Unsupported,
 }
 
-impl Cell {
-    pub(crate) fn single_line(&self) -> Option<&str> {
-        match self {
-            Cell::Lines(lines) if lines.len() == 1 => Some(&lines[0]),
-            _ => None,
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Table {
     pub(crate) title: Option<String>,
     pub(crate) header: Option<Vec<Cell>>,
     pub(crate) rows: Vec<Vec<Cell>>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Refused {
+    NoTable,
+    Unterminated,
+    LineAbove,
+    Columns,
+    Format,
+    Separator,
+    Footer,
+    CommentBlock,
+    TextBeforeTheFirstCell,
+    Span,
+    NoCells,
+    Uneven,
+}
+
+impl Refused {
+    pub(crate) fn reason(self) -> &'static str {
+        match self {
+            Refused::NoTable => "it has no table delimiter",
+            Refused::Unterminated => "no delimiter closes it",
+            Refused::LineAbove => "a line above it is no attribute list, anchor or title",
+            Refused::Columns => {
+                "its `cols` give a column a style, or more columns than can be counted"
+            }
+            Refused::Format => "it is not in the format psv",
+            Refused::Separator => "it has a separator of its own",
+            Refused::Footer => "it has a footer",
+            Refused::CommentBlock => "it has a `////` comment block",
+            Refused::TextBeforeTheFirstCell => "it has text before its first cell",
+            Refused::Span => "a cell spans columns or rows",
+            Refused::NoCells => "it has no cells",
+            Refused::Uneven => "its cells do not fill its rows",
+        }
+    }
 }
 
 struct RawCell {
@@ -152,7 +180,7 @@ fn cell_spec(token: &str) -> Option<CellSpec> {
     (!token.is_empty()).then_some(CellSpec { spans, style })
 }
 
-fn raw_cells(content: &[&str]) -> Option<Vec<RawCell>> {
+fn raw_cells(content: &[&str]) -> Result<Vec<RawCell>, Refused> {
     let mut cells = Vec::<RawCell>::new();
     for (line_index, line) in content.iter().enumerate() {
         let mut segment_start = 0;
@@ -182,13 +210,13 @@ fn raw_cells(content: &[&str]) -> Option<Vec<RawCell>> {
             };
             let spec = token_start.and_then(|start| Some((start, cell_spec(&before[start..])?)));
             let (text, style) = match spec {
-                Some((_, CellSpec { spans: true, .. })) => return None,
+                Some((_, CellSpec { spans: true, .. })) => return Err(Refused::Span),
                 Some((start, CellSpec { style, .. })) => (&before[..start], style),
                 None => (before, None),
             };
             match cells.last_mut() {
                 Some(cell) => cell.content.push_str(text),
-                None if !text.trim().is_empty() => return None,
+                None if !text.trim().is_empty() => return Err(Refused::TextBeforeTheFirstCell),
                 None => {}
             }
             cells.push(RawCell {
@@ -204,11 +232,11 @@ fn raw_cells(content: &[&str]) -> Option<Vec<RawCell>> {
                 cell.content.push_str(&line[segment_start..]);
                 cell.content.push('\n');
             }
-            None if !line.trim().is_empty() => return None,
+            None if !line.trim().is_empty() => return Err(Refused::TextBeforeTheFirstCell),
             None => {}
         }
     }
-    Some(cells)
+    Ok(cells)
 }
 
 fn is_block_attribute(line: &str) -> bool {
@@ -255,6 +283,9 @@ fn asciidoc_lines(content: &str) -> Option<Vec<String>> {
 
 fn cell(raw: &RawCell) -> Cell {
     let content = raw.content.replace("\\|", "|");
+    if content.trim().is_empty() {
+        return Cell::Lines(Vec::new());
+    }
     let lines = match raw.style {
         None | Some('d') => Some(
             content
@@ -295,18 +326,22 @@ fn cell(raw: &RawCell) -> Cell {
     Cell::Lines(out)
 }
 
-pub(crate) fn read(text: &str) -> Option<Table> {
+pub(crate) fn read(text: &str) -> Result<Table, Refused> {
     let lines = text.lines().collect::<Vec<_>>();
-    let open = lines.iter().position(|line| {
-        let line = line.trim_end();
-        line.len() >= 4 && line.starts_with('|') && line[1..].chars().all(|c| c == '=')
-    })?;
+    let open = lines
+        .iter()
+        .position(|line| {
+            let line = line.trim_end();
+            line.len() >= 4 && line.starts_with('|') && line[1..].chars().all(|c| c == '=')
+        })
+        .ok_or(Refused::NoTable)?;
     let delimiter = lines[open].trim_end();
     let close = open
         + 1
         + lines[open + 1..]
             .iter()
-            .position(|line| line.trim_end() == delimiter)?;
+            .position(|line| line.trim_end() == delimiter)
+            .ok_or(Refused::Unterminated)?;
 
     let mut title = None;
     let mut columns = None;
@@ -322,12 +357,14 @@ pub(crate) fn read(text: &str) -> Option<Table> {
                 let (key, value) = entry.split_once('=').unwrap_or((&entry, ""));
                 let options = match key.trim() {
                     "cols" => {
-                        columns = Some(column_count(value.trim().trim_matches('"'))?)
-                            .filter(|count| *count > 0);
+                        let count = column_count(value.trim().trim_matches('"'));
+                        columns = Some(count.ok_or(Refused::Columns)?).filter(|count| *count > 0);
                         continue;
                     }
-                    "format" if value.trim().trim_matches('"') != "psv" => return None,
-                    "separator" => return None,
+                    "format" if value.trim().trim_matches('"') != "psv" => {
+                        return Err(Refused::Format);
+                    }
+                    "separator" => return Err(Refused::Separator),
                     "options" | "opts" => value.trim().trim_matches('"').to_string(),
                     option if option.starts_with('%') => option.to_string(),
                     _ => continue,
@@ -336,13 +373,13 @@ pub(crate) fn read(text: &str) -> Option<Table> {
                     match option {
                         "header" => header_option = Some(true),
                         "noheader" => header_option = Some(false),
-                        "footer" => return None,
+                        "footer" => return Err(Refused::Footer),
                         _ => {}
                     }
                 }
             }
         } else {
-            return None;
+            return Err(Refused::LineAbove);
         }
     }
 
@@ -352,10 +389,10 @@ pub(crate) fn read(text: &str) -> Option<Table> {
         .filter(|line| !line.starts_with("//") || line.starts_with("///"))
         .collect::<Vec<_>>();
     if content.iter().any(|line| line.starts_with("////")) {
-        return None;
+        return Err(Refused::CommentBlock);
     }
     let cells = raw_cells(&content)?;
-    let first_line = cells.first()?.line;
+    let first_line = cells.first().ok_or(Refused::NoCells)?.line;
     let columns = match columns {
         Some(columns) => columns,
         None => cells
@@ -364,7 +401,7 @@ pub(crate) fn read(text: &str) -> Option<Table> {
             .unwrap_or(cells.len()),
     };
     if cells.len() % columns != 0 {
-        return None;
+        return Err(Refused::Uneven);
     }
     let is_blank = |line: &&str| line.trim().is_empty();
     let after_the_gap = content.iter().skip(1).position(|line| !is_blank(line));
@@ -382,7 +419,7 @@ pub(crate) fn read(text: &str) -> Option<Table> {
     let header = header_option
         .unwrap_or(implicit_header)
         .then(|| rows.remove(0));
-    Some(Table {
+    Ok(Table {
         title,
         header,
         rows,
@@ -392,6 +429,73 @@ pub(crate) fn read(text: &str) -> Option<Table> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn read(text: &str) -> Option<Table> {
+        super::read(text).ok()
+    }
+
+    #[test]
+    fn a_table_that_is_refused_says_why() {
+        let refused = |lines: &[&str]| super::read(&lines.join("\n")).err();
+        let rows = ["|ename:VK_A |one", "|ename:VK_B |two"];
+        let table = |above: &[&str], content: &[&str]| {
+            let mut lines = above.to_vec();
+            lines.push("|===");
+            lines.extend(content);
+            lines.push("|===");
+            refused(&lines)
+        };
+        for (reason, got) in [
+            (Refused::NoTable, refused(&["|a |b"])),
+            (Refused::Unterminated, refused(&["|===", "|a |b"])),
+            (Refused::LineAbove, table(&["text"], &rows)),
+            (Refused::Columns, table(&["[cols=\"1,1a\"]"], &rows)),
+            (Refused::Format, table(&["[format=csv]"], &rows)),
+            (Refused::Separator, table(&["[separator=!]"], &rows)),
+            (
+                Refused::Footer,
+                table(&["[options=\"header,footer\"]"], &rows),
+            ),
+            (
+                Refused::CommentBlock,
+                table(&[], &["|a |b", "////", "x", "////"]),
+            ),
+            (Refused::TextBeforeTheFirstCell, table(&[], &["text |a |b"])),
+            (
+                Refused::TextBeforeTheFirstCell,
+                table(&[], &["text", "|a |b"]),
+            ),
+            (Refused::Span, table(&[], &["2+|a", "|b |c"])),
+            (Refused::NoCells, table(&[], &[""])),
+            (Refused::Uneven, table(&["[cols=\"1,1\"]"], &["|a |b |c"])),
+        ] {
+            assert_eq!(got, Some(reason), "{}", reason.reason());
+        }
+        assert_eq!(
+            table(&[".Title", "[[anchor]]", "[cols=\"1,1\"]"], &rows),
+            None
+        );
+    }
+
+    #[test]
+    fn an_empty_cell_is_empty_whatever_its_style() {
+        let table = table(&[
+            "[cols=\"1,1,1\"]",
+            "|===",
+            "|ename:VK_A m| a|  ",
+            "|ename:VK_B x|",
+            "  |",
+            "|===",
+        ]);
+        assert_eq!(
+            table.rows[0],
+            vec![lines(&["ename:VK_A"]), lines(&[]), lines(&[])]
+        );
+        assert_eq!(
+            table.rows[1],
+            vec![lines(&["ename:VK_B"]), lines(&[]), lines(&[])]
+        );
+    }
     use crate::test_support::{proptest_config, run_with_the_tool};
     use proptest::prelude::*;
 
@@ -1489,14 +1593,6 @@ mod tests {
                 "reading\n{}", generated.text
             );
         }
-    }
-
-    #[test]
-    fn only_a_cell_with_exactly_one_line_has_a_single_line() {
-        assert_eq!(lines(&["a"]).single_line(), Some("a"));
-        assert_eq!(lines(&[]).single_line(), None);
-        assert_eq!(lines(&["a", "b"]).single_line(), None);
-        assert_eq!(Cell::Unsupported.single_line(), None);
     }
 
     #[test]
