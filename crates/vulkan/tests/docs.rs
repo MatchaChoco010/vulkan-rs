@@ -617,6 +617,9 @@ struct Markup {
     anchor: Regex,
     cross_reference: Regex,
     attribute_reference: Regex,
+    not_replaced: Regex,
+    spaced_dash: Regex,
+    replacements: Vec<(Regex, &'static str)>,
     labelled_url: Regex,
     unconstrained_role: Regex,
     role: Regex,
@@ -682,8 +685,23 @@ impl Markup {
                 r"^include::\{(?:generated\}/(?:validity|api)|chapters\}/commonvalidity)/",
             ),
             anchor: regex(r"\[\[[^\]]*\]\]"),
-            cross_reference: regex(r"(?s)<<([^,>]*)(?:,(.*?))?>>"),
+            cross_reference: regex(r"(?s)<<([\w#/.:{][^,]*?)(?:,(.*?))?>>"),
             attribute_reference: regex(r"\{([\w-]+)\}"),
+            not_replaced: regex(
+                r"(?s)latexmath:\[.*?[^\\]\]|(?:^|[^\w;:\\])(\+\S(?:.*?\S)?\+)(?:\W|$)|\b(?:pname|ptext):[\w*]+(?:(?:\.|->)[\w*]+)*",
+            ),
+            spaced_dash: regex(r"(?m)(^| |\n)--( |\n|$)"),
+            replacements: vec![
+                (regex(r"\(C\)"), "©"),
+                (regex(r"\(R\)"), "®"),
+                (regex(r"\(TM\)"), "™"),
+                (regex(r"\.\.\."), "…"),
+                (regex("`'"), "’"),
+                (regex("->"), "→"),
+                (regex("=>"), "⇒"),
+                (regex("<-"), "←"),
+                (regex("<="), "⇐"),
+            ],
             labelled_url: regex(r"(?:link:)?(https?://[^\s\[]+)\[([^\]]*)\]"),
             unconstrained_role: regex(r"(?s)\[[\w.-]+\]##(.+?)##"),
             role: regex(r"(?s)\[[\w.-]+\]#(.+?)#"),
@@ -1698,7 +1716,7 @@ impl Specification {
                     Some(label) if !label.is_empty() => label.to_string(),
                     _ => self
                         .titles
-                        .get(r[1].trim())
+                        .get(&r[1])
                         .cloned()
                         .unwrap_or_else(|| r[1].to_string()),
                 }
@@ -1711,6 +1729,7 @@ impl Specification {
                     .cloned()
                     .unwrap_or_else(|| r[0].to_string())
             });
+        let text = self.replaced(&text);
         let text = markup.labelled_url.replace_all(&text, |r: &Captures<'_>| {
             match r[2].trim_end_matches('^').trim() {
                 "" => r[1].to_string(),
@@ -1720,6 +1739,54 @@ impl Specification {
         let text = markup.unconstrained_role.replace_all(&text, "$1");
         let text = markup.role.replace_all(&text, "$1");
         markup.macro_prefix.replace_all(&text, "").into_owned()
+    }
+
+    fn replaced(&self, text: &str) -> String {
+        let markup = &self.markup;
+        let mut out = String::with_capacity(text.len());
+        let mut end = 0;
+        for kept in markup.not_replaced.captures_iter(text) {
+            let kept = kept
+                .get(1)
+                .unwrap_or_else(|| kept.get(0).expect("the match"));
+            out.push_str(&self.replaced_everywhere(&text[end..kept.start()]));
+            out.push_str(kept.as_str());
+            end = kept.end();
+        }
+        out.push_str(&self.replaced_everywhere(&text[end..]));
+        out
+    }
+
+    fn replaced_everywhere(&self, text: &str) -> String {
+        let markup = &self.markup;
+        let mut text = markup.replacements[..3]
+            .iter()
+            .fold(text.to_string(), |text, (pattern, symbol)| {
+                pattern.replace_all(&text, *symbol).into_owned()
+            });
+        text = markup.spaced_dash.replace_all(&text, "$1—$2").into_owned();
+        let chars = text.chars().collect::<Vec<_>>();
+        let word = |at: Option<&char>| at.is_some_and(|c| c.is_alphanumeric() || *c == '_');
+        let mut between_words = String::with_capacity(text.len());
+        let mut at = 0;
+        while at < chars.len() {
+            let dash = chars[at] == '-'
+                && chars.get(at + 1) == Some(&'-')
+                && word(at.checked_sub(1).and_then(|before| chars.get(before)))
+                && word(chars.get(at + 2));
+            if dash {
+                between_words.push('—');
+                at += 2;
+            } else {
+                between_words.push(chars[at]);
+                at += 1;
+            }
+        }
+        markup.replacements[3..]
+            .iter()
+            .fold(between_words, |text, (pattern, symbol)| {
+                pattern.replace_all(&text, *symbol).into_owned()
+            })
     }
 
     fn table_rows(
@@ -2153,6 +2220,7 @@ fn generated_words(markdown: &str) -> String {
         rest = &after[after.find(')').map_or(after.len(), |close| close + 1)..];
     }
     text.push_str(rest);
+    text = text.replace("\\_", "_");
     for tag in ["<sub>", "</sub>", "<sup>", "</sup>"] {
         text = text.replace(tag, " ");
     }
@@ -6929,6 +6997,61 @@ fn a_row_that_starts_with_a_bare_value_is_found_with_whether_it_could_describe_t
 }
 
 #[test]
+fn the_specification_is_read_with_the_replacements_of_asciidoctor() {
+    let specification = fixture_specification();
+    assert_eq!(
+        specification.words("Khronos(R) and (C) and (TM) but (c)"),
+        words("Khronos® and © and ™ but (c)")
+    );
+    for (text, visible) in [
+        ("a -> b, c <= d, e => f and g <- h", "a→b,c⇐d,e⇒fandg←h"),
+        ("a <-> b and a <=> b and a --> b", "a<→banda<⇒banda-→b"),
+        ("wait... and the `'90s", "wait…andthe90s"),
+        (
+            "a -- b -- -- c and a--b--c and a --b",
+            "a—b—--canda—b—canda--b",
+        ),
+        ("a --\n-- b", "a——b"),
+        ("it's", "its"),
+        (
+            "pname:a->b and ptext:a->p* and reflink:a->b",
+            "a->banda->panda→b",
+        ),
+        (
+            "latexmath:[a -> b] and +a->b+ and x+a->b+",
+            "[a->b]and+a->b+andx+a→b+",
+        ),
+    ] {
+        assert_eq!(specification.visible(text), visible, "{text}");
+    }
+}
+
+#[test]
+fn a_cross_reference_starts_with_a_character_of_a_name_and_keeps_its_anchor_as_written() {
+    let mut specification = fixture_specification();
+    specification
+        .titles
+        .insert("things-titled".to_string(), "A Title".to_string());
+    for (text, read) in [
+        ("see <<things-titled>>", "see A Title"),
+        ("see <<things-titled, the text>>", "see the text"),
+        ("see << things-titled >>", "see things titled"),
+        ("see <<things-titled >>", "see things titled"),
+        ("see <<-things-titled>>", "see things titled"),
+    ] {
+        assert_eq!(specification.words(text), words(read), "{text}");
+    }
+}
+
+#[test]
+fn an_escaped_underscore_of_the_bindings_is_an_underscore() {
+    assert_eq!(
+        generated_words("x:\\_a\\_ and a\\_ and `b_`"),
+        words("x:_a_ and a_ and b_")
+    );
+}
+
+#[test]
 fn checker_compares_operators_and_whole_formulas_in_table_cells() {
     for (defect, replace, with) in [
         (
@@ -7203,6 +7326,10 @@ impl Leftovers {
                     regex(r"(?m)(?:^|\s)--(?:\s|$)|\w--\w"),
                 ),
                 (
+                    "text that AsciiDoc replaces with a symbol",
+                    regex(r"\((?:C|R|TM)\)|\.\.\.|`'|-\\?>|=\\?>|\\?<-|\\?<="),
+                ),
+                (
                     "a macro with a bracketed argument",
                     regex(r"\b[a-z]+:\\?\["),
                 ),
@@ -7377,6 +7504,11 @@ fn asciidoc_left_in_documentation_is_reported() {
         ("/// parameters -- no substitution", "a double hyphen"),
         ("/// parameters --\n/// no substitution", "a double hyphen"),
         ("/// a word--word", "a double hyphen"),
+        ("/// Khronos(R) and (TM)", "text that AsciiDoc replaces"),
+        ("/// wait...", "text that AsciiDoc replaces"),
+        ("/// a -\\> b and a =\\> b", "text that AsciiDoc replaces"),
+        ("/// a \\<- b and a \\<= b", "text that AsciiDoc replaces"),
+        ("/// the `'90s", "text that AsciiDoc replaces"),
         (
             "/// press kbd:\\[Ctrl\\]",
             "a macro with a bracketed argument",
@@ -7404,6 +7536,7 @@ fn markdown_that_resembles_asciidoc_is_not_reported() {
     for doc in [
         "/// `a ## b` and ``x`##`y``",
         "/// `--flag`, `a -- b` and `pname:x`",
+        "/// `a->b`, `...`, `(C)`, a - \\> b, a….b, a → b and (c)",
         "/// [`VkExtent2D`](Extent2D) and [the registry](https://a.b/c--d#x)",
         "/// See [\\[samplers-mipLodBias\\]](https://a.b/samplers.html#samplers-mipLodBias).",
         "/// a set {0, 1} and `{x}`",
