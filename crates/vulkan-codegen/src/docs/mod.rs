@@ -1876,6 +1876,9 @@ mod tests {
             ":normal: pass:n[_n_]",
             ":plus: pass:[+ ]",
             ":special: pass:c[_c_]",
+            ":taken: pass:n,-q[_t_]",
+            ":again: pass:a,-q,n[_g_]",
+            ":none: pass:none[_x_]",
         ]
         .join("\n");
         let specification = SPECIFICATION.join("\n").replacen(
@@ -1895,14 +1898,35 @@ mod tests {
             docs.attributes,
             [
                 attribute("YCbCr", "Y′C~B~C~R~", true),
+                attribute("again", "_g_", true),
                 attribute("both", "_q_", true),
                 attribute("ibit", "_i_", false),
+                attribute("none", "_x_", false),
                 attribute("normal", "_n_", true),
                 attribute("plus", "+ ", false),
                 attribute("special", "_c_", false),
+                attribute("taken", "_t_", false),
             ]
             .into(),
-            "a plain value is read after the quotes of the text that refers to it, a passthrough with `q` or `n` substitutes the quotes in its value"
+            "a plain value is read after the quotes of the text that refers to it, a passthrough with `q` or `n` substitutes the quotes in its value unless a later `-q` or `-n` takes them away"
+        );
+
+        let specification = SPECIFICATION.join("\n").replacen(
+            "FILE config/attribs.adoc",
+            "FILE config/attribs.adoc\n:odd: pass:q,x[_o_]",
+            1,
+        );
+        let Some(docs) = dumped_from(&[&specification], &[]) else {
+            return;
+        };
+        let error = docs
+            .expect_err("an unknown substitution is dumped")
+            .to_string();
+        assert!(
+            error.trim_end().ends_with(
+                "RuntimeError: the attribute `odd` of the specification is a passthrough with the substitution `x`, which Asciidoctor does not know for an inline passthrough"
+            ),
+            "{error}"
         );
     }
 

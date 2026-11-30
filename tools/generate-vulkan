@@ -636,7 +636,23 @@ SPEC_BLOCK_TITLE = re.compile(r"^\.([^\s.].*?)\s*$")
 SPEC_IMAGE_TITLE = re.compile(r"^image::.*\btitle=\"([^\"]+)\"")
 SPEC_BARE_REFERENCE = re.compile(r"<<([\w.-]+)>>")
 SPEC_PASSTHROUGH = re.compile(r"^pass:([a-z]+(?:,[a-z-]+)*)?\[(.*)\]$")
-SPEC_QUOTES_SUBSTITUTIONS = {"q", "quotes", "n", "normal"}
+SPEC_NORMAL_SUBSTITUTIONS = [
+    "specialcharacters", "quotes", "attributes", "replacements", "macros", "post_replacements"
+]
+SPEC_SUBSTITUTION_GROUPS = {
+    "none": [],
+    "normal": SPEC_NORMAL_SUBSTITUTIONS,
+    "specialchars": ["specialcharacters"],
+}
+SPEC_SUBSTITUTION_HINTS = {
+    "a": "attributes",
+    "m": "macros",
+    "n": "normal",
+    "p": "post_replacements",
+    "q": "quotes",
+    "r": "replacements",
+    "c": "specialcharacters",
+}
 SPEC_QUOTE_MARK = re.compile(r"[*`#^~]|(?<![^\W_])_|_(?![^\W_])")
 SPEC_TABLE_DELIMITER = re.compile(r"^\|={3,}\s*$")
 SPEC_BLOCK_HEADER = re.compile(r"^(?:\[.*\]|\.[^\s.].*)\s*$")
@@ -1288,10 +1304,55 @@ def spec_items_outside_pages(
     return items
 
 
+def spec_pass_substitutions(substitutions: str, attribute: str) -> list[str]:
+    """The substitutions of a passthrough `pass:substitutions[...]`, resolved as
+    Asciidoctor's `resolve_subs` resolves them for an inline passthrough: a name or a
+    one-letter hint adds its substitutions, `-name` takes them away again, `+name` appends
+    them and `name+` puts them first. A name that Asciidoctor does not know for an inline
+    passthrough stops this script, because Asciidoctor would only warn and leave it out."""
+    if not substitutions:
+        return []
+    candidates = None
+    modifiers = "+" in substitutions or "-" in substitutions
+    for key in substitutions.replace(" ", "").split(","):
+        operation = None
+        if modifiers and key.startswith("+"):
+            operation, key = "append", key[1:]
+        elif modifiers and key.startswith("-"):
+            operation, key = "remove", key[1:]
+        elif modifiers and key.endswith("+"):
+            operation, key = "prepend", key[:-1]
+        if key in ("verbatim", "v"):
+            keys = ["specialcharacters"]
+        elif key in SPEC_SUBSTITUTION_GROUPS:
+            keys = SPEC_SUBSTITUTION_GROUPS[key]
+        elif len(key) == 1 and key in SPEC_SUBSTITUTION_HINTS:
+            hint = SPEC_SUBSTITUTION_HINTS[key]
+            keys = SPEC_SUBSTITUTION_GROUPS.get(hint, [hint])
+        elif key in SPEC_NORMAL_SUBSTITUTIONS:
+            keys = [key]
+        else:
+            raise RuntimeError(
+                f"the attribute `{attribute}` of the specification is a passthrough with the "
+                f"substitution `{key}`, which Asciidoctor does not know for an inline "
+                "passthrough"
+            )
+        if candidates is None:
+            candidates = []
+        if operation == "remove":
+            candidates = [candidate for candidate in candidates if candidate not in keys]
+        elif operation == "prepend":
+            candidates = keys + candidates
+        else:
+            candidates = candidates + keys
+    return candidates or []
+
+
 def spec_attributes(defined: set[str]) -> dict[str, dict]:
     """The text replacements (`{times}` and the like) that the specification defines: the
     value and whether Asciidoctor substitutes the quotes in it. It does in the value of a
-    passthrough with the quotes or the normal substitutions (`pass:q[...]`). The quotes of
+    passthrough whose substitutions have the quotes (`pass:q[...]`, `pass:n[...]`, but not
+    `pass:n,-q[...]`). The quotes of
     the text that refers to an attribute are substituted before the reference is replaced,
     so the marks of any other value are text."""
     attributes = {}
@@ -1301,8 +1362,8 @@ def spec_attributes(defined: set[str]) -> dict[str, dict]:
             name, _, value = entry.groups()
             passthrough = SPEC_PASSTHROUGH.match(value)
             if passthrough:
-                substitutions = (passthrough.group(1) or "").split(",")
-                quotes = not SPEC_QUOTES_SUBSTITUTIONS.isdisjoint(substitutions)
+                substitutions = spec_pass_substitutions(passthrough.group(1) or "", name)
+                quotes = "quotes" in substitutions
                 attributes[name] = {"value": passthrough.group(2), "quotes": quotes}
             else:
                 attributes[name] = {"value": value, "quotes": False}

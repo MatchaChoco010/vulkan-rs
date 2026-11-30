@@ -2269,9 +2269,30 @@ fn attribute_value(entry: &str) -> (String, bool) {
     let substitutions = inner
         .get(1)
         .map_or("", |substitutions| substitutions.as_str());
-    let quotes = substitutions
-        .split(',')
-        .any(|substitution| matches!(substitution, "q" | "quotes" | "n" | "normal"));
+    let modifiers = substitutions.contains(['+', '-']);
+    let mut quotes = false;
+    for key in substitutions.split(',').filter(|key| !key.is_empty()) {
+        let (sign, key) = match key.strip_prefix(['+', '-']) {
+            Some(name) if modifiers => (&key[..1], name),
+            _ => (
+                "",
+                key.strip_suffix('+').filter(|_| modifiers).unwrap_or(key),
+            ),
+        };
+        let has_quotes = match key {
+            "q" | "quotes" | "n" | "normal" => true,
+            "a" | "m" | "p" | "r" | "c" | "v" | "none" | "verbatim" | "specialchars"
+            | "specialcharacters" | "attributes" | "replacements" | "macros"
+            | "post_replacements" => false,
+            other => panic!(
+                "{entry}: a passthrough with the substitution `{other}`, which Asciidoctor does not know"
+            ),
+        };
+        match sign {
+            "-" if has_quotes => quotes = false,
+            _ => quotes |= has_quotes,
+        }
+    }
     (inner[2].to_string(), quotes)
 }
 
@@ -9411,6 +9432,10 @@ fn an_attribute_value_has_its_quotes_read_only_in_a_passthrough_with_the_quotes(
         ("pass:n[_n_]", "_n_", true),
         ("pass:[+ ]", "+ ", false),
         ("pass:c[_c_]", "_c_", false),
+        ("pass:n,-q[_a_]", "_a_", false),
+        ("pass:a,-n[_a_]", "_a_", false),
+        ("pass:a,-q,n[_a_]", "_a_", true),
+        ("pass:none[_a_]", "_a_", false),
     ] {
         assert_eq!(
             attribute_value(entry),
@@ -9495,4 +9520,12 @@ fn a_dash_is_between_words_of_the_word_class_of_asciidoctor() {
         specification.visible("x²--y, a‿--b, a\u{301}--b and ٣--b"),
         "x²--y,a‿—b,a\u{301}—band٣—b"
     );
+}
+
+#[test]
+#[should_panic(
+    expected = "pass:x[_a_]: a passthrough with the substitution `x`, which Asciidoctor does not know"
+)]
+fn an_attribute_value_with_a_substitution_that_asciidoctor_does_not_know_stops_the_checker() {
+    attribute_value("pass:x[_a_]");
 }

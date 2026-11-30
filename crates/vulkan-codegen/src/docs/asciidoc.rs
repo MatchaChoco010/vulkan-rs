@@ -246,6 +246,8 @@ const RESERVED: &str = "a character that the converter keeps for itself";
 const REPLACED_IN_CODE: &str = "text that Asciidoctor replaces, in a code span";
 const REPLACED_IN_A_URL: &str = "text that Asciidoctor replaces, in a URL";
 const FORMULA_END: &str = "a formula that Asciidoctor ends at another `]`";
+const PASSTHROUGH_IN_A_VALUE: &str =
+    "a formula, or a passthrough in a value with quotes, in an attribute value";
 const QUOTE_IN_CODE: &str = "a quote other than a subscript or a superscript in a code span";
 const ARROW_IN_REFERENCE: &str =
     "a cross-reference whose first `>` an arrow takes, before a later `>>`";
@@ -640,6 +642,35 @@ fn replaced(text: &str) -> bool {
     })
 }
 
+fn has_a_formula(text: &str) -> bool {
+    ["stem:", "latexmath:", "asciimath:"].iter().any(|name| {
+        text.match_indices(name).any(|(at, _)| {
+            let after = &text[at + name.len()..];
+            let substitutions = after
+                .find(|c: char| !(c.is_ascii_lowercase() || c == ',' || c == '-'))
+                .unwrap_or(after.len());
+            after[substitutions..].starts_with('[')
+        })
+    })
+}
+
+fn passes(text: &str) -> bool {
+    match units(text) {
+        Ok(units) => units.iter().any(|unit| matches!(unit, Unit::Hidden(_))),
+        Err(_) => true,
+    }
+}
+
+fn delimits(before: Option<char>, content: &str, after: Option<char>) -> bool {
+    let space = |c: Option<char>| c.is_none_or(char::is_whitespace);
+    let punctuation =
+        |c: Option<char>| c.is_some_and(|c| !c.is_alphanumeric() && !c.is_whitespace());
+    let (first, last) = (content.chars().next(), content.chars().next_back());
+    let opens = !punctuation(first) || space(before) || punctuation(before);
+    let closes = !punctuation(last) || space(after) || punctuation(after);
+    opens && closes
+}
+
 fn next_unit(text: &str) -> Option<char> {
     match text.starts_with(MATH) {
         true => Some(PASSTHROUGH.0),
@@ -703,6 +734,9 @@ impl Converter<'_> {
                     .ok_or_else(|| Unsupported::Attribute(name.to_string()))?;
                 if attribute.value.chars().any(is_reserved) {
                     return Err(Unsupported::Markup(RESERVED));
+                }
+                if has_a_formula(&attribute.value) || attribute.quotes && passes(&attribute.value) {
+                    return Err(Unsupported::Markup(PASSTHROUGH_IN_A_VALUE));
                 }
                 match attribute.quotes {
                     true => out.push_str(&quoted(&attribute.value)?),
@@ -837,11 +871,27 @@ impl Converter<'_> {
         Ok((consumed, format!("[{}]({address})", self.formatted(label)?)))
     }
 
-    fn quote(&self, quote: Quote, inner: &str, in_a_word: bool) -> Converted {
+    fn quote(
+        &self,
+        quote: Quote,
+        inner: &str,
+        (before, after): (Option<char>, Option<char>),
+    ) -> Converted {
+        let in_a_word =
+            before.is_some_and(char::is_alphanumeric) || after.is_some_and(char::is_alphanumeric);
         Ok(match quote {
-            Quote::Strong => format!("**{}**", self.formatted(inner)?),
-            Quote::Emphasis if in_a_word => format!("*{}*", self.formatted(inner)?),
-            Quote::Emphasis => format!("_{}_", self.formatted(inner)?),
+            Quote::Strong | Quote::Emphasis => {
+                let content = self.formatted(inner)?;
+                let (mark, tag) = match (quote, in_a_word) {
+                    (Quote::Strong, _) => ("**", "strong"),
+                    (_, true) => ("*", "em"),
+                    (_, false) => ("_", "em"),
+                };
+                match delimits(before, &content, after) {
+                    true => format!("{mark}{content}{mark}"),
+                    false => format!("<{tag}>{content}</{tag}>"),
+                }
+            }
             Quote::Mark => self.formatted(inner)?,
             Quote::Double => format!("“{}”", self.formatted(inner)?),
             Quote::Single => format!("‘{}’", self.formatted(inner)?),
@@ -893,9 +943,8 @@ impl Converter<'_> {
             let close = closing(rest)?;
             let inner = &rest[c.len_utf8()..close];
             let end = close + quote.close().len_utf8();
-            let in_a_word = previous.is_some_and(char::is_alphanumeric)
-                || next_unit(&rest[end..]).is_some_and(char::is_alphanumeric);
-            return Ok((end, self.quote(quote, inner, in_a_word)?));
+            let around = (previous, next_unit(&rest[end..]));
+            return Ok((end, self.quote(quote, inner, around)?));
         }
         if c == PASSTHROUGH.0 {
             let close = after.find(PASSTHROUGH.1).expect("the end of a passthrough");
@@ -1053,6 +1102,12 @@ mod tests {
             attribute("texture-bold-tex", "\"`**tex**ture`\"", false),
             attribute("ExecutionMode", "code:Execution code:Mode", false),
             attribute("reserved", "a \u{E000} b", false),
+            attribute("formula", "latexmath:[y]", false),
+            attribute("formula-with-substitutions", "stem:a,b-c[y]", false),
+            attribute("no-formula", "stem: and latexmath:x y[z]", false),
+            attribute("quoted-passthrough", "+a+ _b_", true),
+            attribute("quoted-twice", "a ++b++ c", true),
+            attribute("plain-passthrough", "+x+", false),
         ]);
         let titles = BTreeMap::from([("clears-values".to_string(), "Clear Values".to_string())]);
         let resolve = |link: Link, name: &str| match (link, name) {
@@ -2850,6 +2905,40 @@ mod tests {
             convert("a\\--latexmath:[x]"),
             Err(Unsupported::Markup(BACKSLASH)),
             "Asciidoctor keeps the backslash"
+        );
+    }
+
+    #[test]
+    fn emphasis_that_markdown_does_not_read_with_its_marks_is_written_with_html_tags() {
+        assert_eq!(
+            markdown("a__(b)__c and a**(b)**c and a__b__c and (_(b)_) and *a* and a**b**c"),
+            "a<em>(b)</em>c and a<strong>(b)</strong>c and a*b*c and (_(b)_) and **a** and a**b**c"
+        );
+        assert_eq!(
+            markdown("a__(b__c and a__b)__c"),
+            "a<em>(b</em>c and a<em>b)</em>c",
+            "one edge that Markdown does not read is enough"
+        );
+    }
+
+    #[test]
+    fn a_formula_or_a_passthrough_in_an_attribute_value_is_refused_or_text() {
+        for text in [
+            "a {formula} b",
+            "a {formula-with-substitutions} b",
+            "a {quoted-passthrough} b",
+            "a {quoted-twice} b",
+        ] {
+            assert_eq!(
+                convert(text),
+                Err(Unsupported::Markup(PASSTHROUGH_IN_A_VALUE)),
+                "{text}: Asciidoctor takes formulas and passthroughs out before it replaces the references"
+            );
+        }
+        assert_eq!(
+            markdown("a {plain-passthrough} b and {no-formula}"),
+            "a +x+ b and stem: and latexmath:x y\\[z\\]",
+            "a plain value is text, and its plus signs stay"
         );
     }
 
