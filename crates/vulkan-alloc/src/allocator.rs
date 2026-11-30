@@ -70,15 +70,17 @@ pub struct AllocatorCreateDesc<'a> {
     /// - otherwise the shared block size, halved as long as the half is larger than every
     ///   block of the memory type that counts and at least twice `size`, at most three
     ///   times. The blocks that count are the shared blocks of the type, whatever their
-    ///   flags, kind of resource and allocations, except a block of exactly the size of the
-    ///   allocation it was made for: one made by the rule above, or the last size tried
-    ///   when the heap is full (see [`Allocator::allocate`]). So for an allocation of at
-    ///   most a sixteenth of the shared block size, a new block is the smallest of an
-    ///   eighth, a quarter and a half of the shared block size that is larger than every
-    ///   block of the type that counts, or the shared block size if none is. The first
-    ///   block of a memory type is an eighth of it, also next to a large allocation, so a
-    ///   program that allocates little does not allocate a whole shared block in each
-    ///   memory type it uses.
+    ///   flags, kind of resource and allocations, except a block made with exactly the size
+    ///   of a single allocation: one made by the rule above, or the block of exactly `size`
+    ///   bytes asked for after the half, the quarter and the eighth when `vkAllocateMemory`
+    ///   runs out of memory (see [`Allocator::allocate`]); a half, a quarter or an eighth
+    ///   that happens to have that size counts. So for an allocation of at most a sixteenth
+    ///   of the shared block size, a new block is the smallest of an eighth, a quarter and
+    ///   a half of the shared block size that is larger than every block of the type that
+    ///   counts, or the shared block size if none is, and the first block of a memory type
+    ///   for such an allocation is an eighth of the shared block size, also next to a large
+    ///   allocation, so a program that allocates little does not allocate a whole shared
+    ///   block in each memory type it uses.
     ///
     /// When `vkAllocateMemory` runs out of memory for a new block, smaller blocks are
     /// tried, down to the size of the allocation (see [`Allocator::allocate`]).
