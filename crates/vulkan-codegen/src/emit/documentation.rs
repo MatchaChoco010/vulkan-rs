@@ -745,6 +745,210 @@ fn a_table_outside_the_pages_comes_after_a_list_item_outside_the_page_of_the_val
     );
 }
 
+#[test]
+fn a_table_that_cannot_be_read_stops_the_generator_at_its_place_among_the_sources_of_a_value() {
+    let ir = ir();
+    let mut docs = docs();
+    let unread = |page: Option<&str>, value: &str| DocTable {
+        file: "chapters/queues.adoc".to_string(),
+        page: page.map(str::to_string),
+        text: [
+            ".Uses",
+            "[options=\"header,footer\"]",
+            "|====",
+            "|elink:VkColor |Use",
+            &format!("|ename:{value} |fire"),
+            "|====",
+        ]
+        .join("\n"),
+    };
+    let blue = |docs: &Docs| {
+        crate::test_support::catch_quietly(|| {
+            doc_of(
+                &enums::emit(&Model::with_docs(&ir, docs)),
+                "pub const BLUE:",
+            )[0]
+            .clone()
+        })
+    };
+    let stop = |place: &str| {
+        format!(
+            "a table of {place} names VK_COLOR_BLUE, which nothing that comes before a row of \
+             this table describes, and the generator cannot read the table: "
+        )
+    };
+    docs.tables = vec![unread(Some("VkColor"), "VK_COLOR_RED")];
+    assert_eq!(
+        doc_of(
+            &enums::emit(&Model::with_docs(&ir, &docs)),
+            "pub const RED:"
+        )[0],
+        "`VK_COLOR_RED` specifies red, not [`VK_COLOR_BLUE`](Color::BLUE).",
+        "a value that a list item of its page describes does not need the table"
+    );
+    for page in [Some("VkColor"), None] {
+        docs.tables = vec![unread(page, "VK_COLOR_BLUE")];
+        let stopped = blue(&docs).expect_err("the value is documented by the name of its type");
+        let place = page.unwrap_or("chapters/queues.adoc");
+        assert!(stopped.starts_with(&stop(place)), "{stopped}");
+    }
+    docs.items_outside_pages = vec![DocItemOutsidePages {
+        file: "chapters/queues.adoc".to_string(),
+        name: "VK_COLOR_BLUE".to_string(),
+        text: "ename:VK_COLOR_BLUE specifies a color of the running text.".to_string(),
+    }];
+    assert_eq!(
+        blue(&docs).as_deref(),
+        Ok("`VK_COLOR_BLUE` specifies a color of the running text."),
+        "a list item outside the page comes before a table outside the pages"
+    );
+    docs.tables = vec![unread(Some("VkColor"), "VK_COLOR_BLUE")];
+    let stopped = blue(&docs).expect_err("a table of the page comes before the list item");
+    assert!(stopped.starts_with(&stop("VkColor")), "{stopped}");
+}
+
+const IMAGE_VIEW_TYPES: &[&str] = &[
+    "VK_IMAGE_VIEW_TYPE_1D",
+    "VK_IMAGE_VIEW_TYPE_1D_ARRAY",
+    "VK_IMAGE_VIEW_TYPE_2D",
+    "VK_IMAGE_VIEW_TYPE_2D_ARRAY",
+    "VK_IMAGE_VIEW_TYPE_3D",
+    "VK_IMAGE_VIEW_TYPE_CUBE",
+    "VK_IMAGE_VIEW_TYPE_CUBE_ARRAY",
+];
+
+const TABLES_THAT_NAME_A_VALUE_THAT_NOTHING_DESCRIBES: &[(&str, &str, &[&str])] = &[
+    (
+        "Image Type and Image View Type Compatibility Requirements",
+        "a row starts with the value, on the reference page of another type, \
+         VkImageViewCreateInfo",
+        IMAGE_VIEW_TYPES,
+    ),
+    (
+        "SPIR-V and Vulkan ImageView Dimension Compatibility",
+        "no row starts with the value, outside the reference pages, in another file than the \
+         page of its type",
+        IMAGE_VIEW_TYPES,
+    ),
+    (
+        "a table without a title in chapters/shaders.adoc",
+        "no row starts with the value, outside the reference pages, in another file than the \
+         page of its type",
+        &["VK_SHADER_STAGE_SUBPASS_SHADING_BIT_HUAWEI"],
+    ),
+];
+
+const TABLES_THAT_CANNOT_BE_READ: &[(&str, usize)] = &[
+    ("appendices/compressedtex.adoc", 1),
+    ("chapters/formats.adoc", 17),
+    ("chapters/primsrast.adoc", 1),
+];
+
+#[test]
+fn exactly_these_tables_of_the_specification_name_a_value_that_nothing_describes() {
+    let (ir, docs) = (Registry::get(), Docs::get());
+    let model = Model::with_docs(ir, docs);
+    let emitted = [enums::emit(&model), bitmasks::emit(&model)].concat();
+    let undescribed = emitted
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("/// `"))
+        .filter_map(|line| line.strip_suffix("`, a value of"))
+        .collect::<std::collections::BTreeSet<_>>();
+    assert!(undescribed.len() >= 100, "{} values", undescribed.len());
+    let enumerations = ir.enums.iter().map(|e| (&e.name, &e.fields));
+    let bitmasks = ir.bitmasks.iter().map(|b| (&b.name, &b.fields));
+    let owners = enumerations
+        .chain(bitmasks)
+        .flat_map(|(owner, fields)| {
+            fields
+                .iter()
+                .flat_map(|field| std::iter::once(&field.name).chain(&field.aliases))
+                .map(move |name| (name.as_str(), owner.as_str()))
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
+    let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    let names = |text: &str, value: &str| {
+        let named = format!("ename:{value}");
+        text.match_indices(&named)
+            .any(|(at, _)| !text[at + named.len()..].starts_with(is_word))
+    };
+    let read = model
+        .tables
+        .iter()
+        .map(|(source, table)| (*source, Some(table)));
+    let unread = model.unread_tables.iter().map(|source| (*source, None));
+    let mut naming = std::collections::BTreeMap::<(String, String), Vec<&str>>::new();
+    for (source, table) in read.chain(unread) {
+        let title = match source.text.lines().find_map(|line| line.strip_prefix('.')) {
+            Some(title) => title.to_string(),
+            None => format!("a table without a title in {}", source.file),
+        };
+        for value in undescribed
+            .iter()
+            .filter(|value| names(&source.text, value))
+        {
+            let page = model.page(owners[value]);
+            let starts_a_row = table.map(|table| {
+                table.rows.iter().any(|row| {
+                    let first = row.first().and_then(|cell| cell.single_line());
+                    first.and_then(|cell| cell.strip_prefix("ename:")) == Some(*value)
+                })
+            });
+            let rows = match starts_a_row {
+                None => "the table cannot be read",
+                Some(true) => "a row starts with the value",
+                Some(false) => "no row starts with the value",
+            };
+            let place = match (&source.page, page) {
+                (Some(other), Some(page)) if page.name == *other => {
+                    "on the page of its type".to_string()
+                }
+                (Some(other), _) => format!("on the reference page of another type, {other}"),
+                (None, Some(page)) if page.file == source.file => {
+                    "outside the reference pages, in the file of the page of its type".to_string()
+                }
+                (None, _) => {
+                    "outside the reference pages, in another file than the page of its type"
+                        .to_string()
+                }
+            };
+            let why = format!("{rows}, {place}");
+            naming.entry((title.clone(), why)).or_default().push(value);
+        }
+    }
+    let naming = naming
+        .iter()
+        .map(|((table, why), values)| (table.as_str(), why.as_str(), values.as_slice()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        naming, TABLES_THAT_NAME_A_VALUE_THAT_NOTHING_DESCRIBES,
+        "exactly these dumped tables name a value that is documented only by the name of its \
+         type, each with what keeps the table from describing the value. A table that joins \
+         them has to be looked at: it may say something about the value that the documentation \
+         should have"
+    );
+    let mut unread = std::collections::BTreeMap::<&str, usize>::new();
+    let spans = regex::Regex::new(r"(?m)(?:^|[ \t])(?:\d+(?:\.\d+)?|\.\d+)\+[<^>.]*[a-z]?\|")
+        .expect("a regular expression");
+    for table in &model.unread_tables {
+        *unread.entry(table.file.as_str()).or_default() += 1;
+        assert!(
+            spans.is_match(&table.text),
+            "a table of {} cannot be read for another reason than a cell that spans columns or \
+             rows: {}",
+            table.file,
+            table.text
+        );
+    }
+    assert_eq!(
+        unread.into_iter().collect::<Vec<_>>(),
+        TABLES_THAT_CANNOT_BE_READ,
+        "the dumped tables that cannot be read, by their file: 18 tables about formats and \
+         “Standard Sample Locations”, each with a cell that spans columns or rows. None of them \
+         names a value that nothing describes: no table above is one that cannot be read"
+    );
+}
+
 const ROWS_FROM_THE_REGISTRY: [(&str, &[&str]); 2] = [
     (
         "Supported Pipeline Stage Flags",

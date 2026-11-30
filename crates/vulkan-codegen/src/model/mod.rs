@@ -35,6 +35,7 @@ pub(crate) struct Model<'a> {
     pub(crate) docs: &'a Docs,
     pub(crate) pages: BTreeMap<&'a str, &'a DocPage>,
     pub(crate) tables: Vec<(&'a DocTable, Table)>,
+    pub(crate) unread_tables: Vec<&'a DocTable>,
     pub(crate) value_descriptions: ValueDescriptions<'a>,
     pub(crate) command_aliases: BTreeMap<&'a str, &'a str>,
     pub(crate) links: Links,
@@ -88,15 +89,20 @@ impl<'a> Model<'a> {
             let alias = command.alias.as_deref()?;
             Some((command.name.as_str(), alias))
         });
+        let mut tables = Vec::new();
+        let mut unread_tables = Vec::new();
+        for table in &docs.tables {
+            match read_table(&table.text) {
+                Some(read) => tables.push((table, read)),
+                None => unread_tables.push(table),
+            }
+        }
         let mut model = Self {
             ir,
             docs,
             pages: pages.collect(),
-            tables: docs
-                .tables
-                .iter()
-                .filter_map(|table| Some((table, read_table(&table.text)?)))
-                .collect(),
+            tables,
+            unread_tables,
             value_descriptions: value_descriptions(docs),
             command_aliases: command_aliases.collect(),
             links: Links::default(),

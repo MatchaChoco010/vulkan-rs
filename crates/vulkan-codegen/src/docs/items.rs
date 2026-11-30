@@ -133,6 +133,15 @@ fn with_marks(text: &str, mut referred: impl FnMut(u32) -> String) -> String {
     out
 }
 
+pub(super) fn note_marks(text: &str) -> BTreeSet<u32> {
+    let mut marks = BTreeSet::new();
+    with_marks(text, |number| {
+        marks.insert(number);
+        String::new()
+    });
+    marks
+}
+
 pub(super) fn refer_to_notes(parts: &mut [Part]) -> BTreeSet<u32> {
     let mut marks = BTreeSet::new();
     for part in parts {

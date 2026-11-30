@@ -105,30 +105,24 @@ impl<'a> Model<'a> {
             })
     }
 
-    fn cell_markdown(
-        &self,
-        from: &Cfg,
-        source: &DocTable,
-        item: &str,
-        text: &str,
-    ) -> Option<String> {
+    fn cell_markdown(&self, from: &Cfg, source: &DocTable, item: &str, text: &str) -> String {
+        let place = source.page.as_deref().unwrap_or(&source.file);
+        if let Some(mark) = items::note_marks(text).first() {
+            panic!(
+                "a table of {place} carries the note mark ^{mark}^ in what it says about {item}, \
+                 and the notes of a table are not read: {text}"
+            );
+        }
         match self.try_markdown(from, item, text) {
-            Ok(markdown) => Some(markdown),
+            Ok(markdown) => markdown,
             Err(Unsupported::UnknownMacro(name)) => panic!(
-                "a table of {} uses the AsciiDoc macro `{name}:`, which the generator does not \
-                 know: {text}",
-                source.page.as_deref().unwrap_or(&source.file)
+                "a table of {place} uses the AsciiDoc macro `{name}:`, which the generator does \
+                 not know: {text}"
             ),
-            Err(
-                unread @ (Unsupported::EscapedSpan
-                | Unsupported::Passthrough
-                | Unsupported::MacroUse(_)
-                | Unsupported::AnchorWithoutPage(_)),
-            ) => panic!(
-                "a table of {} has markup that the generator does not read ({unread:?}): {text}",
-                source.page.as_deref().unwrap_or(&source.file)
+            Err(unread) => panic!(
+                "a table of {place} has markup that the generator does not read ({unread:?}): \
+                 {text}"
             ),
-            Err(_) => None,
         }
     }
 
@@ -374,6 +368,7 @@ impl<'a> Model<'a> {
             (true, true) => rows_in(true),
             (true, false) => return None,
         };
+        self.assert_no_unread_table_names(page, item, outside_the_pages);
         let blocks = rows
             .into_iter()
             .filter_map(|(source, table, row)| self.table_row(from, source, item, table, row))
@@ -390,41 +385,98 @@ impl<'a> Model<'a> {
         table: &Table,
         row: &[Cell],
     ) -> Option<Vec<Block>> {
-        let header = table.header.as_ref()?;
+        let says_nothing = |cell: &Cell| matches!(cell, Cell::Lines(lines) if lines.is_empty());
+        if row.iter().skip(1).all(says_nothing) {
+            return None;
+        }
+        let unrendered = |why: &str| -> String {
+            format!(
+                "a table of {} has a row of {item}, which nothing that comes before a table row \
+                 describes, and the row cannot be rendered: {why}",
+                source.page.as_deref().unwrap_or(&source.file)
+            )
+        };
+        let Some(header) = table.header.as_ref() else {
+            panic!("{}", unrendered("the table has no header row"));
+        };
         let mut items = Vec::new();
         for (label, cell) in header.iter().zip(row).skip(1) {
             let Cell::Lines(lines) = cell else {
-                return None;
+                panic!(
+                    "{}",
+                    unrendered("a cell of the row has a style or blocks that are not read")
+                );
             };
             if lines.is_empty() {
                 continue;
             }
-            let label =
-                self.cell_markdown(from, source, item, without_emphasis(label.single_line()?))?;
+            let label = match label {
+                Cell::Lines(label) if label.is_empty() => {
+                    panic!("{}", unrendered("a column of the row has no header"))
+                }
+                Cell::Lines(label) if label.len() == 1 => &label[0],
+                Cell::Lines(_) => panic!(
+                    "{}",
+                    unrendered("the header of a column of the row has several lines")
+                ),
+                Cell::Unsupported => panic!(
+                    "{}",
+                    unrendered(
+                        "the header of a column of the row has a style or blocks that are not \
+                         read"
+                    )
+                ),
+            };
+            let label = self.cell_markdown(from, source, item, without_emphasis(label));
             if label.trim().is_empty() {
-                return None;
+                panic!("{}", unrendered("a column of the row has no header"));
             }
             let mut lines = lines
                 .iter()
                 .map(|line| self.cell_markdown(from, source, item, line))
-                .collect::<Option<Vec<_>>>()?;
+                .collect::<Vec<_>>();
             if lines.len() == 1 {
                 items.push(vec![Block::Text(format!("{label}: {}", lines.remove(0)))]);
             } else {
                 items.push(vec![Block::Text(format!("{label}:")), Block::list(lines)]);
             }
         }
-        if items.is_empty() {
-            return None;
-        }
         let lead = match &table.title {
             Some(title) => format!(
                 "`{item}` in the table “{}” of the specification:",
-                self.cell_markdown(from, source, item, title)?
+                self.cell_markdown(from, source, item, title)
             ),
             None => format!("`{item}` in a table of the specification:"),
         };
         Some(vec![Block::Text(lead), Block::List(items)])
+    }
+
+    fn assert_no_unread_table_names(&self, page: &DocPage, item: &str, outside_the_pages: bool) {
+        let named = format!("ename:{item}");
+        let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        let names = |table: &DocTable| {
+            let after = |at: usize| &table.text[at + named.len()..];
+            table
+                .text
+                .match_indices(&named)
+                .any(|(at, _)| !after(at).starts_with(is_word))
+        };
+        let unread = self.unread_tables.iter().find(|table| {
+            let in_place = match (&table.page, outside_the_pages) {
+                (Some(table_page), false) => *table_page == page.name,
+                (None, true) => table.file == page.file && has_a_title(table),
+                _ => false,
+            };
+            in_place && names(table)
+        });
+        if let Some(table) = unread {
+            panic!(
+                "a table of {} names {item}, which nothing that comes before a row of this table \
+                 describes, and the generator cannot read the table: {}",
+                table.page.as_deref().unwrap_or(&table.file),
+                table.text
+            );
+        }
     }
 
     pub(crate) fn provenance(
@@ -533,6 +585,14 @@ fn without_space_before_punctuation(markdown: &str) -> String {
         }
     }
     out
+}
+
+fn has_a_title(table: &DocTable) -> bool {
+    table
+        .text
+        .lines()
+        .take_while(|line| !line.starts_with('|'))
+        .any(|line| line.trim().starts_with('.'))
 }
 
 fn value_named(row: &[Cell]) -> Option<&str> {
@@ -2126,22 +2186,351 @@ mod tests {
         }
     }
 
+    fn with_the_table(page: Option<&str>, file: &str, lines: &[&str]) -> Docs {
+        let mut docs = docs();
+        docs.tables = vec![table(page, file, lines)];
+        docs
+    }
+
     #[test]
-    fn rows_that_cannot_be_understood_leave_the_value_undescribed() {
-        let (ir, docs) = (ir(), docs());
-        let model = Model::with_docs(&ir, &docs);
-        for value in [
-            "VK_SHADE_DARK",
-            "VK_SHADE_GREY",
-            "VK_SHADE_BARE",
-            "VK_SHADE_MISSING",
+    fn a_row_that_says_nothing_but_the_name_describes_nothing() {
+        let ir = ir();
+        for lines in [
+            &[
+                "|===",
+                "|ename:VK_SHADE_GREY |",
+                "|ename:VK_SHADE_DARK",
+                "|",
+                "|===",
+            ][..],
+            &[
+                "[options=\"header\",cols=\"1,1\"]",
+                "|===",
+                "|Shade |Use",
+                "|ename:VK_SHADE_GREY |",
+                "|ename:VK_SHADE_DARK |",
+                "|===",
+            ],
         ] {
+            let docs = with_the_table(Some("VkShade"), "chapters/shades.adoc", lines);
+            let model = Model::with_docs(&ir, &docs);
+            assert_eq!(model.tables.len(), 1, "{lines:?}");
+            for value in ["VK_SHADE_GREY", "VK_SHADE_DARK", "VK_SHADE_MISSING"] {
+                assert_eq!(
+                    model.tabulated(&Cfg::default(), "VkShade", value),
+                    None,
+                    "{value} in {lines:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_row_that_cannot_be_rendered_stops_the_generator() {
+        let ir = ir();
+        let docs = docs();
+        let model = Model::with_docs(&ir, &docs);
+        for (value, stop) in [
+            (
+                "VK_SHADE_DARK",
+                "a table of VkShade has markup that the generator does not read \
+                 (Attribute(\"unknown\")): {unknown}",
+            ),
+            (
+                "VK_SHADE_GREY",
+                "a table of VkShade has a row of VK_SHADE_GREY, which nothing that comes before a \
+                 table row describes, and the row cannot be rendered: a cell of the row has a \
+                 style or blocks that are not read",
+            ),
+            (
+                "VK_SHADE_BARE",
+                "a table of chapters/shades.adoc has a row of VK_SHADE_BARE, which nothing that \
+                 comes before a table row describes, and the row cannot be rendered: the table \
+                 has no header row",
+            ),
+        ] {
+            let stopped = crate::test_support::catch_quietly(|| {
+                model.tabulated(&Cfg::default(), "VkShade", value)
+            });
+            assert_eq!(stopped, Err(stop.to_string()), "{value}");
+        }
+        let unrendered = |why: &str| {
+            format!(
+                "a table of VkShade has a row of VK_SHADE_GREY, which nothing that comes before a \
+                 table row describes, and the row cannot be rendered: {why}"
+            )
+        };
+        let header = "[options=\"header\",cols=\"1,1\"]";
+        for (lines, stop) in [
+            (
+                vec!["|===", "|ename:VK_SHADE_GREY |without a header", "|==="],
+                unrendered("the table has no header row"),
+            ),
+            (
+                vec![
+                    header,
+                    "|===",
+                    "|Shade |Use",
+                    "|ename:VK_SHADE_GREY m|code",
+                    "|===",
+                ],
+                unrendered("a cell of the row has a style or blocks that are not read"),
+            ),
+            (
+                vec![
+                    header,
+                    "|===",
+                    "|Shade |Use +",
+                    "of it",
+                    "|ename:VK_SHADE_GREY |ash",
+                    "|===",
+                ],
+                unrendered("the header of a column of the row has several lines"),
+            ),
+            (
+                vec![
+                    header,
+                    "|===",
+                    "|Shade |",
+                    "|ename:VK_SHADE_GREY |ash",
+                    "|===",
+                ],
+                unrendered("a column of the row has no header"),
+            ),
+            (
+                vec![
+                    header,
+                    "|===",
+                    "|Shade m|Use",
+                    "|ename:VK_SHADE_GREY |ash",
+                    "|===",
+                ],
+                unrendered(
+                    "the header of a column of the row has a style or blocks that are not read",
+                ),
+            ),
+            (
+                vec![
+                    header,
+                    "|===",
+                    "|Shade |[[use]]",
+                    "|ename:VK_SHADE_GREY |ash",
+                    "|===",
+                ],
+                unrendered("a column of the row has no header"),
+            ),
+            (
+                vec![
+                    header,
+                    "|===",
+                    "|Shade |Use",
+                    "|ename:VK_SHADE_GREY |{unknown}",
+                    "|===",
+                ],
+                "a table of VkShade has markup that the generator does not read \
+                 (Attribute(\"unknown\")): {unknown}"
+                    .to_string(),
+            ),
+            (
+                vec![
+                    header,
+                    "|===",
+                    "|Shade |Use",
+                    "|ename:VK_SHADE_GREY |ash^1^",
+                    "|===",
+                ],
+                "a table of VkShade carries the note mark ^1^ in what it says about \
+                 VK_SHADE_GREY, and the notes of a table are not read: ash^1^"
+                    .to_string(),
+            ),
+            (
+                vec![
+                    header,
+                    "|===",
+                    "|Shade |Use^2^",
+                    "|ename:VK_SHADE_GREY |ash",
+                    "|===",
+                ],
+                "a table of VkShade carries the note mark ^2^ in what it says about \
+                 VK_SHADE_GREY, and the notes of a table are not read: Use^2^"
+                    .to_string(),
+            ),
+            (
+                vec![
+                    ".Uses^3^ of Shades",
+                    header,
+                    "|===",
+                    "|Shade |Use",
+                    "|ename:VK_SHADE_GREY |ash",
+                    "|===",
+                ],
+                "a table of VkShade carries the note mark ^3^ in what it says about \
+                 VK_SHADE_GREY, and the notes of a table are not read: Uses^3^ of Shades"
+                    .to_string(),
+            ),
+        ] {
+            let mut lines = lines;
+            let last = lines.len() - 1;
+            lines.insert(last, "|ename:VK_SHADE_DARK |");
+            let docs = with_the_table(Some("VkShade"), "chapters/shades.adoc", &lines);
+            let model = Model::with_docs(&ir, &docs);
+            assert_eq!(model.tables.len(), 1, "{lines:?}");
+            let panic = crate::test_support::catch_quietly(|| {
+                model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_GREY")
+            })
+            .expect_err(&stop);
+            assert_eq!(panic, stop, "{lines:?}");
             assert_eq!(
-                model.tabulated(&Cfg::default(), "VkShade", value),
+                model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_DARK"),
                 None,
-                "{value}"
+                "a row that says nothing is not rendered, whatever the table is like"
             );
         }
+        let docs = with_the_table(
+            Some("VkShade"),
+            "chapters/shades.adoc",
+            &[
+                header,
+                "|===",
+                "|Shade |Use",
+                "|ename:VK_SHADE_GREY |2^8^ greys",
+                "|===",
+            ],
+        );
+        let model = Model::with_docs(&ir, &docs);
+        assert_eq!(
+            model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_GREY"),
+            Some(vec![
+                Block::Text("`VK_SHADE_GREY` in a table of the specification:".to_string()),
+                Block::list(["Use: 2<sup>8</sup> greys".to_string()]),
+            ]),
+            "a superscript after a digit is an exponent"
+        );
+    }
+
+    #[test]
+    fn a_table_that_cannot_be_read_and_names_a_value_that_nothing_describes_stops_the_generator() {
+        let ir = ir();
+        let lines = [
+            ".Uses of Shades",
+            "[options=\"header,footer\"]",
+            "|===",
+            "|Shade |Use",
+            "|ename:VK_SHADE_DEEP |always",
+            "|a list of ename:VK_SHADE_GREY, and ename:VK_SHADE_PALER |never",
+            "|===",
+        ];
+        let stops = |page: Option<&str>, file: &str, lines: &[&str], owner: &str, value: &str| {
+            let docs = with_the_table(page, file, lines);
+            let model = Model::with_docs(&ir, &docs);
+            assert_eq!((model.tables.len(), model.unread_tables.len()), (0, 1));
+            crate::test_support::catch_quietly(|| model.tabulated(&Cfg::default(), owner, value))
+        };
+        let stop = |place: &str, value: &str| {
+            Err(format!(
+                "a table of {place} names {value}, which nothing that comes before a row of this \
+                 table describes, and the generator cannot read the table: {}",
+                lines.join("\n")
+            ))
+        };
+        let shades = "chapters/shades.adoc";
+        for value in ["VK_SHADE_DEEP", "VK_SHADE_GREY"] {
+            assert_eq!(
+                stops(
+                    Some("VkShade"),
+                    "chapters/other.adoc",
+                    &lines,
+                    "VkShade",
+                    value
+                ),
+                stop("VkShade", value)
+            );
+            assert_eq!(
+                stops(None, shades, &lines, "VkShade", value),
+                stop(shades, value),
+                "a table outside the reference pages, in the file of the page of the type"
+            );
+        }
+        let untitled = &lines[1..];
+        for (page, file, lines, owner, value, why) in [
+            (
+                Some("VkShade"),
+                shades,
+                &lines[..],
+                "VkShade",
+                "VK_SHADE_PALE",
+                "a name is a part of another",
+            ),
+            (
+                Some("VkShade"),
+                shades,
+                &lines,
+                "VkShade",
+                "VK_SHADE_LIGHT",
+                "the table does not name it",
+            ),
+            (
+                Some("VkExtent2D"),
+                shades,
+                &lines,
+                "VkShade",
+                "VK_SHADE_DEEP",
+                "the page of another type",
+            ),
+            (
+                None,
+                "chapters/other.adoc",
+                &lines,
+                "VkShade",
+                "VK_SHADE_DEEP",
+                "another file",
+            ),
+            (
+                None,
+                shades,
+                untitled,
+                "VkShade",
+                "VK_SHADE_DEEP",
+                "an untitled table outside the pages",
+            ),
+            (
+                None,
+                shades,
+                &lines,
+                "VkColor",
+                "VK_SHADE_DEEP",
+                "a type without a reference page",
+            ),
+        ] {
+            assert_eq!(stops(page, file, lines, owner, value), Ok(None), "{why}");
+        }
+        let mut docs = docs();
+        docs.tables.push(table(Some("VkShade"), shades, &lines));
+        let model = Model::with_docs(&ir, &docs);
+        assert_eq!(
+            crate::test_support::catch_quietly(|| {
+                model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_DEEP")
+            }),
+            stop("VkShade", "VK_SHADE_DEEP"),
+            "the table that cannot be read could have a row of the value, which would be \
+             missing next to the rows that are read"
+        );
+        docs.tables.pop();
+        let naming_light = lines.map(|line| line.replace("VK_SHADE_DEEP", "VK_SHADE_LIGHT"));
+        docs.tables.push(table(
+            None,
+            shades,
+            &naming_light.each_ref().map(String::as_str),
+        ));
+        let model = Model::with_docs(&ir, &docs);
+        assert_eq!(
+            model
+                .tabulated(&Cfg::default(), "VkShade", "VK_SHADE_LIGHT")
+                .map(|blocks| blocks.len()),
+            Some(2),
+            "a table outside the pages that cannot be read does not concern a value with a row \
+             on its page"
+        );
     }
 
     #[test]
