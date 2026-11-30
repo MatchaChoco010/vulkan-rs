@@ -286,12 +286,12 @@
 //! only the memory types of heaps without `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT`, or, for
 //! [`Allocator::create_buffer`] and [`Allocator::create_image`], in
 //! [`ResourceAllocationDesc::memory_type_bits`].
-//! [`AllocationCreateDesc::new`] sets [`AllocationCreateDesc::mapped`] to `true` for
+//! [`AllocationCreateDesc::new`] and [`ResourceAllocationDesc::new`] set
+//! [`AllocationCreateDesc::mapped`] and [`ResourceAllocationDesc::mapped`] to `true` for
 //! [`MemoryLocation::CpuToGpu`], [`MemoryLocation::GpuToCpu`] and a
 //! [`MemoryLocation::Custom`] location that requires `HOST_VISIBLE`, so on such a device
-//! a description made by it for one of these locations needs
-//! [`AllocationCreateDesc::mapped`] set to `false`, unless its memory types are limited
-//! in that way.
+//! a description made by them for one of these locations needs `mapped` set to `false`,
+//! unless its memory types are limited in that way.
 //!
 //! Memory of [`MemoryLocation::CpuToGpu`] and [`MemoryLocation::GpuToCpu`] is always
 //! `HOST_COHERENT`, so mapped writes and reads need neither a flush nor an invalidate

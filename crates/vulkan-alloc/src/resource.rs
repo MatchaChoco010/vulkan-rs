@@ -79,20 +79,21 @@ pub struct ResourceAllocationDesc<'a> {
     /// Whether the allocation is mapped before it is returned, if its memory type is
     /// `HOST_VISIBLE`, as [`AllocationCreateDesc::mapped`].
     ///
-    /// [`ResourceAllocationDesc::new`] sets it to `true` for
-    /// [`MemoryLocation::CpuToGpu`] and [`MemoryLocation::GpuToCpu`], the locations for
-    /// memory that the host writes or reads, so that [`Allocation::mapped_slice_mut`]
-    /// and [`Allocation::mapped_slice`] reach that memory without another call. For
-    /// [`MemoryLocation::GpuOnly`] and [`MemoryLocation::Custom`] it sets it to `false`:
-    /// mapping all such memory, which is host-visible on many integrated GPUs, would take
-    /// address space that the host may not have, as on a 32-bit target.
+    /// [`ResourceAllocationDesc::new`] sets this to `true` for a location whose memory is
+    /// always `HOST_VISIBLE`: [`MemoryLocation::CpuToGpu`], [`MemoryLocation::GpuToCpu`]
+    /// and a [`MemoryLocation::Custom`] location whose `required` flags contain
+    /// `HOST_VISIBLE`, so that [`Allocation::mapped_slice_mut`] and
+    /// [`Allocation::mapped_slice`] reach that memory without another call. It sets it to
+    /// `false` for [`MemoryLocation::GpuOnly`] and for a [`MemoryLocation::Custom`]
+    /// location that does not require the flag, so memory that such a location happens
+    /// to place in a `HOST_VISIBLE` type takes no host address space unless this is set
+    /// to `true`.
     ///
     /// On a logical device that represents more than one physical device, memory of a
     /// heap with `VK_MEMORY_HEAP_MULTI_INSTANCE_BIT` cannot be mapped (see the
-    /// [crate documentation](crate#mapping)). If such memory can be chosen for a
-    /// [`MemoryLocation::CpuToGpu`] or [`MemoryLocation::GpuToCpu`] allocation, leave the
-    /// memory types of such heaps out of [`ResourceAllocationDesc::memory_type_bits`], or
-    /// set this to `false`.
+    /// [crate documentation](crate#mapping)). If such memory can be chosen for an
+    /// allocation that this field maps, leave the memory types of such heaps out of
+    /// [`ResourceAllocationDesc::memory_type_bits`], or set this to `false`.
     pub mapped: bool,
     /// Flags for `VkMemoryAllocateFlagsInfo`, as
     /// [`AllocationCreateDesc::memory_allocate_flags`]. The allocator adds
@@ -114,9 +115,8 @@ pub struct ResourceAllocationDesc<'a> {
 impl<'a> ResourceAllocationDesc<'a> {
     /// Describes memory in `location`, with [`ResourceAllocationDesc::name`] `None`,
     /// [`ResourceAllocationDesc::memory_type_bits`] `u32::MAX`, which allows every memory
-    /// type, [`ResourceAllocationDesc::mapped`] `true` for [`MemoryLocation::CpuToGpu`]
-    /// and [`MemoryLocation::GpuToCpu`] and `false` for the other locations (see that
-    /// field),
+    /// type, [`ResourceAllocationDesc::mapped`] `true` if the memory of `location` is
+    /// always `HOST_VISIBLE` and `false` otherwise (see that field for the locations),
     /// empty [`ResourceAllocationDesc::memory_allocate_flags`] and an
     /// [`ResourceAllocationDesc::alignment`] of 1, which adds no alignment to that of
     /// the memory requirements.
@@ -125,10 +125,7 @@ impl<'a> ResourceAllocationDesc<'a> {
             name: None,
             location,
             memory_type_bits: u32::MAX,
-            mapped: matches!(
-                location,
-                MemoryLocation::CpuToGpu | MemoryLocation::GpuToCpu
-            ),
+            mapped: location.requires_host_visible(),
             memory_allocate_flags: vk::MemoryAllocateFlags::empty(),
             alignment: 1,
         }
@@ -922,6 +919,20 @@ mod tests {
             (
                 MemoryLocation::custom(
                     vk::MemoryPropertyFlags::HOST_VISIBLE | vk::MemoryPropertyFlags::HOST_COHERENT,
+                    vk::MemoryPropertyFlags::empty(),
+                ),
+                true,
+            ),
+            (
+                MemoryLocation::custom(
+                    vk::MemoryPropertyFlags::HOST_VISIBLE,
+                    vk::MemoryPropertyFlags::DEVICE_LOCAL,
+                ),
+                true,
+            ),
+            (
+                MemoryLocation::custom(
+                    vk::MemoryPropertyFlags::empty(),
                     vk::MemoryPropertyFlags::empty(),
                 ),
                 false,
