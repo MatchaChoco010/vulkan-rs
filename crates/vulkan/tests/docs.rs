@@ -598,6 +598,7 @@ struct Specification {
     value_descriptions: BTreeMap<String, Vec<ValueDescription>>,
     unnamed_descriptions: BTreeMap<String, Vec<(String, String)>>,
     value_aliases: BTreeMap<String, BTreeSet<String>>,
+    value_types: BTreeMap<String, String>,
     values_of_structures_and_handles: BTreeSet<String>,
     tables: Vec<Table>,
     tables_not_read: Vec<TableNotRead>,
@@ -866,6 +867,35 @@ fn values_of_structures_and_handles(registry: &str) -> BTreeSet<String> {
         .filter_map(|tag| xml_attribute(tag.as_str(), "objtypeenum"))
         .map(str::to_string);
     structure_types.chain(object_types).collect()
+}
+
+fn value_types(registry: &str) -> BTreeMap<String, String> {
+    let enum_tag = regex(r"<enum\s[^>]*>");
+    let mut types = BTreeMap::new();
+    for block in regex(r"(?s)<enums\s[^>]*[^/>]>.*?</enums>").find_iter(registry) {
+        let block = block.as_str();
+        let Some(owner) = xml_attribute(&block[..block.find('>').unwrap_or(0)], "name") else {
+            continue;
+        };
+        for tag in enum_tag.find_iter(block) {
+            if let Some(value) = xml_attribute(tag.as_str(), "name") {
+                types
+                    .entry(value.to_string())
+                    .or_insert_with(|| owner.to_string());
+            }
+        }
+    }
+    for tag in enum_tag.find_iter(registry) {
+        let tag = tag.as_str();
+        if let (Some(value), Some(owner)) =
+            (xml_attribute(tag, "name"), xml_attribute(tag, "extends"))
+        {
+            types
+                .entry(value.to_string())
+                .or_insert_with(|| owner.to_string());
+        }
+    }
+    types
 }
 
 fn value_aliases(registry: &str) -> BTreeMap<String, BTreeSet<String>> {
@@ -1240,6 +1270,9 @@ impl Specification {
             value_descriptions: BTreeMap::new(),
             unnamed_descriptions: BTreeMap::new(),
             value_aliases: sources.value_aliases.clone(),
+            value_types: value_types(
+                &fs::read_to_string(root.join("xml/vk.xml")).expect("read xml/vk.xml"),
+            ),
             values_of_structures_and_handles: sources.values_of_structures_and_handles.clone(),
             tables,
             tables_not_read,
@@ -1778,8 +1811,8 @@ impl Specification {
         let named = value_name(value);
         for table in &self.tables_not_read {
             let in_its_place = match &table.page {
-                Some(table_page) => *table_page == page_of_the_type.name,
-                None => {
+                Some(table_page) if *table_page == page_of_the_type.name => true,
+                _ => {
                     outside_the_pages
                         && !on_the_page
                         && table.file == page_of_the_type.file
@@ -1794,6 +1827,39 @@ impl Specification {
             }
         }
         stops
+    }
+
+    fn tables_on_the_page_of_another_type(&self) -> Vec<(String, String, String)> {
+        let mut found = Vec::new();
+        for table in &self.tables {
+            let (Some(_), Some(table_page)) = (&table.title, &table.page) else {
+                continue;
+            };
+            let named = table
+                .rows
+                .iter()
+                .map(|row| values_of_the_first_cell(&row[0]))
+                .collect::<Vec<_>>();
+            let types = named
+                .iter()
+                .flatten()
+                .map(|value| self.value_types.get(*value))
+                .collect::<BTreeSet<_>>();
+            let [Some(owner)] = types.into_iter().collect::<Vec<_>>()[..] else {
+                continue;
+            };
+            let Some(page) = self.pages.get(owner) else {
+                continue;
+            };
+            if named.iter().all(|values| !values.is_empty())
+                && page.name != *table_page
+                && page.file == table.file
+            {
+                found.push((table.label(), table_page.clone(), owner.clone()));
+            }
+        }
+        found.sort();
+        found
     }
 
     fn tables_that_name(&self, value: &str) -> Vec<String> {
@@ -1832,8 +1898,8 @@ impl Specification {
             self.tables
                 .iter()
                 .filter(|table| match &table.page {
-                    Some(table_page) => !outside && *table_page == page.name,
-                    None => outside && table.file == page.file && about_the_type(table),
+                    Some(table_page) if *table_page == page.name => !outside,
+                    _ => outside && table.file == page.file && about_the_type(table),
                 })
                 .flat_map(|table| table.rows.iter().map(move |row| (table, row.as_slice())))
                 .filter(|(_, row)| names(row, value))
@@ -2735,6 +2801,7 @@ struct Checker {
     described_without_their_name_first: Vec<String>,
     described_under_an_alias: Vec<String>,
     rows_taken: Vec<String>,
+    rows_of_tables_on_other_pages: Vec<String>,
     named_in_tables: BTreeMap<String, BTreeSet<String>>,
 }
 
@@ -3456,6 +3523,18 @@ impl Checker {
                 self.rows_taken
                     .push(format!("{c_name}: {}", title.as_str()));
             }
+            let page_of_the_type = owner.page.and_then(|page| spec.pages.get(page));
+            if let (Some((table, _)), Some(page)) = (found, page_of_the_type)
+                && let Some(table_page) = table
+                    .page
+                    .as_ref()
+                    .filter(|table_page| **table_page != page.name)
+            {
+                self.rows_of_tables_on_other_pages.push(format!(
+                    "{c_name}: {} on the page {table_page}",
+                    table.label()
+                ));
+            }
             if found.is_none() {
                 self.fail(
                     item,
@@ -3679,10 +3758,6 @@ const TABLES_THAT_NAME_A_VALUE_THAT_REACHES_THEM: &[(&str, &[&str])] = &[
         IMAGE_VIEW_TYPES,
     ),
     (
-        "the table “Image Type and Image View Type Compatibility Requirements”",
-        IMAGE_VIEW_TYPES,
-    ),
-    (
         "the table “Indirect Execution State Invalidation”",
         &[
             "VK_INDIRECT_COMMANDS_TOKEN_TYPE_EXECUTION_SET_EXT",
@@ -3713,6 +3788,16 @@ const TABLES_THAT_NAME_A_VALUE_THAT_REACHES_THEM: &[(&str, &[&str])] = &[
         "the table “Supported Pipeline Stage Flags”",
         &["VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT"],
     ),
+];
+
+const ROWS_OF_TABLES_ON_OTHER_PAGES: &[&str] = &[
+    "VK_IMAGE_VIEW_TYPE_1D: the table “Image Type and Image View Type Compatibility Requirements” on the page VkImageViewCreateInfo",
+    "VK_IMAGE_VIEW_TYPE_1D_ARRAY: the table “Image Type and Image View Type Compatibility Requirements” on the page VkImageViewCreateInfo",
+    "VK_IMAGE_VIEW_TYPE_2D: the table “Image Type and Image View Type Compatibility Requirements” on the page VkImageViewCreateInfo",
+    "VK_IMAGE_VIEW_TYPE_2D_ARRAY: the table “Image Type and Image View Type Compatibility Requirements” on the page VkImageViewCreateInfo",
+    "VK_IMAGE_VIEW_TYPE_3D: the table “Image Type and Image View Type Compatibility Requirements” on the page VkImageViewCreateInfo",
+    "VK_IMAGE_VIEW_TYPE_CUBE: the table “Image Type and Image View Type Compatibility Requirements” on the page VkImageViewCreateInfo",
+    "VK_IMAGE_VIEW_TYPE_CUBE_ARRAY: the table “Image Type and Image View Type Compatibility Requirements” on the page VkImageViewCreateInfo",
 ];
 
 const DESCRIBED_UNDER_AN_ALIAS: &[&str] = &[
@@ -4009,7 +4094,35 @@ fn generated_documentation_matches_the_specification() {
             .iter()
             .map(|(table, values)| (*table, values.to_vec()))
             .collect::<Vec<_>>(),
-        "exactly these tables name (with `ename:`, `code:` or bare) a value that nothing before the tables describes, other than the table whose row documents it. Among them: the untitled table of chapters/shaders.adoc, outside the reference pages in another file than the page of VkShaderStageFlagBits, whose rows start with lists of stages; “Heap Image View Type Dimensionality”, outside the reference pages in another file than the page of VkImageViewType, whose rows start with the bare names, so that the dump leaves it out; “Image Type and Image View Type Compatibility Requirements” and “Indirect Execution State Invalidation”, whose rows start with the values on the page of another type; and tables whose values a list item outside their page describes first. A table that joins them may say something about the value that the documentation should have"
+        "exactly these tables name (with `ename:`, `code:` or bare) a value that nothing before the tables describes, other than the table whose row documents it. Among them: the untitled table of chapters/shaders.adoc, outside the reference pages in another file than the page of VkShaderStageFlagBits, whose rows start with lists of stages; “Heap Image View Type Dimensionality”, outside the reference pages in another file than the page of VkImageViewType, whose rows start with the bare names, so that the dump leaves it out; “Indirect Execution State Invalidation”, whose rows start with the values on the page of another type, which their own page describes first; and tables whose values a list item outside their page describes first. A table that joins them may say something about the value that the documentation should have"
+    );
+    assert_eq!(
+        checker
+            .rows_of_tables_on_other_pages
+            .iter()
+            .map(String::as_str)
+            .collect::<BTreeSet<_>>(),
+        ROWS_OF_TABLES_ON_OTHER_PAGES
+            .iter()
+            .copied()
+            .collect::<BTreeSet<_>>(),
+        "exactly these values are documented with their row of a table on the reference page of another type"
+    );
+    assert_eq!(
+        spec.tables_on_the_page_of_another_type(),
+        [
+            (
+                "the table “Image Type and Image View Type Compatibility Requirements”".to_string(),
+                "VkImageViewCreateInfo".to_string(),
+                "VkImageViewType".to_string(),
+            ),
+            (
+                "the table “Indirect Execution State Invalidation”".to_string(),
+                "vkCmdExecuteGeneratedCommandsEXT".to_string(),
+                "VkIndirectCommandsTokenTypeEXT".to_string(),
+            ),
+        ],
+        "exactly these titled tables are on the reference page of another type, in the file of the page of the type of their values, and name only values of that type: their rows are rows of tables outside the page of the type. The seven image view types take their rows; the seven token types take the rows of “Supported Indirect Command Tokens” on their own page first"
     );
     let mut not_read = BTreeMap::<&str, usize>::new();
     for table in spec
@@ -4320,6 +4433,7 @@ fn fixture_specification() -> Specification {
             "VK_COLOR_CINNABAR".to_string(),
             BTreeSet::from(["VK_COLOR_VERMILION".to_string()]),
         )]),
+        value_types: BTreeMap::new(),
         values_of_structures_and_handles: BTreeSet::new(),
         tables: fixture_tables(),
         tables_not_read: Vec::new(),
@@ -6120,11 +6234,12 @@ fn table_rows_name_their_value_in_the_first_cell_and_keep_cells_over_several_lin
             .is_empty(),
         "a row with only empty cells describes nothing"
     );
-    assert!(
+    assert_eq!(
         specification
             .table_rows(Some("VkThing"), &values, "VK_COLOR_RED")
-            .is_empty(),
-        "a table on the page of another type does not describe the value"
+            .len(),
+        1,
+        "a titled table on the page of another type, in the file of the page, whose rows are all values of the type, is a table outside the page of the type"
     );
     assert_eq!(
         specification
@@ -6475,9 +6590,9 @@ fn checker_reports_a_row_that_the_generator_cannot_render_for_a_value_without_a_
             &["|Color |Steps", "|ename:VK_COLOR_YELLOW and more m|mix"],
         ),
         (
-            "a table on the page of another type",
+            "a table on the page of another type in another file",
             Some("VkThing"),
-            FIXTURE_FILE,
+            "chapters/other.adoc",
             &[".Yellow Shades", header],
             &["|Color |Steps", "|ename:VK_COLOR_YELLOW m|mix"],
         ),
@@ -6526,6 +6641,13 @@ fn checker_reports_a_table_that_cannot_be_read_and_names_a_value_without_a_descr
             &[".Yellow Counts", footer],
             "the table “Yellow Counts”",
         ),
+        (
+            "a titled table on the page of another type in the file of the page of the type",
+            Some("VkThing"),
+            FIXTURE_FILE,
+            &[".Yellow Counts", footer],
+            "the table “Yellow Counts”",
+        ),
     ] {
         let failures = named(page, file, above);
         assert!(
@@ -6549,9 +6671,9 @@ fn checker_reports_a_table_that_cannot_be_read_and_names_a_value_without_a_descr
             &[".Yellow Counts", footer],
         ),
         (
-            "a table on the page of another type",
+            "a table on the page of another type in another file",
             Some("VkThing"),
-            FIXTURE_FILE,
+            "chapters/other.adoc",
             &[".Yellow Counts", footer],
         ),
     ] {
