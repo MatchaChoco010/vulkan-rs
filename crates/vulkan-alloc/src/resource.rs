@@ -396,7 +396,11 @@ impl Allocator {
     /// # Panics
     ///
     /// Panics before any Vulkan call if `vkGetBufferMemoryRequirements2` is not loaded,
-    /// as on a device whose Vulkan version is below 1.1 (see the safety section).
+    /// as on a device whose Vulkan version is below 1.1. A loaded pointer does not show
+    /// that the device supports Vulkan 1.1: for a core command of a version above the
+    /// `VkApplicationInfo::apiVersion` of the instance, `vkGetDeviceProcAddr` may return
+    /// a pointer that must not be called. Vulkan 1.1 is a condition of the safety
+    /// section, which the caller meets.
     ///
     /// Panics when [`Allocator::allocate`] panics, because no identifier is left for a
     /// new allocation after 2<sup>64</sup> - 2 allocations in the process. The buffer is
@@ -629,7 +633,11 @@ impl Allocator {
     /// as on a device whose Vulkan version is below 1.1, or if `info.tiling` is
     /// [`vk::ImageTiling::DRM_FORMAT_MODIFIER_EXT`] and
     /// `vkGetImageDrmFormatModifierPropertiesEXT` is not loaded, as on a device created
-    /// without `VK_EXT_image_drm_format_modifier` (see the safety section).
+    /// without `VK_EXT_image_drm_format_modifier`. A loaded pointer does not show that
+    /// the device supports Vulkan 1.1: for a core command of a version above the
+    /// `VkApplicationInfo::apiVersion` of the instance, `vkGetDeviceProcAddr` may return
+    /// a pointer that must not be called. Vulkan 1.1 and the extension are conditions of
+    /// the safety section, which the caller meets.
     ///
     /// Panics when [`Allocator::allocate`] panics, because no identifier is left for a
     /// new allocation after 2<sup>64</sup> - 2 allocations in the process. The image is
@@ -766,8 +774,12 @@ impl Allocator {
     ///    with [`Allocator::map_memory`].
     ///
     /// Nothing is freed then, and the buffer is not destroyed: [`FreeError::allocation`]
-    /// hands the allocation back, so that the cause can be removed and both passed to
-    /// this function again.
+    /// hands the allocation back. For [`AllocationError::StillMapped`], release the
+    /// references with [`Allocator::unmap_memory`] and pass both to this function again.
+    /// For [`AllocationError::InvalidAllocation`], pass both to this function of the
+    /// allocator that made the allocation. If no allocator holds the allocation any
+    /// more, for example after [`Allocator::free_all`], its memory is freed already, and
+    /// the buffer is the caller's to destroy with `vkDestroyBuffer`.
     ///
     /// # Safety
     ///
@@ -812,8 +824,12 @@ impl Allocator {
     ///    with [`Allocator::map_memory`].
     ///
     /// Nothing is freed then, and the image is not destroyed: [`FreeError::allocation`]
-    /// hands the allocation back, so that the cause can be removed and both passed to
-    /// this function again.
+    /// hands the allocation back. For [`AllocationError::StillMapped`], release the
+    /// references with [`Allocator::unmap_memory`] and pass both to this function again.
+    /// For [`AllocationError::InvalidAllocation`], pass both to this function of the
+    /// allocator that made the allocation. If no allocator holds the allocation any
+    /// more, for example after [`Allocator::free_all`], its memory is freed already, and
+    /// the image is the caller's to destroy with `vkDestroyImage`.
     ///
     /// # Safety
     ///
@@ -936,10 +952,35 @@ mod tests {
         None
     }
 
+    unsafe extern "system" fn never_called() {
+        unreachable!("the command is called")
+    }
+
+    unsafe extern "system" fn only_the_vulkan_1_1_queries(
+        _device: vk::Device,
+        name: *const std::ffi::c_char,
+    ) -> vk::PFN_vkVoidFunction {
+        match unsafe { std::ffi::CStr::from_ptr(name) }.to_bytes() {
+            b"vkGetBufferMemoryRequirements2" | b"vkGetImageMemoryRequirements2" => {
+                Some(never_called)
+            }
+            _ => None,
+        }
+    }
+
     fn allocator_without_commands() -> Allocator {
+        allocator_with(no_commands)
+    }
+
+    fn allocator_with(
+        get_device_proc_addr: unsafe extern "system" fn(
+            vk::Device,
+            *const std::ffi::c_char,
+        ) -> vk::PFN_vkVoidFunction,
+    ) -> Allocator {
         let handle = vk::Device::null();
         let device = Device::from_raw(handle, unsafe {
-            vk::DeviceFn::load(Some(no_commands), handle)
+            vk::DeviceFn::load(Some(get_device_proc_addr), handle)
         });
         let mut memory_properties = vk::PhysicalDeviceMemoryProperties {
             memory_type_count: 1,
@@ -976,6 +1017,18 @@ mod tests {
         let _ = unsafe {
             allocator.create_image(
                 &vk::ImageCreateInfo::default(),
+                ResourceAllocationDesc::new(MemoryLocation::GpuOnly),
+            )
+        };
+    }
+
+    #[test]
+    #[should_panic(expected = "vkGetImageDrmFormatModifierPropertiesEXT is not loaded")]
+    fn an_image_with_a_drm_format_modifier_is_not_created_without_the_modifier_query() {
+        let mut allocator = allocator_with(only_the_vulkan_1_1_queries);
+        let _ = unsafe {
+            allocator.create_image(
+                &vk::ImageCreateInfo::default().tiling(vk::ImageTiling::DRM_FORMAT_MODIFIER_EXT),
                 ResourceAllocationDesc::new(MemoryLocation::GpuOnly),
             )
         };
