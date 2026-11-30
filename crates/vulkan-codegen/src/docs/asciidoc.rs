@@ -671,6 +671,8 @@ fn delimits(before: Option<char>, content: &str, after: Option<char>) -> bool {
     opens && closes
 }
 
+type Outside = (Option<char>, Option<char>, bool);
+
 fn next_unit(text: &str) -> Option<char> {
     match text.starts_with(MATH) {
         true => Some(PASSTHROUGH.0),
@@ -753,10 +755,10 @@ impl Converter<'_> {
     }
 
     fn formatted(&self, text: &str) -> Converted {
-        self.formatted_with(text, true)
+        self.formatted_with(text, true, (None, None, false))
     }
 
-    fn formatted_with(&self, text: &str, replacements: bool) -> Converted {
+    fn formatted_with(&self, text: &str, replacements: bool, outside: Outside) -> Converted {
         let mut out = String::with_capacity(text.len() + text.len() / 4);
         let mut index = 0;
         let mut previous = None::<char>;
@@ -769,7 +771,9 @@ impl Converter<'_> {
                 index += consumed;
                 continue;
             }
-            let (consumed, markdown) = self.markup(&text[..index], rest, replacements)?;
+            let written = out.chars().next_back();
+            let (consumed, markdown) =
+                self.markup(&text[..index], rest, replacements, (written, outside))?;
             out.push_str(&markdown);
             previous = rest[..consumed].chars().next_back();
             index += consumed;
@@ -876,6 +880,7 @@ impl Converter<'_> {
         quote: Quote,
         inner: &str,
         (before, after): (Option<char>, Option<char>),
+        after_unwritten: bool,
     ) -> Converted {
         let in_a_word =
             before.is_some_and(char::is_alphanumeric) || after.is_some_and(char::is_alphanumeric);
@@ -887,12 +892,12 @@ impl Converter<'_> {
                     (_, true) => ("*", "em"),
                     (_, false) => ("_", "em"),
                 };
-                match delimits(before, &content, after) {
+                match !after_unwritten && delimits(before, &content, after) {
                     true => format!("{mark}{content}{mark}"),
                     false => format!("<{tag}>{content}</{tag}>"),
                 }
             }
-            Quote::Mark => self.formatted(inner)?,
+            Quote::Mark => self.formatted_with(inner, true, (before, after, after_unwritten))?,
             Quote::Double => format!("“{}”", self.formatted(inner)?),
             Quote::Single => format!("‘{}’", self.formatted(inner)?),
             Quote::Superscript => format!("<sup>{}</sup>", self.formatted(inner)?),
@@ -916,7 +921,7 @@ impl Converter<'_> {
                 if inner.contains(PASSTHROUGH.0) || contains_passthrough(inner) {
                     return Err(Unsupported::Passthrough);
                 }
-                if self.formatted_with(inner, false)? != escape(inner) {
+                if self.formatted_with(inner, false, (None, None, false))? != escape(inner) {
                     return self.formatted(inner);
                 }
                 if replaced(inner) {
@@ -932,6 +937,7 @@ impl Converter<'_> {
         before: &str,
         rest: &str,
         replacements: bool,
+        (written, outside): (Option<char>, Outside),
     ) -> Result<(usize, String), Unsupported> {
         let previous = before.chars().next_back();
         let c = rest
@@ -943,8 +949,16 @@ impl Converter<'_> {
             let close = closing(rest)?;
             let inner = &rest[c.len_utf8()..close];
             let end = close + quote.close().len_utf8();
-            let around = (previous, next_unit(&rest[end..]));
-            return Ok((end, self.quote(quote, inner, around)?));
+            let after = &rest[end..];
+            let (next, after_unwritten) = match after.is_empty() {
+                true => (outside.1, outside.2),
+                false => (
+                    next_unit(after),
+                    after.starts_with([PASSTHROUGH.0, Quote::Mark.open()]),
+                ),
+            };
+            let around = (written.or(outside.0), next);
+            return Ok((end, self.quote(quote, inner, around, after_unwritten)?));
         }
         if c == PASSTHROUGH.0 {
             let close = after.find(PASSTHROUGH.1).expect("the end of a passthrough");
@@ -2918,6 +2932,25 @@ mod tests {
             markdown("a__(b__c and a__b)__c"),
             "a<em>(b</em>c and a<em>b)</em>c",
             "one edge that Markdown does not read is enough"
+        );
+    }
+
+    #[test]
+    fn emphasis_is_delimited_by_what_is_written_next_to_it() {
+        assert_eq!(
+            markdown("[eq]##x##_a_ and **(b)**+x+ and *(c)*[eq]##x##"),
+            "x*a* and <strong>(b)</strong>x and <strong>(c)</strong>x",
+            "the text of a role span or a passthrough is written next to the marks"
+        );
+        assert_eq!(
+            markdown("[eq]##x__(a)__## and [eq]##__(a)__x##"),
+            "x<em>(a)</em> and <em>(a)</em>x",
+            "the edges of a role span are text"
+        );
+        assert_eq!(
+            markdown("*a*`c` and `c`*(a)*"),
+            "**a**`c` and `c`**(a)**",
+            "a code span next to the marks is written with its backticks"
         );
     }
 

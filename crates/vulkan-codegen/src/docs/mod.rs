@@ -1879,6 +1879,9 @@ mod tests {
             ":taken: pass:n,-q[_t_]",
             ":again: pass:a,-q,n[_g_]",
             ":none: pass:none[_x_]",
+            ":append: pass:+q[_p_]",
+            ":prepend: pass:q+[_p_]",
+            ":first: pass:-q,q[_p_]",
         ]
         .join("\n");
         let specification = SPECIFICATION.join("\n").replacen(
@@ -1899,16 +1902,19 @@ mod tests {
             [
                 attribute("YCbCr", "Y′C~B~C~R~", true),
                 attribute("again", "_g_", true),
+                attribute("append", "pass:+q[_p_]", false),
                 attribute("both", "_q_", true),
+                attribute("first", "pass:-q,q[_p_]", false),
                 attribute("ibit", "_i_", false),
                 attribute("none", "_x_", false),
                 attribute("normal", "_n_", true),
                 attribute("plus", "+ ", false),
+                attribute("prepend", "pass:q+[_p_]", false),
                 attribute("special", "_c_", false),
                 attribute("taken", "_t_", false),
             ]
             .into(),
-            "a plain value is read after the quotes of the text that refers to it, a passthrough with `q` or `n` substitutes the quotes in its value unless a later `-q` or `-n` takes them away"
+            "a plain value is read after the quotes of the text that refers to it, a passthrough with `q` or `n` substitutes the quotes in its value unless a later `-q` or `-n` takes them away; a `+` or a `-` before the first substitution makes no passthrough of the value"
         );
 
         let specification = SPECIFICATION.join("\n").replacen(

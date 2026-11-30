@@ -2269,15 +2269,11 @@ fn attribute_value(entry: &str) -> (String, bool) {
     let substitutions = inner
         .get(1)
         .map_or("", |substitutions| substitutions.as_str());
-    let modifiers = substitutions.contains(['+', '-']);
     let mut quotes = false;
     for key in substitutions.split(',').filter(|key| !key.is_empty()) {
-        let (sign, key) = match key.strip_prefix(['+', '-']) {
-            Some(name) if modifiers => (&key[..1], name),
-            _ => (
-                "",
-                key.strip_suffix('+').filter(|_| modifiers).unwrap_or(key),
-            ),
+        let (sign, key) = match key.strip_prefix('-') {
+            Some(name) => ("-", name),
+            None => ("", key),
         };
         let has_quotes = match key {
             "q" | "quotes" | "n" | "normal" => true,
@@ -9436,6 +9432,9 @@ fn an_attribute_value_has_its_quotes_read_only_in_a_passthrough_with_the_quotes(
         ("pass:a,-n[_a_]", "_a_", false),
         ("pass:a,-q,n[_a_]", "_a_", true),
         ("pass:none[_a_]", "_a_", false),
+        ("pass:+q[_a_]", "pass:+q[_a_]", false),
+        ("pass:q+[_a_]", "pass:q+[_a_]", false),
+        ("pass:-q,q[_a_]", "pass:-q,q[_a_]", false),
     ] {
         assert_eq!(
             attribute_value(entry),

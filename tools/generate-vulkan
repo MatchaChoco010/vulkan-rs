@@ -1307,21 +1307,15 @@ def spec_items_outside_pages(
 def spec_pass_substitutions(substitutions: str, attribute: str) -> list[str]:
     """The substitutions of a passthrough `pass:substitutions[...]`, resolved as
     Asciidoctor's `resolve_subs` resolves them for an inline passthrough: a name or a
-    one-letter hint adds its substitutions, `-name` takes them away again, `+name` appends
-    them and `name+` puts them first. A name that Asciidoctor does not know for an inline
-    passthrough stops this script, because Asciidoctor would only warn and leave it out."""
-    if not substitutions:
-        return []
-    candidates = None
-    modifiers = "+" in substitutions or "-" in substitutions
-    for key in substitutions.replace(" ", "").split(","):
-        operation = None
-        if modifiers and key.startswith("+"):
-            operation, key = "append", key[1:]
-        elif modifiers and key.startswith("-"):
-            operation, key = "remove", key[1:]
-        elif modifiers and key.endswith("+"):
-            operation, key = "prepend", key[:-1]
+    one-letter hint adds its substitutions, and `-name` takes them away again.
+    `SPEC_PASSTHROUGH`, Asciidoctor's pattern of a passthrough value, allows no `+` and no
+    `-` before the first name, so the other modifiers of `resolve_subs` cannot occur: such a
+    value is a plain one. A name that Asciidoctor does not know for an inline passthrough
+    stops this script, because Asciidoctor would only warn and leave it out."""
+    candidates = []
+    for key in substitutions.split(",") if substitutions else []:
+        remove = key.startswith("-")
+        key = key.removeprefix("-")
         if key in ("verbatim", "v"):
             keys = ["specialcharacters"]
         elif key in SPEC_SUBSTITUTION_GROUPS:
@@ -1337,15 +1331,11 @@ def spec_pass_substitutions(substitutions: str, attribute: str) -> list[str]:
                 f"substitution `{key}`, which Asciidoctor does not know for an inline "
                 "passthrough"
             )
-        if candidates is None:
-            candidates = []
-        if operation == "remove":
+        if remove:
             candidates = [candidate for candidate in candidates if candidate not in keys]
-        elif operation == "prepend":
-            candidates = keys + candidates
         else:
             candidates = candidates + keys
-    return candidates or []
+    return candidates
 
 
 def spec_attributes(defined: set[str]) -> dict[str, dict]:
