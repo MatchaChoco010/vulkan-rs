@@ -65,8 +65,63 @@ struct Table {
     file: String,
     page: Option<String>,
     title: Option<String>,
-    header: Vec<String>,
+    header: Option<Vec<Cell>>,
     rows: Vec<Vec<Cell>>,
+}
+
+impl Table {
+    fn label(&self) -> String {
+        table_label(self.title.as_deref(), &self.file)
+    }
+}
+
+struct TableNotRead {
+    file: String,
+    page: Option<String>,
+    title: Option<String>,
+    text: String,
+}
+
+fn table_label(title: Option<&str>, file: &str) -> String {
+    match title {
+        Some(title) => format!("the table “{title}”"),
+        None => format!("a table without a title in {file}"),
+    }
+}
+
+fn table_title(above: &[String]) -> Option<String> {
+    above
+        .iter()
+        .find_map(|line| line.strip_prefix('.'))
+        .map(|title| title.trim().to_string())
+}
+
+fn value_name(value: &str) -> Regex {
+    regex(&format!(r"\bename:{}\b", regex::escape(value)))
+}
+
+fn any_name(value: &str) -> Regex {
+    regex(&format!(r"\b{}\b", regex::escape(value)))
+}
+
+fn values_of_the_first_cell(cell: &Cell) -> Vec<&str> {
+    let names = cell
+        .text
+        .split([',', '\n'])
+        .map(|part| {
+            part.trim()
+                .trim_end_matches(" +")
+                .trim_end_matches('+')
+                .trim()
+        })
+        .filter(|part| !part.is_empty())
+        .map(|part| {
+            part.strip_prefix("ename:").filter(|name| {
+                !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+            })
+        })
+        .collect::<Option<Vec<_>>>();
+    names.unwrap_or_default()
 }
 
 struct TableSyntax {
@@ -166,10 +221,7 @@ impl TableSyntax {
         above: &[String],
         content: &[String],
     ) -> Option<Table> {
-        let title = above
-            .iter()
-            .find_map(|line| line.strip_prefix('.'))
-            .map(|title| title.trim().to_string());
+        let title = table_title(above);
         let attributes = above
             .iter()
             .filter(|line| line.starts_with('[') && !line.starts_with("[["))
@@ -187,6 +239,7 @@ impl TableSyntax {
         let cells = self.cells(&content)?;
         let first_line = cells.first()?.0;
         let columns = match self.columns.captures(&attributes) {
+            Some(cols) if cols[1].trim().is_empty() => return None,
             Some(cols) => cols[1]
                 .split(',')
                 .map(|column| {
@@ -205,7 +258,7 @@ impl TableSyntax {
                     .count()
             }
         };
-        if columns < 2 || cells.len() % columns != 0 || cells.len() == columns {
+        if columns == 0 || cells.len() % columns != 0 {
             return None;
         }
         let is_blank = |line: &String| line.trim().is_empty();
@@ -215,11 +268,8 @@ impl TableSyntax {
             && after_the_gap.is_none_or(|line| self.cell_at_the_start.is_match(line));
         let has_header = !self.no_header_option.is_match(&attributes)
             && (self.header_option.is_match(&attributes) || implicit_header);
-        if !has_header {
-            return None;
-        }
         let mut cells = cells.into_iter().map(|(_, cell)| cell);
-        let header = cells.by_ref().take(columns).map(|cell| cell.text).collect();
+        let header = has_header.then(|| cells.by_ref().take(columns).collect());
         let cells = cells.collect::<Vec<_>>();
         let mut rows = Vec::new();
         let mut cells = cells.into_iter().peekable();
@@ -233,6 +283,22 @@ impl TableSyntax {
             header,
             rows,
         })
+    }
+
+    fn read_or_keep(
+        &self,
+        file: &str,
+        page: Option<String>,
+        above: &[String],
+        content: &[String],
+    ) -> Result<Table, TableNotRead> {
+        self.read(file, page.clone(), above, content)
+            .ok_or_else(|| TableNotRead {
+                file: file.to_string(),
+                page,
+                title: table_title(above),
+                text: [above, content].concat().join("\n"),
+            })
     }
 }
 
@@ -534,6 +600,7 @@ struct Specification {
     value_aliases: BTreeMap<String, BTreeSet<String>>,
     values_of_structures_and_handles: BTreeSet<String>,
     tables: Vec<Table>,
+    tables_not_read: Vec<TableNotRead>,
     extensions: BTreeSet<String>,
     attributes: BTreeMap<String, String>,
     titles: BTreeMap<String, String>,
@@ -994,6 +1061,7 @@ impl Specification {
         let mut pages = BTreeMap::new();
         let mut segments = Vec::new();
         let mut tables = Vec::new();
+        let mut tables_not_read = Vec::new();
         let mut titles = BTreeMap::new();
         let mut defined_anchors = BTreeMap::new();
         let mut published = BTreeSet::new();
@@ -1136,11 +1204,12 @@ impl Specification {
                         "{relative}: a table includes {include}, which the test neither reads nor knows as a part of a table that describes no value"
                     );
                 }
-                if includes.is_empty()
-                    && let Some(table) =
-                        table_syntax.read(&relative, page, &lines[start..index], content)
-                {
-                    tables.push(table);
+                if includes.is_empty() {
+                    let above = &lines[start..index];
+                    match table_syntax.read_or_keep(&relative, page, above, content) {
+                        Ok(table) => tables.push(table),
+                        Err(table) => tables_not_read.push(table),
+                    }
                 }
                 index = close + 1;
             }
@@ -1173,6 +1242,7 @@ impl Specification {
             value_aliases: sources.value_aliases.clone(),
             values_of_structures_and_handles: sources.values_of_structures_and_handles.clone(),
             tables,
+            tables_not_read,
             extensions,
             attributes,
             titles,
@@ -1623,17 +1693,139 @@ impl Specification {
         values: &BTreeSet<String>,
         value: &str,
     ) -> (bool, Vec<(&Table, &[Cell])>) {
+        let (on_the_page, mut rows) = self.table_rows_with_text(page, values, value);
+        rows.retain(|(table, row)| self.why_not_rendered(table, row).is_none());
+        (on_the_page, rows)
+    }
+
+    fn has_a_note_mark(&self, text: &str) -> bool {
+        self.markup
+            .mark
+            .find_iter(text)
+            .any(|mark| !text[..mark.start()].ends_with(|c: char| c.is_ascii_digit()))
+    }
+
+    fn why_not_rendered(&self, table: &Table, row: &[Cell]) -> Option<&'static str> {
+        if !self.cell_is_readable(&row[0]) {
+            return Some("its first cell cannot be read");
+        }
+        let Some(header) = &table.header else {
+            let says_something = row[1..].iter().any(|cell| !cell.text.is_empty());
+            return says_something.then_some("the table has no header row");
+        };
+        for (cell, label) in row.iter().zip(header).skip(1) {
+            if cell.text.is_empty() {
+                continue;
+            }
+            let label_breaks = self
+                .markup
+                .hard_break
+                .find_iter(&label.text)
+                .any(|found| found.end() < label.text.len());
+            let why = if !self.cell_is_readable(cell) {
+                "a cell cannot be read"
+            } else if self.has_a_note_mark(&cell.text) {
+                "a cell carries a note mark"
+            } else if self.visible(&label.text).trim().is_empty() {
+                "its column has no header"
+            } else if label_breaks {
+                "the header of its column has several lines"
+            } else if !self.cell_is_readable(label) {
+                "the header of its column cannot be read"
+            } else if self.has_a_note_mark(&label.text) {
+                "the header of its column carries a note mark"
+            } else {
+                continue;
+            };
+            return Some(why);
+        }
+        let title = table.title.as_ref().map(|title| Cell {
+            style: None,
+            text: title.clone(),
+        });
+        match title {
+            Some(title) if !self.cell_is_readable(&title) => Some("the title cannot be read"),
+            Some(title) if self.has_a_note_mark(&title.text) => {
+                Some("the title carries a note mark")
+            }
+            _ => None,
+        }
+    }
+
+    fn what_stops_the_generator(
+        &self,
+        page: Option<&str>,
+        values: &BTreeSet<String>,
+        value: &str,
+        outside_the_pages: bool,
+    ) -> Vec<String> {
+        let Some(page_of_the_type) = page.and_then(|page| self.pages.get(page)) else {
+            return Vec::new();
+        };
+        let (on_the_page, rows) = self.table_rows_with_text(page, values, value);
+        let rows_reached = on_the_page || outside_the_pages;
+        let mut stops = rows
+            .into_iter()
+            .filter(|_| rows_reached)
+            .filter_map(|(table, row)| {
+                let why = self.why_not_rendered(table, row)?;
+                Some(format!(
+                    "the row of `{value}` in {} cannot be rendered: {why}",
+                    table.label()
+                ))
+            })
+            .collect::<Vec<_>>();
+        let named = value_name(value);
+        for table in &self.tables_not_read {
+            let in_its_place = match &table.page {
+                Some(table_page) => *table_page == page_of_the_type.name,
+                None => {
+                    outside_the_pages
+                        && !on_the_page
+                        && table.file == page_of_the_type.file
+                        && table.title.is_some()
+                }
+            };
+            if in_its_place && named.is_match(&table.text) {
+                stops.push(format!(
+                    "{} names `{value}` and cannot be read",
+                    table_label(table.title.as_deref(), &table.file)
+                ));
+            }
+        }
+        stops
+    }
+
+    fn tables_that_name(&self, value: &str) -> Vec<String> {
+        let named = any_name(value);
+        let read = self.tables.iter().filter(|table| {
+            let header = table.header.iter().flatten();
+            let mut cells = header.chain(table.rows.iter().flatten());
+            table.title.iter().any(|title| named.is_match(title))
+                || cells.any(|cell| named.is_match(&cell.text))
+        });
+        let not_read = self.tables_not_read.iter();
+        let not_read = not_read.filter(|table| named.is_match(&table.text));
+        read.map(Table::label)
+            .chain(not_read.map(|table| table_label(table.title.as_deref(), &table.file)))
+            .collect()
+    }
+
+    fn table_rows_with_text(
+        &self,
+        page: Option<&str>,
+        values: &BTreeSet<String>,
+        value: &str,
+    ) -> (bool, Vec<(&Table, &[Cell])>) {
         let Some(page) = page.and_then(|page| self.pages.get(page)) else {
             return (true, Vec::new());
         };
-        let names = |row: &[Cell], value: &str| row[0].text.strip_prefix("ename:") == Some(value);
+        let names = |row: &[Cell], value: &str| values_of_the_first_cell(&row[0]).contains(&value);
         let about_the_type = |table: &Table| {
             table.title.is_some()
                 && table.rows.iter().all(|row| {
-                    row[0]
-                        .text
-                        .strip_prefix("ename:")
-                        .is_some_and(|name| values.contains(name))
+                    let named = values_of_the_first_cell(&row[0]);
+                    !named.is_empty() && named.iter().all(|name| values.contains(*name))
                 })
         };
         let rows_in = |outside: bool| {
@@ -1653,8 +1845,7 @@ impl Specification {
             rows = rows_in(true);
         }
         rows.retain(|(_, row)| {
-            row[1..].iter().any(|cell| !cell.text.is_empty())
-                && row.iter().all(|cell| self.cell_is_readable(cell))
+            row[1..].iter().any(|cell| !cell.text.is_empty()) || !self.cell_is_readable(&row[0])
         });
         (on_the_page, rows)
     }
@@ -2135,7 +2326,8 @@ impl Specification {
         }
         for table in &self.tables {
             let cells = table.rows.iter().flatten().map(|cell| &cell.text);
-            let texts = table.title.iter().chain(&table.header).chain(cells);
+            let header = table.header.iter().flatten().map(|cell| &cell.text);
+            let texts = table.title.iter().chain(header).chain(cells);
             for anchor in texts.flat_map(|text| self.untitled_references(text)) {
                 let place = table.page.clone().unwrap_or(table.file.clone());
                 references.insert((place, anchor.to_string()));
@@ -2543,6 +2735,7 @@ struct Checker {
     described_without_their_name_first: Vec<String>,
     described_under_an_alias: Vec<String>,
     rows_taken: Vec<String>,
+    named_in_tables: BTreeMap<String, BTreeSet<String>>,
 }
 
 struct Generated {
@@ -3033,6 +3226,8 @@ impl Checker {
             if spec.values_of_structures_and_handles.contains(c_name) {
                 self.fail(item, format!("the registry has a structure or a handle for `{c_name}`, which comes before the description under its alias name `{other}`"));
             }
+            self.generator_stops(spec, owner, item, c_name, true);
+            self.reaches_the_tables(spec, owner, c_name, &[]);
             self.contained(spec, item, page, description);
             self.whole(spec, item, page, ("ename", other), description);
             self.described_under_an_alias
@@ -3073,6 +3268,8 @@ impl Checker {
             if !spec.table_rows(Some(page), values, c_name).is_empty() {
                 self.fail(item, format!("the specification describes `{c_name}` in a table row, but the documentation does not use it"));
             }
+            self.generator_stops(spec, owner, item, c_name, true);
+            self.reaches_the_tables(spec, owner, c_name, &[]);
             let under_an_alias = spec
                 .value_aliases
                 .get(c_name.as_str())
@@ -3096,7 +3293,9 @@ impl Checker {
         if rest.starts_with(" in the table “")
             || rest.starts_with(" in a table of the specification:")
         {
-            self.tabulated(spec, generated, owner, item, c_name, raw);
+            let taken = self.tabulated(spec, generated, owner, item, c_name, raw);
+            self.generator_stops(spec, owner, item, c_name, true);
+            self.reaches_the_tables(spec, owner, c_name, &taken);
             let (on_the_page, _) = spec.table_rows_and_their_place(owner_page, values, c_name);
             let elsewhere = spec.described_outside_the_page(owner_page.unwrap_or_default(), c_name);
             if let (false, [description]) = (on_the_page, elsewhere) {
@@ -3113,6 +3312,8 @@ impl Checker {
                 if on_the_page && !rows.is_empty() {
                     self.fail(item, format!("the specification describes `{c_name}` in a table row of the page `{page}`, which comes before the list item of {}", description.place()));
                 }
+                self.generator_stops(spec, owner, item, c_name, false);
+                self.reaches_the_tables(spec, owner, c_name, &[]);
                 self.described_outside_their_page
                     .push(format!("{c_name}: {}", description.place()));
                 let expected = spec.words(&description.text);
@@ -3142,6 +3343,44 @@ impl Checker {
         }
     }
 
+    fn reaches_the_tables(
+        &mut self,
+        spec: &Specification,
+        owner: Owner<'_>,
+        c_name: &str,
+        taken: &[String],
+    ) {
+        if !owner.page.is_some_and(|page| spec.pages.contains_key(page)) {
+            return;
+        }
+        for table in spec.tables_that_name(c_name) {
+            if !taken.contains(&table) {
+                self.named_in_tables
+                    .entry(table)
+                    .or_default()
+                    .insert(c_name.to_string());
+            }
+        }
+    }
+
+    fn generator_stops(
+        &mut self,
+        spec: &Specification,
+        owner: Owner<'_>,
+        item: &str,
+        c_name: &str,
+        outside_the_pages: bool,
+    ) {
+        for stop in
+            spec.what_stops_the_generator(owner.page, owner.values, c_name, outside_the_pages)
+        {
+            self.fail(
+                item,
+                format!("{stop}, and the generator stops for it before it documents `{c_name}` from a later source"),
+            );
+        }
+    }
+
     fn row_is_rendered(
         spec: &Specification,
         generated: &Generated,
@@ -3156,7 +3395,10 @@ impl Checker {
         cells.len() == filled
             && cells.iter().all(|(text, lines)| {
                 (1..row.len()).any(|column| {
-                    let label = spec.visible(&table.header[column]);
+                    let Some(header) = &table.header else {
+                        return false;
+                    };
+                    let label = spec.visible(&header[column].text);
                     let matches =
                         |value: &str| spec.cell_matches(generated, &row[column].text, value);
                     if !lines.is_empty() {
@@ -3177,30 +3419,31 @@ impl Checker {
         item: &str,
         c_name: &str,
         doc: &str,
-    ) {
+    ) -> Vec<String> {
+        let mut taken = Vec::new();
         let rows = spec.table_rows(owner.page, owner.values, c_name);
         let paragraphs = doc.trim().split("\n\n").collect::<Vec<_>>();
         if paragraphs.len() % 2 != 0 {
             self.fail(item, "has a table row without its cells");
-            return;
+            return taken;
         }
         for pair in paragraphs.chunks(2) {
             let lead = flat(pair[0]);
             let Some(captures) = generated.table_row.captures(&lead) else {
                 self.fail(item, format!("`{lead}` does not name a table row"));
-                return;
+                return taken;
             };
             if &captures[1] != c_name {
                 self.fail(
                     item,
                     format!("is documented with the table row of `{}`", &captures[1]),
                 );
-                return;
+                return taken;
             }
             let title = captures
                 .get(2)
                 .map(|title| generated.visible(title.as_str()));
-            let found = rows.iter().any(|(table, row)| {
+            let found = rows.iter().find(|(table, row)| {
                 let same_title = match (&title, &table.title) {
                     (Some(generated), Some(source)) => *generated == spec.visible(source),
                     (None, None) => true,
@@ -3208,11 +3451,12 @@ impl Checker {
                 };
                 same_title && Self::row_is_rendered(spec, generated, table, row, pair[1])
             });
+            taken.extend(found.map(|(table, _)| table.label()));
             if let Some(title) = captures.get(2) {
                 self.rows_taken
                     .push(format!("{c_name}: {}", title.as_str()));
             }
-            if !found {
+            if found.is_none() {
                 self.fail(
                     item,
                     format!(
@@ -3220,10 +3464,11 @@ impl Checker {
                         flat(&pair.join(" "))
                     ),
                 );
-                return;
+                return taken;
             }
         }
         self.tabulated_values += 1;
+        taken
     }
 
     fn parameters(
@@ -3393,6 +3638,82 @@ const TABLES_WITH_ROWS_FROM_THE_REGISTRY: [&str; 2] =
 
 const ROWS_FROM_THE_REGISTRY: &[&str] =
     &["VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM: Supported Pipeline Stage Flags"];
+
+const IMAGE_VIEW_TYPES: &[&str] = &[
+    "VK_IMAGE_VIEW_TYPE_1D",
+    "VK_IMAGE_VIEW_TYPE_1D_ARRAY",
+    "VK_IMAGE_VIEW_TYPE_2D",
+    "VK_IMAGE_VIEW_TYPE_2D_ARRAY",
+    "VK_IMAGE_VIEW_TYPE_3D",
+    "VK_IMAGE_VIEW_TYPE_CUBE",
+    "VK_IMAGE_VIEW_TYPE_CUBE_ARRAY",
+];
+
+const TABLES_THAT_NAME_A_VALUE_THAT_REACHES_THEM: &[(&str, &[&str])] = &[
+    (
+        "a table without a title in chapters/shaders.adoc",
+        &["VK_SHADER_STAGE_SUBPASS_SHADING_BIT_HUAWEI"],
+    ),
+    (
+        "the table “Feature bits in pname:linearTilingTensorFeatures”",
+        &["VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM"],
+    ),
+    (
+        "the table “Feature bits in pname:optimalTilingTensorFeatures”",
+        &["VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM"],
+    ),
+    (
+        "the table “Format Feature Dependent Image Usage Flags”",
+        &["VK_FORMAT_FEATURE_2_TENSOR_IMAGE_ALIASING_BIT_ARM"],
+    ),
+    (
+        "the table “Format feature dependent tensor usage flags”",
+        &[
+            "VK_FORMAT_FEATURE_2_TENSOR_DATA_GRAPH_BIT_ARM",
+            "VK_FORMAT_FEATURE_2_TENSOR_IMAGE_ALIASING_BIT_ARM",
+            "VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM",
+        ],
+    ),
+    (
+        "the table “Heap Image View Type Dimensionality”",
+        IMAGE_VIEW_TYPES,
+    ),
+    (
+        "the table “Image Type and Image View Type Compatibility Requirements”",
+        IMAGE_VIEW_TYPES,
+    ),
+    (
+        "the table “Indirect Execution State Invalidation”",
+        &[
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_EXECUTION_SET_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_INDEX_BUFFER_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_PUSH_CONSTANT_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_PUSH_DATA_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_PUSH_DATA_SEQUENCE_INDEX_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_SEQUENCE_INDEX_EXT",
+            "VK_INDIRECT_COMMANDS_TOKEN_TYPE_VERTEX_BUFFER_EXT",
+        ],
+    ),
+    (
+        "the table “Mandatory tensor format support”",
+        &["VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM"],
+    ),
+    (
+        "the table “SPIR-V and Vulkan ImageView Dimension Compatibility”",
+        IMAGE_VIEW_TYPES,
+    ),
+    (
+        "the table “Supported Access Types”",
+        &[
+            "VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM",
+            "VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT",
+        ],
+    ),
+    (
+        "the table “Supported Pipeline Stage Flags”",
+        &["VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT"],
+    ),
+];
 
 const DESCRIBED_UNDER_AN_ALIAS: &[&str] = &[
     "VkImageCreateFlagBits::VK_IMAGE_CREATE_DESCRIPTOR_HEAP_CAPTURE_REPLAY_BIT_EXT under VK_IMAGE_CREATE_DESCRIPTOR_BUFFER_CAPTURE_REPLAY_BIT_EXT",
@@ -3675,6 +3996,38 @@ fn generated_documentation_matches_the_specification() {
             .collect::<BTreeSet<_>>(),
         "exactly these values are documented with the list item that their page has under a name that the registry gives them as an alias"
     );
+    assert_eq!(
+        checker
+            .named_in_tables
+            .iter()
+            .map(|(table, values)| (
+                table.as_str(),
+                values.iter().map(String::as_str).collect::<Vec<_>>()
+            ))
+            .collect::<Vec<_>>(),
+        TABLES_THAT_NAME_A_VALUE_THAT_REACHES_THEM
+            .iter()
+            .map(|(table, values)| (*table, values.to_vec()))
+            .collect::<Vec<_>>(),
+        "exactly these tables name (with `ename:`, `code:` or bare) a value that nothing before the tables describes, other than the table whose row documents it. Among them: the untitled table of chapters/shaders.adoc, outside the reference pages in another file than the page of VkShaderStageFlagBits, whose rows start with lists of stages; “Heap Image View Type Dimensionality”, outside the reference pages in another file than the page of VkImageViewType, whose rows start with the bare names, so that the dump leaves it out; “Image Type and Image View Type Compatibility Requirements” and “Indirect Execution State Invalidation”, whose rows start with the values on the page of another type; and tables whose values a list item outside their page describes first. A table that joins them may say something about the value that the documentation should have"
+    );
+    let mut not_read = BTreeMap::<&str, usize>::new();
+    for table in spec
+        .tables_not_read
+        .iter()
+        .filter(|table| table.text.contains("ename:"))
+    {
+        *not_read.entry(table.file.as_str()).or_default() += 1;
+    }
+    assert_eq!(
+        not_read.into_iter().collect::<Vec<_>>(),
+        [
+            ("appendices/compressedtex.adoc", 1),
+            ("chapters/formats.adoc", 17),
+            ("chapters/primsrast.adoc", 1),
+        ],
+        "the tables with an enumerant that the test does not read, by their file: 18 tables about formats and “Standard Sample Locations”, each with a cell that spans columns or rows, the same tables as the generator. One of them, “Mandatory tensor format support”, names a value that reaches the tables (pinned above), outside the reference pages: the value takes its list item outside the page first, so that the tables outside the pages are not asked for it"
+    );
     for (title, expected) in TABLES_WITH_ROWS_FROM_THE_REGISTRY.into_iter().zip([46, 51]) {
         let rows = spec
             .tables
@@ -3913,44 +4266,6 @@ fn fixture_tables() -> Vec<Table> {
         fixture_table(
             FIXTURE_FILE,
             Some("VkColor"),
-            &[".Cyan Shades", "[options=\"header\",cols=\"1,1a\"]"],
-            &[
-                "|Color |Formula",
-                "|ename:VK_COLOR_CYAN |",
-                "[latexmath]",
-                "++++",
-                "c = 1",
-                "++++",
-            ],
-        ),
-        fixture_table(
-            FIXTURE_FILE,
-            Some("VkColor"),
-            &[".Magenta Shades", "[options=\"header,footer\"]"],
-            &[
-                "|Color |Count",
-                "|ename:VK_COLOR_MAGENTA |one",
-                "|Total |one",
-            ],
-        ),
-        fixture_table(
-            FIXTURE_FILE,
-            Some("VkColor"),
-            &[".Mixed Shades", "[options=\"header\",cols=\"1,1\"]"],
-            &[
-                "|Color |Steps",
-                "|ename:VK_COLOR_YELLOW a|",
-                "1. mix",
-                "2. stir",
-                "|ename:VK_COLOR_ORANGE a|",
-                "!===",
-                "!red !yellow",
-                "!===",
-            ],
-        ),
-        fixture_table(
-            FIXTURE_FILE,
-            Some("VkColor"),
             &[".Advanced Colors", "[options=\"header\"]"],
             &[
                 "|Color |Formula",
@@ -4007,6 +4322,7 @@ fn fixture_specification() -> Specification {
         )]),
         values_of_structures_and_handles: BTreeSet::new(),
         tables: fixture_tables(),
+        tables_not_read: Vec::new(),
         extensions: BTreeSet::new(),
         attributes: BTreeMap::from([("times".to_string(), "×".to_string())]),
         titles: BTreeMap::new(),
@@ -5817,13 +6133,43 @@ fn table_rows_name_their_value_in_the_first_cell_and_keep_cells_over_several_lin
         1,
         "a titled table outside any page, in the file of the page, whose rows are all values of the type"
     );
+    let mut specification = fixture_specification();
+    specification.tables.extend(fixture_table(
+        FIXTURE_FILE,
+        None,
+        &[".Golds", "[options=\"header\"]"],
+        &[
+            "|Color |Use",
+            "|ename:VK_COLOR_GOLD, +",
+            "ename:VK_COLOR_SILVER |medals",
+            "|ename:VK_COLOR_ALL,ename:VK_COLOR_PINK |all",
+        ],
+    ));
+    for value in [
+        "VK_COLOR_GOLD",
+        "VK_COLOR_SILVER",
+        "VK_COLOR_ALL",
+        "VK_COLOR_PINK",
+    ] {
+        let rows = specification.table_rows(Some("VkColor"), &values, value);
+        assert_eq!(
+            rows.iter()
+                .map(|(table, _)| table.title.as_deref())
+                .collect::<Vec<_>>(),
+            [Some("Golds")],
+            "a first cell that names several values is a row of each: {value}"
+        );
+    }
 }
 
 #[test]
 fn the_implicit_header_of_a_table_is_its_first_row_when_an_empty_line_follows_the_first_line() {
     let header_and_rows = |content: &[&str]| {
-        fixture_table(FIXTURE_FILE, None, &["[cols=\"1,1\"]"], content)
-            .map(|table| (table.header.join(" "), table.rows.len()))
+        fixture_table(FIXTURE_FILE, None, &["[cols=\"1,1\"]"], content).and_then(|table| {
+            let header = table.header?;
+            let header = header.iter().map(|cell| cell.text.as_str());
+            Some((header.collect::<Vec<_>>().join(" "), table.rows.len()))
+        })
     };
     for (content, rows) in [
         (&["|a |b |c |d", "", "|e |f"][..], 2),
@@ -5846,13 +6192,29 @@ fn the_implicit_header_of_a_table_is_its_first_row_when_an_empty_line_follows_th
         &["|a |b", "", "x |c |d"][..],
     ] {
         assert_eq!(header_and_rows(content), None, "{content:?}");
+        let rows = fixture_table(FIXTURE_FILE, None, &["[cols=\"1,1\"]"], content)
+            .map(|table| table.rows.len());
+        assert_eq!(
+            rows,
+            Some(2),
+            "a table without a header row is read: {content:?}"
+        );
     }
+    let one_column = fixture_table(
+        FIXTURE_FILE,
+        None,
+        &["[width=\"70%\"]"],
+        &["|ename:VK_A", "|ename:VK_B"],
+    )
+    .map(|table| (table.header.is_none(), table.rows.len()));
+    assert_eq!(one_column, Some((true, 2)), "a table of one column is read");
 }
 
 #[test]
 fn the_columns_of_a_table_are_counted_as_asciidoctor_counts_them_or_the_table_is_not_read() {
     let columns = |above: &[&str], content: &[&str]| {
-        fixture_table(FIXTURE_FILE, None, above, content).map(|table| table.header.len())
+        fixture_table(FIXTURE_FILE, None, above, content)
+            .and_then(|table| table.header.map(|header| header.len()))
     };
     let header = "[options=\"header\"]";
     for (content, counted) in [
@@ -5894,10 +6256,6 @@ fn tables_that_could_be_misread_or_misattributed_describe_no_value() {
     let specification = fixture_specification();
     let values = color_values();
     for (value, shape) in [
-        ("VK_COLOR_CYAN", "a column with a style in `cols`"),
-        ("VK_COLOR_MAGENTA", "a table with a footer"),
-        ("VK_COLOR_YELLOW", "an AsciiDoc cell with an ordered list"),
-        ("VK_COLOR_ORANGE", "an AsciiDoc cell with a nested table"),
         ("VK_COLOR_WHITE", "an untitled table outside any page"),
         ("VK_COLOR_GREY", "a table outside any page in another file"),
         (
@@ -5921,6 +6279,288 @@ fn tables_that_could_be_misread_or_misattributed_describe_no_value() {
             &format!(
                 "Color::{constant}: ``{value}` in the table “Shades” of the specification: - Use: x` is not a row that the specification has for `{value}`"
             ),
+        );
+    }
+}
+
+fn fixture_failures_with_the_table(
+    page: Option<&str>,
+    file: &str,
+    above: &[&str],
+    content: &[&str],
+) -> Vec<String> {
+    let lines = |lines: &[&str]| {
+        lines
+            .iter()
+            .map(|line| line.to_string())
+            .collect::<Vec<_>>()
+    };
+    let mut specification = fixture_specification();
+    let page = page.map(str::to_string);
+    match TableSyntax::new().read_or_keep(file, page, &lines(above), &lines(content)) {
+        Ok(table) => specification.tables.push(table),
+        Err(table) => specification.tables_not_read.push(table),
+    }
+    let source = FIXTURE_SOURCE.replace("PAGES/", REFERENCE_PAGES);
+    let file = syn::parse_file(&source).expect("the fixture parses");
+    let mut checker = Checker::default();
+    check_files(&specification, &Generated::new(), &mut checker, &[file]);
+    checker.failures
+}
+
+const GENERATOR_STOPS: &str =
+    ", and the generator stops for it before it documents `VK_COLOR_YELLOW` from a later source";
+
+#[test]
+fn checker_reports_a_row_that_the_generator_cannot_render_for_a_value_without_a_description() {
+    let header = "[options=\"header\",cols=\"1,1\"]";
+    let row_stops = |why: &str| {
+        format!(
+            "Color::YELLOW: the row of `VK_COLOR_YELLOW` in the table “Yellow Shades” cannot be \
+             rendered: {why}{GENERATOR_STOPS}"
+        )
+    };
+    for (shape, above, content, why) in [
+        (
+            "an AsciiDoc cell with an ordered list",
+            &[".Yellow Shades", header][..],
+            &[
+                "|Color |Steps",
+                "|ename:VK_COLOR_YELLOW a|",
+                "1. mix",
+                "2. stir",
+            ][..],
+            "a cell cannot be read",
+        ),
+        (
+            "an AsciiDoc cell with a nested table",
+            &[".Yellow Shades", header],
+            &[
+                "|Color |Steps",
+                "|ename:VK_COLOR_YELLOW a|",
+                "!===",
+                "!red !yellow",
+                "!===",
+            ],
+            "a cell cannot be read",
+        ),
+        (
+            "a cell with another style",
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "|ename:VK_COLOR_YELLOW m|mix"],
+            "a cell cannot be read",
+        ),
+        (
+            "a cell with an attribute that the specification does not define",
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "|ename:VK_COLOR_YELLOW |{unknown}"],
+            "a cell cannot be read",
+        ),
+        (
+            "a cell of two paragraphs",
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "|ename:VK_COLOR_YELLOW |mix", "", "stir"],
+            "a cell cannot be read",
+        ),
+        (
+            "a note mark in a cell",
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "|ename:VK_COLOR_YELLOW |mix^1^"],
+            "a cell carries a note mark",
+        ),
+        (
+            "a column without a header",
+            &[".Yellow Shades", header],
+            &["|Color |", "|ename:VK_COLOR_YELLOW |mix"],
+            "its column has no header",
+        ),
+        (
+            "a header of two lines",
+            &[".Yellow Shades", header],
+            &["|Color |Steps +", "to take", "|ename:VK_COLOR_YELLOW |mix"],
+            "the header of its column has several lines",
+        ),
+        (
+            "a header with a style",
+            &[".Yellow Shades", header],
+            &["|Color m|Steps", "|ename:VK_COLOR_YELLOW |mix"],
+            "the header of its column cannot be read",
+        ),
+        (
+            "a note mark in a header",
+            &[".Yellow Shades", header],
+            &["|Color |Steps^2^", "|ename:VK_COLOR_YELLOW |mix"],
+            "the header of its column carries a note mark",
+        ),
+        (
+            "a table without a header row",
+            &[".Yellow Shades"],
+            &["|Color |Steps", "|ename:VK_COLOR_YELLOW |mix"],
+            "the table has no header row",
+        ),
+        (
+            "a first cell with a style",
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "m|ename:VK_COLOR_YELLOW |mix"],
+            "its first cell cannot be read",
+        ),
+        (
+            "a first cell with a style in a row that says nothing else",
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "m|ename:VK_COLOR_YELLOW |"],
+            "its first cell cannot be read",
+        ),
+        (
+            "a first cell that names several values",
+            &[".Yellow Shades", header],
+            &[
+                "|Color |Steps",
+                "|ename:VK_COLOR_GOLD, +",
+                "ename:VK_COLOR_YELLOW m|mix",
+            ],
+            "a cell cannot be read",
+        ),
+    ] {
+        let failures =
+            fixture_failures_with_the_table(Some("VkColor"), FIXTURE_FILE, above, content);
+        assert!(failures.contains(&row_stops(why)), "{shape}: {failures:#?}");
+    }
+    let failures = fixture_failures_with_the_table(
+        Some("VkColor"),
+        FIXTURE_FILE,
+        &[".Yellow^3^ Shades", header],
+        &["|Color |Steps", "|ename:VK_COLOR_YELLOW |mix"],
+    );
+    assert!(
+        failures.contains(&format!(
+            "Color::YELLOW: the row of `VK_COLOR_YELLOW` in the table “Yellow^3^ Shades” cannot be \
+             rendered: the title carries a note mark{GENERATOR_STOPS}"
+        )),
+        "a note mark in the title: {failures:#?}"
+    );
+    for (shape, page, file, above, content) in [
+        (
+            "a superscript after a digit, which is an exponent",
+            Some("VkColor"),
+            FIXTURE_FILE,
+            &[".Yellow Shades", header][..],
+            &["|Color |Steps", "|ename:VK_COLOR_YELLOW |2^8^ steps"][..],
+        ),
+        (
+            "a mark in a column whose cell in the row is empty",
+            Some("VkColor"),
+            FIXTURE_FILE,
+            &[".Yellow Shades", "[options=\"header\",cols=\"1,1,1\"]"],
+            &["|Color |Steps |Notes^1^", "|ename:VK_COLOR_YELLOW |mix |"],
+        ),
+        (
+            "a row that says nothing else",
+            Some("VkColor"),
+            FIXTURE_FILE,
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "|ename:VK_COLOR_YELLOW m|"],
+        ),
+        (
+            "a table of one column",
+            Some("VkColor"),
+            FIXTURE_FILE,
+            &[".Yellow Shades"],
+            &["|ename:VK_COLOR_RED", "|ename:VK_COLOR_YELLOW"],
+        ),
+        (
+            "a first cell with text besides the names",
+            Some("VkColor"),
+            FIXTURE_FILE,
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "|ename:VK_COLOR_YELLOW and more m|mix"],
+        ),
+        (
+            "a table on the page of another type",
+            Some("VkThing"),
+            FIXTURE_FILE,
+            &[".Yellow Shades", header],
+            &["|Color |Steps", "|ename:VK_COLOR_YELLOW m|mix"],
+        ),
+    ] {
+        let failures = fixture_failures_with_the_table(page, file, above, content);
+        assert!(
+            !failures
+                .iter()
+                .any(|failure| failure.contains("the generator stops")),
+            "{shape}: {failures:#?}"
+        );
+    }
+}
+
+#[test]
+fn checker_reports_a_table_that_cannot_be_read_and_names_a_value_without_a_description() {
+    let named = |page: Option<&str>, file: &str, above: &[&str]| {
+        let content = [
+            "|Color |Count",
+            "|ename:VK_COLOR_RED |one",
+            "|ename:VK_COLOR_YELLOW, ename:VK_COLOR_YELLOWISH |two",
+            "|Total |three",
+        ];
+        fixture_failures_with_the_table(page, file, above, &content)
+    };
+    let footer = "[options=\"header,footer\"]";
+    for (shape, page, file, above, label) in [
+        (
+            "a table with a footer on the page of the type",
+            Some("VkColor"),
+            "chapters/other.adoc",
+            &[".Yellow Counts", footer][..],
+            "the table “Yellow Counts”",
+        ),
+        (
+            "a table with a style in `cols` on the page of the type",
+            Some("VkColor"),
+            FIXTURE_FILE,
+            &["[options=\"header\",cols=\"1,1a\"]"],
+            "a table without a title in chapters/things.adoc",
+        ),
+        (
+            "a titled table outside the pages in the file of the page of the type",
+            None,
+            FIXTURE_FILE,
+            &[".Yellow Counts", footer],
+            "the table “Yellow Counts”",
+        ),
+    ] {
+        let failures = named(page, file, above);
+        assert!(
+            failures.contains(&format!(
+                "Color::YELLOW: {label} names `VK_COLOR_YELLOW` and cannot be read{GENERATOR_STOPS}"
+            )),
+            "{shape}: {failures:#?}"
+        );
+    }
+    for (shape, page, file, above) in [
+        (
+            "an untitled table outside the pages",
+            None,
+            FIXTURE_FILE,
+            &[footer][..],
+        ),
+        (
+            "a table outside the pages in another file",
+            None,
+            "chapters/other.adoc",
+            &[".Yellow Counts", footer],
+        ),
+        (
+            "a table on the page of another type",
+            Some("VkThing"),
+            FIXTURE_FILE,
+            &[".Yellow Counts", footer],
+        ),
+    ] {
+        let failures = named(page, file, above);
+        assert!(
+            !failures
+                .iter()
+                .any(|failure| failure.contains("the generator stops")),
+            "{shape}: {failures:#?}"
         );
     }
 }
