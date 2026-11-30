@@ -261,7 +261,13 @@ impl<'a> Model<'a> {
                 } => {
                     let caption = match title {
                         Some(title) => {
-                            format!("**{label}: {}**", self.markdown(from, place, own, &title))
+                            let title = self.markdown(from, place, own, &title);
+                            let title = title.trim();
+                            if title.starts_with('*') || title.ends_with('*') {
+                                format!("<strong>{label}: {title}</strong>")
+                            } else {
+                                format!("**{label}: {title}**")
+                            }
                         }
                         None => format!("**{label}**"),
                     };
@@ -1507,6 +1513,13 @@ mod tests {
             "====",
             "",
             "+",
+            "[NOTE]",
+            ".Why it is *wide*",
+            "====",
+            "It is.",
+            "====",
+            "",
+            "+",
             "[latexmath]",
             "++++",
             "w \\geq 0",
@@ -1531,6 +1544,10 @@ mod tests {
                         text("Because `width` is **wide**."),
                     ]),
                 ]]),
+                Block::Quote(vec![
+                    text("<strong>Note: Why it is **wide**</strong>"),
+                    text("It is."),
+                ]),
                 text("`w \\geq 0`"),
                 Block::Code {
                     language: "c++".to_string(),
