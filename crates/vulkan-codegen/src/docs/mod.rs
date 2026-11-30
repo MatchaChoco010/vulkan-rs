@@ -2134,6 +2134,11 @@ mod tests {
             ("+none +x+", "Passthrough"),
             ("must:be none", "MacroUse(\"must:be\")"),
             ("xpname:none", "MacroUse(\"pname:none\")"),
+            (
+                "a #none# b",
+                "Markup(\"highlighted text, `#...#` without a role\")",
+            ),
+            ("a\\none", "Markup(\"a backslash outside a formula\")"),
         ] {
             let (ir, mut docs) = (ir(), docs());
             docs.tables[0].text = docs.tables[0].text.replace(
