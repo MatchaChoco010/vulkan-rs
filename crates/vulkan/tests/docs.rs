@@ -2255,6 +2255,9 @@ fn generated_words(markdown: &str) -> String {
     }
     text.push_str(rest);
     text = without_markdown_emphasis(&text).replace("\\_", "_");
+    for tag in ["<em>", "</em>", "<strong>", "</strong>"] {
+        text = text.replace(tag, "");
+    }
     for tag in ["<sub>", "</sub>", "<sup>", "</sup>"] {
         text = text.replace(tag, " ");
     }
@@ -3078,7 +3081,7 @@ impl Generated {
             bits_of: regex(r"constants of \[`(\w+)`\]"),
             table_row: regex(r"^`(\w+)` in (?:the table “(.+)”|a table) of the specification:$"),
             link: regex(r"\[([^\]]*)\]\([^)\s]*\)"),
-            html_tag: regex(r"</?(?:sub|sup)>"),
+            html_tag: regex(r"</?(?:sub|sup|em|strong)>"),
             escape: regex(r"\\(.)"),
             code_span: regex(r"^`([^`]+)`$"),
         }
@@ -7142,6 +7145,15 @@ fn a_cross_reference_starts_with_a_character_of_a_name_and_keeps_its_anchor_as_w
     ] {
         assert_eq!(specification.words(text), words(read), "{text}");
     }
+}
+
+#[test]
+fn the_tags_of_emphasis_and_strong_text_of_the_bindings_are_no_words() {
+    assert_eq!(
+        generated_words("a<em>(b)</em>c and <strong>d</strong>"),
+        words("a(b)c and d")
+    );
+    assert_eq!(Generated::new().visible("a<em>(b)</em>c"), "a(b)c");
 }
 
 #[test]

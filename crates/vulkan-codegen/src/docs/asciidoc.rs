@@ -235,6 +235,8 @@ fn closing_bracket(text: &str) -> Option<usize> {
 
 const MATH: &str = "latexmath:[";
 const PASSTHROUGH: (char, char) = ('\u{E010}', '\u{E011}');
+const EMPHASIS_MARKS: (char, char) = ('\u{E012}', '\u{E013}');
+const STRONG_MARKS: (char, char) = ('\u{E014}', '\u{E015}');
 
 const BACKSLASH: &str = "a backslash outside a formula";
 const HIGHLIGHT: &str = "highlighted text, `#...#` without a role";
@@ -292,7 +294,7 @@ impl Quote {
 }
 
 fn is_reserved(c: char) -> bool {
-    ('\u{E000}'..='\u{E011}').contains(&c)
+    ('\u{E000}'..='\u{E015}').contains(&c)
 }
 
 fn without_reserved(text: &str) -> Result<&str, Unsupported> {
@@ -661,17 +663,65 @@ fn passes(text: &str) -> bool {
     }
 }
 
-fn delimits(before: Option<char>, content: &str, after: Option<char>) -> bool {
+fn delimited(markdown: &str) -> String {
+    let chars = markdown.chars().collect::<Vec<_>>();
+    let mut pairs = Vec::new();
+    let mut open = Vec::new();
+    for (at, c) in chars.iter().copied().enumerate() {
+        if c == EMPHASIS_MARKS.0 || c == STRONG_MARKS.0 {
+            open.push(at);
+        } else if c == EMPHASIS_MARKS.1 || c == STRONG_MARKS.1 {
+            let start = open.pop().expect("the opening mark of a closing mark");
+            pairs.push((start, at));
+        }
+    }
+    pairs.sort_unstable();
     let space = |c: Option<char>| c.is_none_or(char::is_whitespace);
     let punctuation =
         |c: Option<char>| c.is_some_and(|c| !c.is_alphanumeric() && !c.is_whitespace());
-    let (first, last) = (content.chars().next(), content.chars().next_back());
-    let opens = !punctuation(first) || space(before) || punctuation(before);
-    let closes = !punctuation(last) || space(after) || punctuation(after);
-    opens && closes
+    let alphanumeric = |c: Option<char>| c.is_some_and(char::is_alphanumeric);
+    let mut written = BTreeMap::<usize, &str>::new();
+    for (start, end) in pairs {
+        let strong = chars[start] == STRONG_MARKS.0;
+        let next_to = |at: Option<usize>| {
+            let c = at.and_then(|at| chars.get(at).copied())?;
+            let is_mark = [EMPHASIS_MARKS, STRONG_MARKS]
+                .iter()
+                .any(|marks| c == marks.0 || c == marks.1);
+            match (is_mark, at.and_then(|at| written.get(&at))) {
+                (false, _) => Some(c),
+                (true, Some(text)) => text.chars().next(),
+                (true, None) => Some(PASSTHROUGH.0),
+            }
+        };
+        let (before, first) = (next_to(start.checked_sub(1)), next_to(Some(start + 1)));
+        let (last, after) = (next_to(Some(end - 1)), next_to(Some(end + 1)));
+        let opens = !punctuation(first) || space(before) || punctuation(before);
+        let ends = !punctuation(last) || space(after) || punctuation(after);
+        let mark = match strong || alphanumeric(before) || alphanumeric(after) {
+            true => '*',
+            false => '_',
+        };
+        let delimits = opens && ends && ![before, first, last, after].contains(&Some(mark));
+        let text = match (delimits, strong, mark == '*') {
+            (true, true, _) => ("**", "**"),
+            (true, false, true) => ("*", "*"),
+            (true, false, false) => ("_", "_"),
+            (false, true, _) => ("<strong>", "</strong>"),
+            (false, false, _) => ("<em>", "</em>"),
+        };
+        written.insert(start, text.0);
+        written.insert(end, text.1);
+    }
+    let mut out = String::with_capacity(markdown.len());
+    for (at, c) in chars.into_iter().enumerate() {
+        match written.get(&at) {
+            Some(text) => out.push_str(text),
+            None => out.push(c),
+        }
+    }
+    out
 }
-
-type Outside = (Option<char>, Option<char>, bool);
 
 fn next_unit(text: &str) -> Option<char> {
     match text.starts_with(MATH) {
@@ -699,7 +749,7 @@ impl Converter<'_> {
         #[cfg(test)]
         tests::record(text);
         let text = self.substitute_attributes(&quoted(text)?)?;
-        self.formatted(&text)
+        Ok(delimited(&self.formatted(&text)?))
     }
 
     fn substitute_attributes(&self, text: &str) -> Converted {
@@ -755,10 +805,10 @@ impl Converter<'_> {
     }
 
     fn formatted(&self, text: &str) -> Converted {
-        self.formatted_with(text, true, (None, None, false))
+        self.formatted_with(text, true)
     }
 
-    fn formatted_with(&self, text: &str, replacements: bool, outside: Outside) -> Converted {
+    fn formatted_with(&self, text: &str, replacements: bool) -> Converted {
         let mut out = String::with_capacity(text.len() + text.len() / 4);
         let mut index = 0;
         let mut previous = None::<char>;
@@ -771,9 +821,7 @@ impl Converter<'_> {
                 index += consumed;
                 continue;
             }
-            let written = out.chars().next_back();
-            let (consumed, markdown) =
-                self.markup(&text[..index], rest, replacements, (written, outside))?;
+            let (consumed, markdown) = self.markup(&text[..index], rest, replacements)?;
             out.push_str(&markdown);
             previous = rest[..consumed].chars().next_back();
             index += consumed;
@@ -875,29 +923,17 @@ impl Converter<'_> {
         Ok((consumed, format!("[{}]({address})", self.formatted(label)?)))
     }
 
-    fn quote(
-        &self,
-        quote: Quote,
-        inner: &str,
-        (before, after): (Option<char>, Option<char>),
-        after_unwritten: bool,
-    ) -> Converted {
-        let in_a_word =
-            before.is_some_and(char::is_alphanumeric) || after.is_some_and(char::is_alphanumeric);
+    fn quote(&self, quote: Quote, inner: &str) -> Converted {
         Ok(match quote {
-            Quote::Strong | Quote::Emphasis => {
-                let content = self.formatted(inner)?;
-                let (mark, tag) = match (quote, in_a_word) {
-                    (Quote::Strong, _) => ("**", "strong"),
-                    (_, true) => ("*", "em"),
-                    (_, false) => ("_", "em"),
-                };
-                match !after_unwritten && delimits(before, &content, after) {
-                    true => format!("{mark}{content}{mark}"),
-                    false => format!("<{tag}>{content}</{tag}>"),
-                }
+            Quote::Strong => {
+                let (open, close) = STRONG_MARKS;
+                format!("{open}{}{close}", self.formatted(inner)?)
             }
-            Quote::Mark => self.formatted_with(inner, true, (before, after, after_unwritten))?,
+            Quote::Emphasis => {
+                let (open, close) = EMPHASIS_MARKS;
+                format!("{open}{}{close}", self.formatted(inner)?)
+            }
+            Quote::Mark => self.formatted(inner)?,
             Quote::Double => format!("“{}”", self.formatted(inner)?),
             Quote::Single => format!("‘{}’", self.formatted(inner)?),
             Quote::Superscript => format!("<sup>{}</sup>", self.formatted(inner)?),
@@ -921,7 +957,7 @@ impl Converter<'_> {
                 if inner.contains(PASSTHROUGH.0) || contains_passthrough(inner) {
                     return Err(Unsupported::Passthrough);
                 }
-                if self.formatted_with(inner, false, (None, None, false))? != escape(inner) {
+                if self.formatted_with(inner, false)? != escape(inner) {
                     return self.formatted(inner);
                 }
                 if replaced(inner) {
@@ -937,7 +973,6 @@ impl Converter<'_> {
         before: &str,
         rest: &str,
         replacements: bool,
-        (written, outside): (Option<char>, Outside),
     ) -> Result<(usize, String), Unsupported> {
         let previous = before.chars().next_back();
         let c = rest
@@ -949,16 +984,7 @@ impl Converter<'_> {
             let close = closing(rest)?;
             let inner = &rest[c.len_utf8()..close];
             let end = close + quote.close().len_utf8();
-            let after = &rest[end..];
-            let (next, after_unwritten) = match after.is_empty() {
-                true => (outside.1, outside.2),
-                false => (
-                    next_unit(after),
-                    after.starts_with([PASSTHROUGH.0, Quote::Mark.open()]),
-                ),
-            };
-            let around = (written.or(outside.0), next);
-            return Ok((end, self.quote(quote, inner, around, after_unwritten)?));
+            return Ok((end, self.quote(quote, inner)?));
         }
         if c == PASSTHROUGH.0 {
             let close = after.find(PASSTHROUGH.1).expect("the end of a passthrough");
@@ -3110,9 +3136,16 @@ mod tests {
             .chain([PASSTHROUGH.0, PASSTHROUGH.1])
             .collect::<Vec<_>>();
         marks.sort_unstable();
-        assert_eq!(marks, ('\u{E000}'..='\u{E011}').collect::<Vec<_>>());
+        let marks_of_the_output = [EMPHASIS_MARKS, STRONG_MARKS];
+        marks.extend(
+            marks_of_the_output
+                .iter()
+                .flat_map(|marks| [marks.0, marks.1]),
+        );
+        marks.sort_unstable();
+        assert_eq!(marks, ('\u{E000}'..='\u{E015}').collect::<Vec<_>>());
         assert!(marks.into_iter().all(is_reserved));
-        assert!(!is_reserved('\u{D7FF}') && !is_reserved('\u{E012}'));
+        assert!(!is_reserved('\u{D7FF}') && !is_reserved('\u{E016}'));
     }
 
     #[test]
@@ -3317,6 +3350,168 @@ mod tests {
             "the replacements that Asciidoctor makes in the dumped texts: one dash between spaces, \
              which the bindings print as an em dash, the apostrophes in a word, which the bindings \
              keep, and the arrows in member paths, which `pname:` and `ptext:` keep"
+        );
+    }
+
+    const ASCIIDOCTOR_EMPHASIS: [(&str, &str); 17] = [
+        (
+            "<<x,see>>",
+            "-+++---+++--++++++++++++-+++---+++--++++++++++++",
+        ),
+        ("[[x]]z", "-+++---+++--++++++++++++-+++---+++--++++++++++++"),
+        (
+            "pname:a",
+            "--++----++--++++++++++++--++----++--++++++++++++",
+        ),
+        (
+            "ename:VK_TRUE",
+            "--++----++--++++++++++++--++----++--++++++++++++",
+        ),
+        (
+            "flink:vkCreateDevice",
+            "--++----++--++++++++++++--++----++--++++++++++++",
+        ),
+        (
+            "sname:VkThing",
+            "--++----++--++++++++++++--++----++--++++++++++++",
+        ),
+        ("code:a", "--++----++--++++++++++++--++----++--++++++++++++"),
+        ("must:", "--++----++--++++++++++++--++----++--++++++++++++"),
+        (
+            "https://a.b[l]",
+            "+-++--+-++---+++++-++++++-++--+-++---+++++-+++++",
+        ),
+        (
+            "latexmath:[x]",
+            "++++--++++--++++++++++++++++--++++--++++++++++++",
+        ),
+        (
+            "{times}",
+            "-+++---+++--++++++++++++-+++---+++--++++++++++++",
+        ),
+        ("{ibit}", "-+++---+++--++++++++++++-+++---+++--++++++++++++"),
+        ("+p+", "++++--++++--++++++++++++++++--++++--++++++++++++"),
+        (
+            "[eq]##r##",
+            "++++--++++--++++++++++++++++--++++--++++++++++++",
+        ),
+        ("`c`", "++++--++++--++++++++++++++++--++++--++++++++++++"),
+        (
+            "\"`q`\"",
+            "++++--++++--++++++++++++++++--++++--++++++++++++",
+        ),
+        ("^s^", "++++--++++--++++++++++++++++--++++--++++++++++++"),
+    ];
+
+    fn markdown_reads_the_marks(markdown: &str, strong: bool, content: &str) -> bool {
+        let tag = if strong { "strong" } else { "em" };
+        if markdown.contains(&format!("<{tag}>{content}</{tag}>")) {
+            return true;
+        }
+        let space = |c: Option<char>| c.is_none_or(char::is_whitespace);
+        let punctuation = |c: Option<char>| {
+            c.is_some_and(|c| {
+                c.is_ascii_punctuation() || !(c.is_alphanumeric() || c.is_whitespace())
+            })
+        };
+        let left = |before: Option<char>, after: Option<char>| {
+            !space(after) && (!punctuation(after) || space(before) || punctuation(before))
+        };
+        let right = |before: Option<char>, after: Option<char>| {
+            !space(before) && (!punctuation(before) || space(after) || punctuation(after))
+        };
+        let marks: &[&str] = if strong { &["**"] } else { &["*", "_"] };
+        marks.iter().any(|mark| {
+            let delimited = format!("{mark}{content}{mark}");
+            let c = mark.chars().next().expect("a mark");
+            markdown.match_indices(&delimited).any(|(at, _)| {
+                let before = markdown[..at].chars().next_back();
+                let after = markdown[at + delimited.len()..].chars().next();
+                if before == Some(c) || before == Some('\\') || after == Some(c) {
+                    return false;
+                }
+                let (first, last) = (content.chars().next(), content.chars().next_back());
+                let opens = left(before, first)
+                    && (c == '*' || !right(before, first) || punctuation(before));
+                let closes =
+                    right(last, after) && (c == '*' || !left(last, after) || punctuation(after));
+                opens && closes
+            })
+        })
+    }
+
+    #[test]
+    fn marks_are_not_written_next_to_the_same_mark() {
+        assert_eq!(markdown("**a****b**"), "**a**<strong>b</strong>");
+        assert_eq!(
+            markdown("a__**b**__c and __**b**__ and **__b__**"),
+            "a<em>**b**</em>c and _**b**_ and **_b_**",
+            "Markdown would read  as one run"
+        );
+    }
+
+    #[test]
+    fn markdown_reads_strong_text_and_emphasis_where_asciidoctor_writes_them() {
+        let (mut compared, mut refused) = (0, BTreeMap::<&str, usize>::new());
+        let mut differ = Vec::new();
+        for (construct, flags) in ASCIIDOCTOR_EMPHASIS {
+            let mut flags = flags.chars();
+            for quote in ["*", "**", "_", "__"] {
+                for content in ["(a)", "a"] {
+                    for separator in ["", " ", "z"] {
+                        let quoted = format!("{quote}{content}{quote}");
+                        for text in [
+                            format!("{construct}{separator}{quoted}"),
+                            format!("{quoted}{separator}{construct}"),
+                        ] {
+                            let asciidoctor = flags.next().expect("a flag") == '+';
+                            let markdown = match convert(&text) {
+                                Ok(markdown) => markdown,
+                                Err(error) => {
+                                    let kind = match error {
+                                        Unsupported::MacroUse(_) => {
+                                            "a macro of the specification in a word"
+                                        }
+                                        Unsupported::UnknownMacro(_) => "a URL in a word",
+                                        Unsupported::Markup(form) => form,
+                                        other => panic!("{text:?}: {other:?}"),
+                                    };
+                                    *refused.entry(kind).or_default() += 1;
+                                    continue;
+                                }
+                            };
+                            let read = markdown_reads_the_marks(
+                                &markdown,
+                                quote.starts_with('*'),
+                                content,
+                            );
+                            compared += 1;
+                            if read != asciidoctor {
+                                differ.push(format!(
+                                    "{text:?} gives {markdown:?}, Asciidoctor {asciidoctor}"
+                                ));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(
+            differ.is_empty(),
+            "the strong text and emphasis that Asciidoctor 2.0.26 writes next to each construct are what Markdown reads:\n{}",
+            differ.join("\n")
+        );
+        assert_eq!(
+            (compared, refused),
+            (
+                746,
+                BTreeMap::from([
+                    ("a URL in a word", 6),
+                    ("a macro of the specification in a word", 60),
+                    (ROLE, 4),
+                ])
+            ),
+            "the texts compared, and those that the converter refuses"
         );
     }
 }
