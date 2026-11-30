@@ -2225,7 +2225,7 @@ mod tests {
     fn unread_markup_in_a_table_aborts_generation() {
         for (cell, unread) in [
             ("\\#none#", "EscapedSpan"),
-            ("+none +x+", "Passthrough"),
+            ("+none ++x++", "Passthrough"),
             ("must:be none", "MacroUse(\"must:be\")"),
             ("xpname:none", "MacroUse(\"pname:none\")"),
             (

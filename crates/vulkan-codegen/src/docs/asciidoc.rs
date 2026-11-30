@@ -99,7 +99,7 @@ fn is_word(c: char) -> bool {
 }
 
 fn is_any_word(c: char) -> bool {
-    c.is_alphanumeric() || c == '_'
+    regex_syntax::is_word_character(c)
 }
 
 fn word_len(text: &str, extra: &[char]) -> usize {
@@ -246,6 +246,9 @@ const RESERVED: &str = "a character that the converter keeps for itself";
 const REPLACED_IN_CODE: &str = "text that Asciidoctor replaces, in a code span";
 const REPLACED_IN_A_URL: &str = "text that Asciidoctor replaces, in a URL";
 const FORMULA_END: &str = "a formula that Asciidoctor ends at another `]`";
+const QUOTE_IN_CODE: &str = "a quote other than a subscript or a superscript in a code span";
+const ARROW_IN_REFERENCE: &str =
+    "a cross-reference whose first `>` an arrow takes, before a later `>>`";
 const QUOTE_IN_TARGET: &str =
     "a quote or a passthrough in a URL, a cross-reference target or an anchor";
 
@@ -307,7 +310,7 @@ enum Unit {
 
 impl Unit {
     fn is_space(&self) -> bool {
-        matches!(self, Unit::Char(' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'))
+        matches!(self, Unit::Char(c) if is_space(*c))
     }
 
     fn is_word(&self) -> bool {
@@ -542,24 +545,21 @@ fn units(text: &str) -> Result<Vec<Unit>, Unsupported> {
             && c == '['
             && let Some(close) = rest[1..].find(']')
             && close > 0
-            && (passthrough(&rest[close + 2..]).is_some()
-                || opens_a_passthrough(&rest[close + 2..]))
+            && passthrough(&rest[close + 2..]).is_some()
         {
             return Err(Unsupported::Markup(ROLE));
-        } else if may_open && c == '+' {
-            if let Some(len) = passthrough(rest) {
-                let content = &rest[1..len - 1];
-                units.push(Unit::Hidden(format!(
-                    "{}{content}{}",
-                    PASSTHROUGH.0, PASSTHROUGH.1
-                )));
-                index += len;
-                passed_until = Some(index);
-                continue;
-            }
-            if opens_a_passthrough(rest) {
-                return Err(Unsupported::Passthrough);
-            }
+        } else if may_open
+            && c == '+'
+            && let Some(len) = passthrough(rest)
+        {
+            let content = &rest[1..len - 1];
+            units.push(Unit::Hidden(format!(
+                "{}{content}{}",
+                PASSTHROUGH.0, PASSTHROUGH.1
+            )));
+            index += len;
+            passed_until = Some(index);
+            continue;
         }
         units.push(Unit::Char(c));
         index += c.len_utf8();
@@ -638,6 +638,13 @@ fn replaced(text: &str) -> bool {
                 || matches!(before, Some(' ' | '\n')) && matches!(after, Some(' ' | '\n')));
         dash || symbol(rest).is_some()
     })
+}
+
+fn next_unit(text: &str) -> Option<char> {
+    match text.starts_with(MATH) {
+        true => Some(PASSTHROUGH.0),
+        false => text.chars().next(),
+    }
 }
 
 fn spaced_dash(before: &str, after: Option<char>) -> bool {
@@ -766,7 +773,7 @@ impl Converter<'_> {
             };
             return Ok(Some((consumed(len), markdown)));
         }
-        if !at_word_start {
+        if name.ends_with("latexmath") && name != "latexmath" && argument.starts_with('[') {
             return Ok(None);
         }
         if name == "latexmath" && argument.starts_with('[') {
@@ -778,6 +785,9 @@ impl Converter<'_> {
                 .and_then(|formula| formula.strip_suffix('$'))
                 .unwrap_or(&formula);
             return Ok(Some((consumed(close + 2), code_span(formula.trim()))));
+        }
+        if !at_word_start {
+            return Ok(None);
         }
         if matches!(name, "http" | "https" | "link") && !argument.is_empty() {
             return self.url(name, argument, name_len).map(Some);
@@ -827,9 +837,10 @@ impl Converter<'_> {
         Ok((consumed, format!("[{}]({address})", self.formatted(label)?)))
     }
 
-    fn quote(&self, quote: Quote, inner: &str) -> Converted {
+    fn quote(&self, quote: Quote, inner: &str, in_a_word: bool) -> Converted {
         Ok(match quote {
             Quote::Strong => format!("**{}**", self.formatted(inner)?),
+            Quote::Emphasis if in_a_word => format!("*{}*", self.formatted(inner)?),
             Quote::Emphasis => format!("_{}_", self.formatted(inner)?),
             Quote::Mark => self.formatted(inner)?,
             Quote::Double => format!("“{}”", self.formatted(inner)?),
@@ -843,6 +854,14 @@ impl Converter<'_> {
                     .filter(|literal| !literal.contains(PASSTHROUGH.0));
                 if let Some(literal) = literal {
                     return Ok(code_span(literal));
+                }
+                let formatted =
+                    |quote: Quote| !matches!(quote, Quote::Subscript | Quote::Superscript);
+                if inner
+                    .chars()
+                    .any(|c| Quote::opened_by(c).is_some_and(formatted))
+                {
+                    return Err(Unsupported::Markup(QUOTE_IN_CODE));
                 }
                 if inner.contains(PASSTHROUGH.0) || contains_passthrough(inner) {
                     return Err(Unsupported::Passthrough);
@@ -873,7 +892,10 @@ impl Converter<'_> {
         if let Some(quote) = Quote::opened_by(c) {
             let close = closing(rest)?;
             let inner = &rest[c.len_utf8()..close];
-            return Ok((close + quote.close().len_utf8(), self.quote(quote, inner)?));
+            let end = close + quote.close().len_utf8();
+            let in_a_word = previous.is_some_and(char::is_alphanumeric)
+                || next_unit(&rest[end..]).is_some_and(char::is_alphanumeric);
+            return Ok((end, self.quote(quote, inner, in_a_word)?));
         }
         if c == PASSTHROUGH.0 {
             let close = after.find(PASSTHROUGH.1).expect("the end of a passthrough");
@@ -884,10 +906,14 @@ impl Converter<'_> {
             return Err(Unsupported::Markup(OVERLAP));
         }
         let names_an_anchor = |c: char| is_any_word(c) || matches!(c, '#' | '/' | '.' | ':' | '{');
-        if rest.starts_with("<<") && rest[2..].starts_with(names_an_anchor) {
-            let close = rest
-                .find(">>")
-                .ok_or(Unsupported::Unterminated("cross reference"))?;
+        let reference = rest.starts_with("<<") && rest[2..].starts_with(names_an_anchor);
+        let close = rest.find(">>").filter(|_| reference);
+        let taken_by_an_arrow = close.is_some_and(|close| rest[..close].ends_with(['-', '=']));
+        if taken_by_an_arrow && close.is_some_and(|close| rest[close + 1..].contains(">>")) {
+            return Err(Unsupported::Markup(ARROW_IN_REFERENCE));
+        }
+        if reference && !taken_by_an_arrow {
+            let close = close.ok_or(Unsupported::Unterminated("cross reference"))?;
             let (anchor, label) = match rest[2..close].split_once(',') {
                 Some((anchor, label)) => (anchor, label.trim()),
                 None => (&rest[2..close], ""),
@@ -915,7 +941,7 @@ impl Converter<'_> {
         if c == '\\' {
             let dash = previous != Some('<')
                 && after.strip_prefix("--").is_some_and(|after| {
-                    let after = after.chars().next();
+                    let after = next_unit(after);
                     after.is_none_or(|c| c == ' ' || c == '\n')
                         || previous.is_some_and(is_any_word) && after.is_some_and(is_any_word)
                 });
@@ -925,7 +951,7 @@ impl Converter<'_> {
             };
         }
         if replacements && rest.starts_with("--") {
-            let next = rest[2..].chars().next();
+            let next = next_unit(&rest[2..]);
             let between_words = previous.is_some_and(is_any_word) && next.is_some_and(is_any_word);
             if between_words || spaced_dash(before, next) {
                 return Ok((2, "—".to_string()));
@@ -938,7 +964,7 @@ impl Converter<'_> {
             return Ok((1, String::new()));
         }
         if c == '_' {
-            let next = after.chars().next();
+            let next = next_unit(after);
             return Ok((1, underscore(previous, next).to_string()));
         }
         Ok((c.len_utf8(), escape(&rest[..c.len_utf8()])))
@@ -952,36 +978,20 @@ fn underscore(before: Option<char>, after: Option<char>) -> &'static str {
     }
 }
 
-fn passthrough(text: &str) -> Option<usize> {
-    let body = text.strip_prefix('+')?;
-    let end = body.find(['+', '\n'])?;
-    let content = &body[..end];
-    let closes = body[end..].starts_with('+')
-        && !content.is_empty()
-        && !content.starts_with(char::is_whitespace)
-        && !content.ends_with(char::is_whitespace)
-        && body[end + 1..]
-            .chars()
-            .next()
-            .is_none_or(|c| !is_any_word(c));
-    closes.then_some(end + 2)
+fn is_space(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c')
 }
 
-fn opens_a_passthrough(text: &str) -> bool {
-    let Some(body) = text.strip_prefix('+') else {
-        return false;
-    };
-    if body.is_empty() || body.starts_with(char::is_whitespace) {
-        return false;
+fn passthrough(text: &str) -> Option<usize> {
+    let body = text.strip_prefix('+')?;
+    if body.is_empty() || body.starts_with(is_space) {
+        return None;
     }
-    body.match_indices('+').any(|(at, _)| {
-        at > 0
-            && !body[..at].ends_with(char::is_whitespace)
-            && body[at + 1..]
-                .chars()
-                .next()
-                .is_none_or(|c| !is_any_word(c))
-    })
+    body.match_indices('+')
+        .find(|(at, _)| {
+            *at > 0 && !body[..*at].ends_with(is_space) && !body[at + 1..].starts_with(is_any_word)
+        })
+        .map(|(at, _)| at + 2)
 }
 
 fn opens_after(before: Option<char>) -> bool {
@@ -990,8 +1000,7 @@ fn opens_after(before: Option<char>) -> bool {
 
 fn contains_passthrough(text: &str) -> bool {
     text.match_indices('+').any(|(at, _)| {
-        opens_after(text[..at].chars().next_back())
-            && (passthrough(&text[at..]).is_some() || opens_a_passthrough(&text[at..]))
+        opens_after(text[..at].chars().next_back()) && passthrough(&text[at..]).is_some()
     })
 }
 
@@ -1899,14 +1908,16 @@ mod tests {
         for text in [
             "a ++x++ b",
             "a +++x+++ b",
-            "a +x\ny+ b",
-            "a +x+y+ b",
-            "a +x +y+ b",
             "code `+a+ and b`",
             "code `a +b+`",
         ] {
             assert_eq!(convert(text), Err(Unsupported::Passthrough), "{text:?}");
         }
+        assert_eq!(
+            markdown("a +x\ny+ b, a +x+y+ b and a +x +y+ b"),
+            "a x\ny b, a x+y b and a x +y b",
+            "a passthrough ends at the first `+` after a non-space that no word character follows"
+        );
     }
 
     #[test]
@@ -2155,13 +2166,8 @@ mod tests {
             "`a+b` and `i++` and `a + b`"
         );
         assert_eq!(markdown("`+ a`"), "`+ a`");
-        for text in [
-            "`+x\ny+`",
-            "`a +x\ny+`",
-            "`++x++`",
-            "`a +x+ b`",
-            "`i++` and `+ a`",
-        ] {
+        assert_eq!(markdown("`+x\ny+`"), "`x\ny`");
+        for text in ["`a +x\ny+`", "`++x++`", "`a +x+ b`", "`i++` and `+ a`"] {
             assert_eq!(convert(text), Err(Unsupported::Passthrough), "{text:?}");
         }
     }
@@ -2543,6 +2549,8 @@ mod tests {
             ['a', ' ', '`', '"', '\'', ':', '<', '}'],
             ['a', ' ', '#', '^', '~', '[', ']', '&'],
             ['a', '\n', '*', '`', '_', '#', '>', '\\'],
+            ['a', ' ', '*', '_', '²', 'Ⓐ', '\u{301}', '‿'],
+            ['a', ' ', '`', '#', '^', '\u{200D}', '٣', '½'],
         ] {
             for text in every_text_of(&alphabet, 5) {
                 assert_eq!(quoted(&text), quoted_by_the_patterns(&text), "{text:?}");
@@ -2623,6 +2631,8 @@ mod tests {
             (&['a', ' ', '.', '=', '<', '>', '-'][..], 6),
             (&['(', 'C', 'R', 'T', 'M', ')', 'a', '\\'][..], 5),
             (&['a', '1', '\'', '`', ' ', '\\', '-'][..], 6),
+            (&['a', ' ', '-', '²', '\u{301}', '‿', '٣'][..], 6),
+            (&['a', '\'', 'é', '²', '٣', '\u{301}', ' '][..], 5),
         ] {
             for text in every_text_of(alphabet, longest) {
                 let read_otherwise = quoted(&text).as_deref() != Ok(text.as_str())
@@ -2664,7 +2674,12 @@ mod tests {
             "a — b — c and a — -- b",
             "the space after a dash is not the space before another one"
         );
-        assert_eq!(markdown("a --\n-- b and \\-- -- c"), "a —\n— b and -- -- c");
+        assert_eq!(
+            markdown("a --\n-- b and \\-- -- c"),
+            "a —\n— b and -- -- c",
+            "Asciidoctor drops the line break next to a dash and writes thin spaces around it; \
+             the bindings keep the spaces and line breaks of the source"
+        );
         assert_eq!(markdown("word--word--word"), "word—word—word");
         assert_eq!(markdown("*a->b* and [eq]#a...b#"), "**a→b** and a…b");
         assert_eq!(markdown("pname:a->b and pname:a...b"), "`a->b` and `a`…b");
@@ -2752,13 +2767,23 @@ mod tests {
         assert_eq!(markdown("_*b*_ and *_b_*"), "_\\*b\\*_ and **_b_**");
         assert_eq!(markdown("*a*`b` and `a`*b*"), "**a**`b` and `a`**b**");
         assert_eq!(markdown("_a_`b`"), "_a_\\`b\\`");
+        assert_eq!(markdown("*`a`*"), "**`a`**");
+        for text in ["`*a*`", "`a *b* c`", "`a _b_ c`", "`VK_X__{ibit}__BIT`"] {
+            assert_eq!(
+                convert(text),
+                Err(Unsupported::Markup(QUOTE_IN_CODE)),
+                "{text}: Markdown has no code span with markup in it"
+            );
+        }
         assert_eq!(
-            markdown("`*a*` and *`a`* and `a *b* c`"),
-            "**a** and **`a`** and a **b** c"
+            markdown("`f~min~` and `a^2^`"),
+            "f<sub>min</sub> and a<sup>2</sup>",
+            "a subscript or superscript in a code span keeps its tags and loses the code font"
         );
         assert_eq!(
             markdown("__a__ and a__b__c and a**b**c"),
-            "_a_ and a_b_c and a**b**c"
+            "_a_ and a*b*c and a**b**c",
+            "emphasis in a word is written with stars, which Markdown reads in a word"
         );
         assert_eq!(
             markdown("a^2^ and a~2~ and a^^b^"),
@@ -2808,6 +2833,55 @@ mod tests {
             convert("https://a.b/###"),
             Err(Unsupported::Markup(HIGHLIGHT))
         );
+    }
+
+    #[test]
+    fn a_formula_is_no_word_character_for_the_replacements() {
+        assert_eq!(
+            markdown("a--latexmath:[x] and latexmath:[x]--a and a -- latexmath:[x]"),
+            "a--`x` and `x`--a and a — `x`"
+        );
+        assert_eq!(
+            markdown("a_latexmath:[x] and xlatexmath:[y]"),
+            "a\\_`x` and x`y`",
+            "a formula needs no word boundary"
+        );
+        assert_eq!(
+            convert("a\\--latexmath:[x]"),
+            Err(Unsupported::Markup(BACKSLASH)),
+            "Asciidoctor keeps the backslash"
+        );
+    }
+
+    #[test]
+    fn a_word_character_is_one_of_the_class_that_asciidoctor_reads() {
+        assert_eq!(markdown("x²*a* and x½_a_"), "x²**a** and x½*a*");
+        for text in ["a\u{301}*b*", "a‿*b*", "a\u{200D}*b*", "٣*b*", "Ⓐ*b*"] {
+            assert_eq!(markdown(text), text.replace('*', "\\*"), "{text}");
+        }
+        assert_eq!(markdown("x²--y and a‿--b"), "x²--y and a‿—b");
+    }
+
+    #[test]
+    fn an_arrow_takes_the_first_mark_of_the_end_of_a_cross_reference() {
+        assert_eq!(markdown("<<a,b->> c"), "\\<\\<a,b→\\> c");
+        assert_eq!(markdown("<<a-->>"), "\\<\\<a-→\\>");
+        assert_eq!(markdown("<<a=>>"), "\\<\\<a⇒\\>");
+        assert_eq!(
+            convert("<<a,b->> c>>"),
+            Err(Unsupported::Markup(ARROW_IN_REFERENCE)),
+            "Asciidoctor reads `<<a,b→> c>>` as a cross-reference"
+        );
+    }
+
+    #[test]
+    fn a_double_quote_ends_in_an_entity_for_the_quotes_after_it() {
+        assert_eq!(
+            markdown("x \"`a`\"`c` and \"`a`\"*b*"),
+            "x “a”\\`c\\` and “a”**b**",
+            "the code is not opened after the entity that ends “a”, and `*` is read before `\"`"
+        );
+        assert_eq!(markdown("\"`a`\"#b# c"), "“a”#b# c");
     }
 
     #[test]
@@ -2878,9 +2952,11 @@ mod tests {
     }
 
     #[test]
-    fn passthroughs_are_what_the_pattern_of_asciidoctor_matches_or_refused() {
-        let mut refused = 0;
-        for text in every_text_of(&['a', ' ', '+', ';', '[', ']', '\n', '\\'], 6) {
+    fn passthroughs_are_what_the_pattern_of_asciidoctor_matches() {
+        let texts = every_text_of(&['a', ' ', '+', ';', '[', ']', '\n', '\\'], 6)
+            .into_iter()
+            .chain(every_text_of(&['a', ' ', '+', '²', 'Ⓐ', '‿', 'é'], 6));
+        for text in texts {
             let read = units(&text).map(|units| {
                 units
                     .iter()
@@ -2891,21 +2967,17 @@ mod tests {
                     })
                     .collect::<String>()
             });
-            let expected = passed_through_by_the_pattern(&text);
-            let found_one = match &expected {
-                Ok(expected) => expected.contains(PASSTHROUGH.0),
-                Err(found) => *found == Unsupported::Markup(ROLE),
-            };
-            if read == Err(Unsupported::Passthrough) && found_one {
-                refused += 1;
-                continue;
-            }
-            assert_eq!(read, expected, "{text:?}");
+            assert_eq!(read, passed_through_by_the_pattern(&text), "{text:?}");
         }
-        assert_eq!(
-            refused, 3296,
-            "the texts with a passthrough that the converter refuses instead of reading it"
-        );
+        for text in ["\\+a+", "a \\[x]+a+", "[x-]+a+", "[b x-]+a+", "[x-]`a`"] {
+            assert!(
+                matches!(convert(text), Err(Unsupported::Markup(BACKSLASH | ROLE))),
+                "{text}: the pattern under test leaves out the branches of `InlinePassRx` for an \
+                 escaped attribute list or plus and for the `x-` attribute lists, which the \
+                 regex crate cannot express; the converter refuses every backslash outside a \
+                 formula and every attribute list before a passthrough or a quote"
+            );
+        }
     }
 
     #[test]
@@ -2943,7 +3015,7 @@ mod tests {
             ("a _ b", "a \\_ b"),
             ("+_a_+", "\\_a\\_"),
             ("x:_a_", "x:\\_a\\_"),
-            ("`a_` and `_a_`", "`a_` and _a_"),
+            ("`a_` and `+_a_+`", "`a_` and `_a_`"),
         ] {
             assert_eq!(markdown(text), expected, "{text}");
         }
