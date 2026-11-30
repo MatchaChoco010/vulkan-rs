@@ -1320,10 +1320,101 @@ mod tests {
             let error = files.expect_err(registry);
             assert!(error.contains(stop), "{error}");
         }
+    }
+
+    #[test]
+    fn the_tool_stops_for_a_listed_flag_without_an_element_that_the_api_does_not_have() {
+        let listed = |element: &str, list: &str| {
+            let name = match element {
+                "syncstage" => "VK_STAGE_A",
+                _ => "VK_ACCESS_A",
+            };
+            let registry = format!(
+                "<registry><sync><syncstage name=\"VK_STAGE_GONE\"/>\
+                 <syncaccess name=\"VK_ACCESS_GONE\"/>\
+                 <{element} name=\"{name}\">{list}</{element}></sync></registry>"
+            );
+            generated_files(&[&registry])
+        };
+        let Some(files) = listed(
+            "syncaccess",
+            "<syncsupport stage=\"VK_STAGE_B,VK_STAGE_GONE\"/>\
+             <syncequivalent access=\"VK_ACCESS_B,VK_ACCESS_GONE\"/>",
+        ) else {
+            return;
+        };
+        assert_eq!(
+            files
+                .as_deref()
+                .map(|files| files.lines().collect::<Vec<_>>()),
+            Ok(vec![
+                "sync/flagDefinitions/VK_ACCESS_A.adoc:",
+                "'  ** ename:VK_ACCESS_B'",
+                "sync/supportedAccessTypes.adoc:",
+                "'|ename:VK_ACCESS_A |'",
+                "'\\tename:VK_STAGE_B,'",
+                "sync/supportedPipelineStages.adoc:",
+            ]),
+            "a listed flag without an element is one of the API, and one that the API does not \
+             have has an element, by which the extensions that add it are known"
+        );
+        for (element, list, name, flag, bitmask) in [
+            (
+                "syncaccess",
+                "<syncsupport stage=\"VK_STAGE_B,VK_STAGE_NEW\"/>",
+                "VK_STAGE_NEW",
+                "syncstage",
+                "VkPipelineStageFlagBits2",
+            ),
+            (
+                "syncstage",
+                "<syncequivalent stage=\"VK_STAGE_NEW,VK_STAGE_B\"/>",
+                "VK_STAGE_NEW",
+                "syncstage",
+                "VkPipelineStageFlagBits2",
+            ),
+            (
+                "syncaccess",
+                "<syncequivalent access=\"VK_ACCESS_NEW\"/>",
+                "VK_ACCESS_NEW",
+                "syncaccess",
+                "VkAccessFlagBits2",
+            ),
+            (
+                "syncaccess",
+                "<syncequivalent access=\"VK_STAGE_B\"/>",
+                "VK_STAGE_B",
+                "syncaccess",
+                "VkAccessFlagBits2",
+            ),
+        ] {
+            let lists = match element {
+                "syncstage" => "VK_STAGE_A",
+                _ => "VK_ACCESS_A",
+            };
+            let error = listed(element, list)
+                .expect("the tool runs")
+                .expect_err(list);
+            assert!(
+                error.contains(&format!(
+                    "vk.xml: {lists} lists {name}, which has no <{flag}> and is not a value of \
+                     {bitmask} in the vulkan API: a build of the specification would have it \
+                     in the tables of <sync>"
+                )),
+                "{error}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_dependency_of_the_registry_is_read_from_left_to_right_or_stops_the_tool() {
         let steps = [
             "defined = {'A', 'B', 'VK_VERSION_1_1'}",
-            "for dependency in sys.stdin.read().split():",
-            "    print(dependency, tool.spec_dependency_holds(dependency, defined))",
+            "for dependency in sys.stdin.read().splitlines():",
+            "    try:",
+            "        print(dependency, tool.spec_dependency_holds(dependency, defined))",
+            "    except RuntimeError as stop:",
+            "        print(stop)",
         ];
         let dependencies = [
             "A",
@@ -1342,8 +1433,28 @@ mod tests {
             "B,(A+X)",
             "((A))",
             "(X+(A,B)),Y",
+            " ( A , X ) + B ",
+            "VkFeatures::member",
+            "A,VkFeatures::member",
+            "A+VkFeatures::member",
+            "A:B",
+            "",
+            "A B",
+            "A$",
+            "A.B",
+            "A,1B",
+            "_A",
+            "(A",
+            "(A,B",
+            "A)",
+            "()",
+            "A,",
+            ",A",
+            "A++B",
+            "A(B)",
+            "A+!B",
         ];
-        let Some(held) = run_with_the_tool(&steps, &[], &dependencies.join(" ")) else {
+        let Some(held) = run_with_the_tool(&steps, &[], &dependencies.join("\n")) else {
             return;
         };
         assert_eq!(
@@ -1365,8 +1476,30 @@ mod tests {
                 "B,(A+X) True",
                 "((A)) True",
                 "(X+(A,B)),Y False",
+                " ( A , X ) + B  True",
+                "VkFeatures::member False",
+                "A,VkFeatures::member True",
+                "A+VkFeatures::member False",
+                "A:B False",
+                "vk.xml: the dependency `` cannot be read at its end",
+                "vk.xml: the dependency `A B` cannot be read at `B`",
+                "vk.xml: the dependency `A$` cannot be read at `$`",
+                "vk.xml: the dependency `A.B` cannot be read at `.`",
+                "vk.xml: the dependency `A,1B` cannot be read at `1`",
+                "vk.xml: the dependency `_A` cannot be read at `_`",
+                "vk.xml: the dependency `(A` cannot be read at its end",
+                "vk.xml: the dependency `(A,B` cannot be read at its end",
+                "vk.xml: the dependency `A)` cannot be read at `)`",
+                "vk.xml: the dependency `()` cannot be read at `)`",
+                "vk.xml: the dependency `A,` cannot be read at its end",
+                "vk.xml: the dependency `,A` cannot be read at `,`",
+                "vk.xml: the dependency `A++B` cannot be read at `+`",
+                "vk.xml: the dependency `A(B)` cannot be read at `(`",
+                "vk.xml: the dependency `A+!B` cannot be read at `!`",
             ]),
-            "the operators are read from left to right, as the scripts of the specification read them"
+            "the operators are read from left to right, as the scripts of the specification read \
+             them; a name is a version, an extension or a member of a structure of features, \
+             and what is not such an expression stops the tool"
         );
     }
 
@@ -1377,6 +1510,7 @@ mod tests {
             "<syncstage name=\"VK_STAGE_ALL\">",
             "<syncequivalent stage=\"VK_STAGE_B,VK_STAGE_GONE,VK_STAGE_A\"/>",
             "</syncstage>",
+            "<syncstage name=\"VK_STAGE_GONE\"/>",
             "<syncstage name=\"VK_STAGE_A\"><syncsupport queues=\"VK_QUEUE\"/></syncstage>",
             "<syncaccess name=\"VK_ACCESS_ALL\"><syncequivalent access=\"VK_ACCESS_A\"/></syncaccess>",
             "</sync></registry>",

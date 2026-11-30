@@ -538,20 +538,30 @@ mod tests {
 
     #[test]
     fn the_dump_stops_when_a_format_has_no_list_item_while_the_tables_of_formats_are_not_read() {
-        let check = |described: &str| {
+        let check = |page: &str, described: &str| {
             let steps = [
                 "fields = [types.SimpleNamespace(name=name) for name in ('VK_FORMAT_A', 'VK_FORMAT_B', 'VK_FORMAT_C')]",
                 "vk = types.SimpleNamespace(enums={'VkFormat': types.SimpleNamespace(fields=fields)})",
                 "items = [{'name': name} for name in sys.stdin.read().split()]",
-                "docs = {'pages': [{'name': 'VkOther', 'items': []}, {'name': 'VkFormat', 'items': items}]}",
+                "docs = {'pages': [{'name': 'VkOther', 'items': []}, {'name': sys.argv[2], 'items': items}]}",
                 "tool.spec_check_formats_have_list_items(vk, docs)",
             ];
-            run_with_the_tool(&steps, &[], described)
+            run_with_the_tool(&steps, &[page], described)
         };
-        let Some(checked) = check("VK_FORMAT_C VK_FORMAT_A VK_FORMAT_B VK_FORMAT_OLD") else {
+        let all = "VK_FORMAT_C VK_FORMAT_A VK_FORMAT_B VK_FORMAT_OLD";
+        let Some(without_the_page) = check("VkFormats", all) else {
             return;
         };
-        assert_eq!(checked.as_deref(), Ok(""));
+        let error = without_the_page.expect_err("no page of the formats");
+        assert!(
+            error.contains(
+                "RuntimeError: the specification has no reference page VkFormat, and the tables \
+                 of formats are not read (SPEC_TABLE_INCLUDES_NOT_READ)"
+            ),
+            "{error}"
+        );
+        let check = |described: &str| check("VkFormat", described);
+        assert_eq!(check(all).expect("the tool runs").as_deref(), Ok(""));
         let error = check("VK_FORMAT_B")
             .expect("the tool runs")
             .expect_err("two formats have no list item");
@@ -560,6 +570,80 @@ mod tests {
                 "the page VkFormat has no list item for VK_FORMAT_A, VK_FORMAT_C, and the \
                  tables of formats are not read (SPEC_TABLE_INCLUDES_NOT_READ)"
             ),
+            "{error}"
+        );
+    }
+
+    fn dumped_specification(formats: &[&str], chapter: &[&str]) -> Option<Result<String, String>> {
+        let steps = [
+            "flags = types.SimpleNamespace(flags=[])",
+            "formats = types.SimpleNamespace(fields=[types.SimpleNamespace(name=name) for name in sys.argv[2:]])",
+            "vk = types.SimpleNamespace(bitmasks={'VkPipelineStageFlagBits2': flags, 'VkAccessFlagBits2': flags}, enums={'VkFormat': formats}, extensions={})",
+            "with tempfile.TemporaryDirectory() as directory:",
+            "    tool.REGISTRY = pathlib.Path(directory) / 'registry'",
+            "    tool.DOCS = pathlib.Path(directory) / 'docs'",
+            "    for name, text in (('registry/vk.xml', '<registry/>'), ('docs/config/attribs.adoc', ''), ('docs/chapters/formats.adoc', sys.stdin.read())):",
+            "        file = pathlib.Path(directory) / name",
+            "        file.parent.mkdir(parents=True, exist_ok=True)",
+            "        file.write_text(text)",
+            "    docs = tool.spec_docs(vk, set())",
+            "items = [item['name'] for page in docs['pages'] for item in page['items']]",
+            "print(' '.join([page['name'] for page in docs['pages']] + items + [str(len(docs['tables']))]))",
+        ];
+        run_with_the_tool(&steps, formats, &chapter.join("\n"))
+    }
+
+    const CHAPTER_OF_FORMATS: [&str; 22] = [
+        "[open,refpage='VkFormat',desc='Formats',type='enums']",
+        "--",
+        "  * ename:VK_FORMAT_A specifies a.",
+        "  * ename:VK_FORMAT_B specifies b.",
+        "",
+        "|====",
+        "|Format |Use",
+        "|ename:VK_FORMAT_A |always",
+        "|====",
+        "",
+        "|====",
+        "|ename:VK_FORMAT_A |Plane",
+        "include::{generated}/formats/planeformat.adoc[]",
+        "|====",
+        "--",
+        "",
+        "|====",
+        "| <<chapter,Chapter>> a| include::{chapters}/chapter.adoc[tag=scremoved]",
+        "|====",
+        "",
+        "|====",
+        "include::{generated}/spirvcap/captable.adoc[]",
+    ];
+
+    #[test]
+    fn the_dump_of_the_specification_checks_what_is_declared_about_the_tables_not_read() {
+        let chapter = [&CHAPTER_OF_FORMATS[..], &["|===="]].concat();
+        let Some(dumped) = dumped_specification(&["VK_FORMAT_B", "VK_FORMAT_A"], &chapter) else {
+            return;
+        };
+        assert_eq!(
+            dumped.as_deref().map(str::trim),
+            Ok("VkFormat VK_FORMAT_A VK_FORMAT_B 1")
+        );
+        let error = dumped_specification(&["VK_FORMAT_A", "VK_FORMAT_C"], &chapter)
+            .expect("the tool runs")
+            .expect_err("a format without a list item");
+        assert!(
+            error.contains("RuntimeError: the page VkFormat has no list item for VK_FORMAT_C, "),
+            "{error}"
+        );
+        let without_the_last_table = &CHAPTER_OF_FORMATS[..CHAPTER_OF_FORMATS.len() - 2];
+        let error = dumped_specification(&["VK_FORMAT_A"], without_the_last_table)
+            .expect("the tool runs")
+            .expect_err("a declared include that no table has");
+        assert!(
+            error.contains(&format!(
+                "RuntimeError: SPEC_TABLE_INCLUDES_NOT_READ declares {SPIRV}, and no table of \
+                 the specification has such an include"
+            )),
             "{error}"
         );
     }
