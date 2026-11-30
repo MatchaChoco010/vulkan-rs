@@ -1443,16 +1443,22 @@ def spec_table_end(lines: list[str], index: int) -> int:
 
 
 def spec_tables(
-    file: str, lines: list[str], page_blocks: list[tuple[int, int, str]], not_read: set[str]
+    file: str,
+    lines: list[str],
+    page_blocks: list[tuple[int, int, str]],
+    not_read: set[str],
+    not_dumped: list[dict] | None = None,
 ) -> list[dict]:
-    """The tables (`|===` blocks) that name an enumerant, as AsciiDoc text that starts
+    """The tables (`|===` blocks) in which a cell has `ename:`, as AsciiDoc text that starts
     with the attribute, anchor and title lines above the table, and the reference page
     block that each one is in, if any, and the source file.
 
     A table with an include of `SPEC_TABLE_INCLUDES_NOT_READ` is left out, and the pattern
     of the include is added to `not_read`. Any other include that is left in a table, on a
     line of its own or in a cell, stops the dump: what it brings would be missing without a
-    word."""
+    word. The tables that are not dumped, those in which no cell has `ename:` and those
+    with an include that is not read (with the include line as it is), are added to
+    `not_dumped` in the form of the dumped ones."""
     tables = []
     index = 0
     while index < len(lines):
@@ -1479,14 +1485,60 @@ def spec_tables(
                     "SPEC_TABLE_INCLUDES_NOT_READ what the table has"
                 )
             not_read.update(declared)
-        if includes:
-            index = end + 1
-            continue
-        if any("ename:" in line for line in lines[index + 1 : end]):
-            page = next((name for first, last, name in page_blocks if first < index < last), None)
-            tables.append({"file": file, "page": page, "text": "\n".join(lines[start : end + 1])})
+        page = next((name for first, last, name in page_blocks if first < index < last), None)
+        table = {"file": file, "page": page, "text": "\n".join(lines[start : end + 1])}
+        if not includes and any("ename:" in line for line in lines[index + 1 : end]):
+            tables.append(table)
+        elif not_dumped is not None:
+            not_dumped.append(table)
         index = end + 1
     return tables
+
+
+SPEC_CELL_SPECIFIER = r"(?:(?:\d+(?:\.\d+)?|\.\d+)[+*])?[<^>]?(?:\.[<^>])?[a-z]?"
+SPEC_BARE_NAMES = r"VK_[A-Z0-9_]+(?:\s*,\s*(?:\+\s*)?VK_[A-Z0-9_]+)*"
+SPEC_ROW_WITH_A_BARE_NAME = re.compile(
+    rf"^\s*{SPEC_CELL_SPECIFIER}\|\s*({SPEC_BARE_NAMES})\s*,?\s*\+?\s*(?:\||$)"
+)
+
+
+def spec_check_rows_with_bare_names(vk, docs, tables: list[dict]) -> list[tuple[str, str]]:
+    """Stops if a table starts a row with the bare name of a value of the registry (one or
+    several names, after a cell specifier or not) where the row may describe the value: on
+    the reference page of the type of the value, or elsewhere in the file of that page. The
+    generator reads a row only by the `ename:` of its first cell (`values_named` of
+    crates/vulkan-codegen/src/docs/mod.rs). `tables` are the dumped tables and those of
+    `not_dumped` of `spec_tables`: the rows that an include that is not read would bring are
+    not seen, and `SPEC_TABLE_INCLUDES_NOT_READ` declares what they start with. Returns the
+    rows that start with a bare name elsewhere, as the place of the table (its page, or its
+    file) and the value: such a row could not describe the value if it were read."""
+    types = {}
+    for owners, members in ((vk.enums, "fields"), (vk.bitmasks, "flags")):
+        for owner_name, owner in owners.items():
+            for member in getattr(owner, members):
+                for name in [member.name, *getattr(member, "aliases", [])]:
+                    types.setdefault(name, owner_name)
+    pages = {name: page for page in docs["pages"] for name in [page["name"], *page["aliases"]]}
+    elsewhere = []
+    for table in tables:
+        for line in table["text"].splitlines():
+            row = SPEC_ROW_WITH_A_BARE_NAME.match(line)
+            names = re.findall(r"VK_[A-Z0-9_]+", row.group(1)) if row else []
+            for name in names:
+                page = pages.get(types.get(name))
+                if page is None:
+                    continue
+                if table["page"] == page["name"] or table["file"] == page["file"]:
+                    raise RuntimeError(
+                        f"{table['page'] or table['file']}: a table starts a row with {name} "
+                        f"without `ename:`, where the row may describe a value of "
+                        f"{page['name']}: {line.strip()}. The generator reads a row only by the "
+                        "`ename:` of its first cell: teach `values_named` of "
+                        "crates/vulkan-codegen/src/docs/mod.rs to read the bare name as a "
+                        "value, and spec_tables to dump such a table"
+                    )
+                elsewhere.append((table["page"] or table["file"], name))
+    return elsewhere
 
 
 def spec_check_table_includes_not_read(not_read: set[str]):
@@ -1523,16 +1575,20 @@ def spec_docs(vk, linked_anchors: set[str]):
     """The dump of the specification for the registry: what `build_docs` reads from the
     sources as a build with every version and extension of the `vulkan` API has them, with
     the rows that the registry gives its tables. It stops when what is declared about the
-    tables that are not read does not hold for the specification."""
+    tables that are not read does not hold for the specification, and for a table that is
+    not read although it could describe a value (`spec_check_rows_with_bare_names`)."""
     table_includes_not_read = set()
+    tables_not_dumped = []
     docs = build_docs(
         defined_spec_attributes(vk),
         spec_generated_files(vk),
         linked_anchors,
         table_includes_not_read,
+        tables_not_dumped,
     )
     spec_check_table_includes_not_read(table_includes_not_read)
     spec_check_formats_have_list_items(vk, docs)
+    spec_check_rows_with_bare_names(vk, docs, [*docs["tables"], *tables_not_dumped])
     return docs
 
 
@@ -1541,6 +1597,7 @@ def build_docs(
     generated: dict[str, list[str]],
     linked_anchors: set[str],
     table_includes_not_read: set[str] | None = None,
+    tables_not_dumped: list[dict] | None = None,
 ):
     """`linked_anchors` are the anchors of the specification that the registry links to.
     The page that each one is on is dumped, as the path of its source file, because the
@@ -1550,7 +1607,8 @@ def build_docs(
     shows the name of such an anchor as the text of the link.
 
     The patterns of `SPEC_TABLE_INCLUDES_NOT_READ` that the tables of the sources use are
-    added to `table_includes_not_read`."""
+    added to `table_includes_not_read`, and the tables that are not dumped to
+    `tables_not_dumped`."""
     pages = {}
     tables = []
     if table_includes_not_read is None:
@@ -1582,7 +1640,9 @@ def build_docs(
                 "unnamed_items": spec_unnamed_items(lines[index + 2 : end]),
             }
         page_blocks = [(index, end, attributes["refpage"]) for index, end, attributes in blocks]
-        tables.extend(spec_tables(file, lines, page_blocks, table_includes_not_read))
+        tables.extend(
+            spec_tables(file, lines, page_blocks, table_includes_not_read, tables_not_dumped)
+        )
         items_outside_pages.extend(spec_items_outside_pages(file, lines, blocks))
     if not pages:
         raise RuntimeError("third_party/vulkan-docs has no reference page blocks")

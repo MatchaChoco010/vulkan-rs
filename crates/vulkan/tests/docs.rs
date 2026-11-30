@@ -602,6 +602,7 @@ struct Specification {
     values_of_structures_and_handles: BTreeSet<String>,
     tables: Vec<Table>,
     tables_not_read: Vec<TableNotRead>,
+    tables_with_includes_not_read: Vec<TableNotRead>,
     extensions: BTreeSet<String>,
     attributes: BTreeMap<String, String>,
     titles: BTreeMap<String, String>,
@@ -1092,6 +1093,7 @@ impl Specification {
         let mut segments = Vec::new();
         let mut tables = Vec::new();
         let mut tables_not_read = Vec::new();
+        let mut tables_with_includes_not_read = Vec::new();
         let mut titles = BTreeMap::new();
         let mut defined_anchors = BTreeMap::new();
         let mut published = BTreeSet::new();
@@ -1234,6 +1236,14 @@ impl Specification {
                         "{relative}: a table includes {include}, which the test neither reads nor knows as a part of a table that describes no value"
                     );
                 }
+                if !includes.is_empty() {
+                    tables_with_includes_not_read.push(TableNotRead {
+                        file: relative.clone(),
+                        page: page.clone(),
+                        title: table_title(&lines[start..index]),
+                        text: lines[start..close].join("\n"),
+                    });
+                }
                 if includes.is_empty() {
                     let above = &lines[start..index];
                     match table_syntax.read_or_keep(&relative, page, above, content) {
@@ -1276,6 +1286,7 @@ impl Specification {
             values_of_structures_and_handles: sources.values_of_structures_and_handles.clone(),
             tables,
             tables_not_read,
+            tables_with_includes_not_read,
             extensions,
             attributes,
             titles,
@@ -1827,6 +1838,60 @@ impl Specification {
             }
         }
         stops
+    }
+
+    fn rows_that_start_with_a_bare_value(&self) -> Vec<(String, String, bool)> {
+        let bare = regex(
+            r"^\s*(?:(?:\d+(?:\.\d+)?|\.\d+)[+*])?[<^>]?(?:\.[<^>])?[a-z]?\|\s*(VK_[A-Z0-9_]+(?:\s*,\s*(?:\+\s*)?VK_[A-Z0-9_]+)*)\s*,?\s*\+?\s*(?:\||$)",
+        );
+        let name = regex(r"^VK_[A-Z0-9_]+$");
+        let read = self.tables.iter().flat_map(|table| {
+            let place = (table.label(), table.page.clone(), table.file.clone());
+            let names = table.rows.iter().flat_map(|row| {
+                let parts = row[0]
+                    .text
+                    .split([',', '\n'])
+                    .map(|part| part.trim().trim_end_matches('+').trim())
+                    .filter(|part| !part.is_empty())
+                    .collect::<Vec<_>>();
+                let all_names = !parts.is_empty() && parts.iter().all(|part| name.is_match(part));
+                let parts = parts.into_iter().map(str::to_string).collect::<Vec<_>>();
+                if all_names { parts } else { Vec::new() }
+            });
+            names
+                .map(move |value| (place.clone(), value))
+                .collect::<Vec<_>>()
+        });
+        let not_read = self
+            .tables_not_read
+            .iter()
+            .chain(&self.tables_with_includes_not_read)
+            .flat_map(|table| {
+                let label = table_label(table.title.as_deref(), &table.file);
+                let place = (label, table.page.clone(), table.file.clone());
+                let starts = table.text.lines().flat_map(|line| {
+                    let names = bare.captures(line).map(|row| row[1].to_string());
+                    names
+                        .into_iter()
+                        .flat_map(|names| {
+                            names
+                                .split(',')
+                                .map(|part| part.trim().trim_start_matches('+').trim().to_string())
+                                .collect::<Vec<_>>()
+                        })
+                        .collect::<Vec<_>>()
+                });
+                starts
+                    .map(move |value| (place.clone(), value))
+                    .collect::<Vec<_>>()
+            });
+        read.chain(not_read)
+            .filter_map(|((label, table_page, file), value)| {
+                let page = self.pages.get(self.value_types.get(&value)?)?;
+                let could_describe = table_page.as_ref() == Some(&page.name) || file == page.file;
+                Some((label, value, could_describe))
+            })
+            .collect()
     }
 
     fn tables_on_the_page_of_another_type(&self) -> Vec<(String, String, String)> {
@@ -3790,6 +3855,25 @@ const TABLES_THAT_NAME_A_VALUE_THAT_REACHES_THEM: &[(&str, &[&str])] = &[
     ),
 ];
 
+const TABLES_THAT_START_ROWS_WITH_A_BARE_VALUE: &[(&str, &[&str])] = &[
+    (
+        "the table “Heap Image Operand Correspondence”",
+        &[
+            "VK_DESCRIPTOR_TYPE_BLOCK_MATCH_IMAGE_QCOM",
+            "VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT",
+            "VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE",
+            "VK_DESCRIPTOR_TYPE_SAMPLE_WEIGHT_IMAGE_QCOM",
+            "VK_DESCRIPTOR_TYPE_STORAGE_IMAGE",
+            "VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER",
+            "VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER",
+        ],
+    ),
+    (
+        "the table “Heap Image View Type Dimensionality”",
+        IMAGE_VIEW_TYPES,
+    ),
+];
+
 const ROWS_OF_TABLES_ON_OTHER_PAGES: &[&str] = &[
     "VK_IMAGE_VIEW_TYPE_1D: the table “Image Type and Image View Type Compatibility Requirements” on the page VkImageViewCreateInfo",
     "VK_IMAGE_VIEW_TYPE_1D_ARRAY: the table “Image Type and Image View Type Compatibility Requirements” on the page VkImageViewCreateInfo",
@@ -4095,6 +4179,27 @@ fn generated_documentation_matches_the_specification() {
             .map(|(table, values)| (*table, values.to_vec()))
             .collect::<Vec<_>>(),
         "exactly these tables name (with `ename:`, `code:` or bare) a value that nothing before the tables describes, other than the table whose row documents it. Among them: the untitled table of chapters/shaders.adoc, outside the reference pages in another file than the page of VkShaderStageFlagBits, whose rows start with lists of stages; “Heap Image View Type Dimensionality”, outside the reference pages in another file than the page of VkImageViewType, whose rows start with the bare names, so that the dump leaves it out; “Indirect Execution State Invalidation”, whose rows start with the values on the page of another type, which their own page describes first; and tables whose values a list item outside their page describes first. A table that joins them may say something about the value that the documentation should have"
+    );
+    let mut bare = BTreeMap::<&str, BTreeSet<&str>>::new();
+    let rows_with_a_bare_value = spec.rows_that_start_with_a_bare_value();
+    for (table, value, could_describe) in &rows_with_a_bare_value {
+        assert!(
+            !could_describe,
+            "{table} starts a row with `{value}` without `ename:`, on the page of the type of the value or in its file, where the row may describe a value of that type. The generator reads a row only by the `ename:` of its first cell: teach `values_named` of crates/vulkan-codegen/src/docs/mod.rs to read the bare name as a value, and spec_tables of tools/generate-vulkan to dump such a table"
+        );
+        bare.entry(table.as_str())
+            .or_default()
+            .insert(value.as_str());
+    }
+    assert_eq!(
+        bare.iter()
+            .map(|(table, values)| (*table, values.iter().copied().collect::<Vec<_>>()))
+            .collect::<Vec<_>>(),
+        TABLES_THAT_START_ROWS_WITH_A_BARE_VALUE
+            .iter()
+            .map(|(table, values)| (*table, values.to_vec()))
+            .collect::<Vec<_>>(),
+        "exactly these tables start rows with the name of a value without `ename:`. Both are outside the reference pages in chapters/interfaces.adoc, another file than the pages of VkDescriptorType (chapters/descriptors.adoc) and VkImageViewType (chapters/resources.adoc), so that they could not describe the values even if their rows were read"
     );
     assert_eq!(
         checker
@@ -4437,6 +4542,7 @@ fn fixture_specification() -> Specification {
         values_of_structures_and_handles: BTreeSet::new(),
         tables: fixture_tables(),
         tables_not_read: Vec::new(),
+        tables_with_includes_not_read: Vec::new(),
         extensions: BTreeSet::new(),
         attributes: BTreeMap::from([("times".to_string(), "×".to_string())]),
         titles: BTreeMap::new(),
@@ -6683,6 +6789,141 @@ fn checker_reports_a_table_that_cannot_be_read_and_names_a_value_without_a_descr
                 .iter()
                 .any(|failure| failure.contains("the generator stops")),
             "{shape}: {failures:#?}"
+        );
+    }
+}
+
+#[test]
+fn a_row_that_starts_with_a_bare_value_is_found_with_whether_it_could_describe_the_value() {
+    let rows = |page: Option<&str>, file: &str, above: &[&str], first: &str| {
+        let lines = |lines: &[&str]| {
+            lines
+                .iter()
+                .map(|line| line.to_string())
+                .collect::<Vec<_>>()
+        };
+        let mut specification = fixture_specification();
+        specification.tables.clear();
+        specification.value_types = BTreeMap::from([
+            ("VK_COLOR_RED".to_string(), "VkColor".to_string()),
+            ("VK_HUE_RED".to_string(), "VkHue".to_string()),
+        ]);
+        let content = ["| Color | Use".to_string(), format!("| {first} | fire")];
+        let page = page.map(str::to_string);
+        match TableSyntax::new().read_or_keep(file, page, &lines(above), &content) {
+            Ok(table) => specification.tables.push(table),
+            Err(table) => specification.tables_not_read.push(table),
+        }
+        specification.rows_that_start_with_a_bare_value()
+    };
+    let header = "[options=\"header\"]";
+    let footer = "[options=\"header,footer\"]";
+    let found = |table: &str, could_describe: bool| {
+        vec![(
+            table.to_string(),
+            "VK_COLOR_RED".to_string(),
+            could_describe,
+        )]
+    };
+    for (place, page, file, above, expected) in [
+        (
+            "on the page of the type",
+            Some("VkColor"),
+            "chapters/other.adoc",
+            &[".Reds", header][..],
+            found("the table “Reds”", true),
+        ),
+        (
+            "outside the pages in the file of the page",
+            None,
+            FIXTURE_FILE,
+            &[header],
+            found("a table without a title in chapters/things.adoc", true),
+        ),
+        (
+            "on another page in the file of the page",
+            Some("VkThing"),
+            FIXTURE_FILE,
+            &[".Reds", footer],
+            found("the table “Reds”", true),
+        ),
+        (
+            "outside the pages in another file",
+            None,
+            "chapters/other.adoc",
+            &[".Reds", header],
+            found("the table “Reds”", false),
+        ),
+        (
+            "on another page in another file, in a table that cannot be read",
+            Some("VkThing"),
+            "chapters/other.adoc",
+            &[".Reds", footer],
+            found("the table “Reds”", false),
+        ),
+    ] {
+        assert_eq!(rows(page, file, above, "VK_COLOR_RED"), expected, "{place}");
+    }
+    for first in [
+        "ename:VK_COLOR_RED",
+        "VK_HUE_RED",
+        "VK_COLOR_GREEN",
+        "red VK_COLOR_RED",
+    ] {
+        assert_eq!(
+            rows(Some("VkColor"), FIXTURE_FILE, &[header], first),
+            [],
+            "{first}: a value with `ename:`, a value of a type without a page, a name that is no value, or a name after the start of the row"
+        );
+    }
+    assert_eq!(
+        rows(
+            Some("VkColor"),
+            FIXTURE_FILE,
+            &[header],
+            "VK_HUE_RED, VK_COLOR_RED"
+        ),
+        [(
+            "a table without a title in chapters/things.adoc".to_string(),
+            "VK_COLOR_RED".to_string(),
+            true
+        )],
+        "a first cell of several bare names"
+    );
+    let mut specification = fixture_specification();
+    specification.tables.clear();
+    specification.value_types =
+        BTreeMap::from([("VK_COLOR_RED".to_string(), "VkColor".to_string())]);
+    for (row, included) in [
+        ("a| VK_COLOR_RED | fire", false),
+        ("^.^m|VK_COLOR_RED | fire", false),
+        ("| VK_HUE_RED, +", false),
+        ("| VK_COLOR_GREEN, VK_COLOR_RED | fire", true),
+    ] {
+        let table = TableNotRead {
+            file: FIXTURE_FILE.to_string(),
+            page: Some("VkColor".to_string()),
+            title: None,
+            text: ["|===", "| Color | Use", row, "|==="].join("\n"),
+        };
+        specification.tables_not_read.clear();
+        specification.tables_with_includes_not_read.clear();
+        match included {
+            false => specification.tables_not_read.push(table),
+            true => specification.tables_with_includes_not_read.push(table),
+        }
+        let found = specification.rows_that_start_with_a_bare_value();
+        assert_eq!(
+            found
+                .iter()
+                .map(|(_, value, could)| (value.as_str(), *could))
+                .collect::<Vec<_>>(),
+            if row.contains("VK_COLOR_RED") {
+                vec![("VK_COLOR_RED", true)]
+            } else {
+                vec![]
+            },
+            "{row}: after a cell specifier, among several names, and in a table with an include that is not read"
         );
     }
 }
