@@ -13511,32 +13511,48 @@ impl ImageViewType {
     pub const fn as_raw(self) -> i32 {
         self.0
     }
-    /// `VK_IMAGE_VIEW_TYPE_1D`, a value of
-    /// [`VkImageViewType`](https://docs.vulkan.org/refpages/latest/refpages/source/VkImageViewType.html).
+    /// `VK_IMAGE_VIEW_TYPE_1D` in the table “Image Type and Image View Type Compatibility
+    /// Requirements” of the specification:
+    ///
+    /// - Compatible Image Types: [`VK_IMAGE_TYPE_1D`](ImageType::_1D)
     #[doc(alias = "VK_IMAGE_VIEW_TYPE_1D")]
     pub const _1D: Self = Self(0);
-    /// `VK_IMAGE_VIEW_TYPE_2D`, a value of
-    /// [`VkImageViewType`](https://docs.vulkan.org/refpages/latest/refpages/source/VkImageViewType.html).
+    /// `VK_IMAGE_VIEW_TYPE_2D` in the table “Image Type and Image View Type Compatibility
+    /// Requirements” of the specification:
+    ///
+    /// - Compatible Image Types: [`VK_IMAGE_TYPE_2D`](ImageType::_2D),
+    ///   [`VK_IMAGE_TYPE_3D`](ImageType::_3D)
     #[doc(alias = "VK_IMAGE_VIEW_TYPE_2D")]
     pub const _2D: Self = Self(1);
-    /// `VK_IMAGE_VIEW_TYPE_3D`, a value of
-    /// [`VkImageViewType`](https://docs.vulkan.org/refpages/latest/refpages/source/VkImageViewType.html).
+    /// `VK_IMAGE_VIEW_TYPE_3D` in the table “Image Type and Image View Type Compatibility
+    /// Requirements” of the specification:
+    ///
+    /// - Compatible Image Types: [`VK_IMAGE_TYPE_3D`](ImageType::_3D)
     #[doc(alias = "VK_IMAGE_VIEW_TYPE_3D")]
     pub const _3D: Self = Self(2);
-    /// `VK_IMAGE_VIEW_TYPE_CUBE`, a value of
-    /// [`VkImageViewType`](https://docs.vulkan.org/refpages/latest/refpages/source/VkImageViewType.html).
+    /// `VK_IMAGE_VIEW_TYPE_CUBE` in the table “Image Type and Image View Type Compatibility
+    /// Requirements” of the specification:
+    ///
+    /// - Compatible Image Types: [`VK_IMAGE_TYPE_2D`](ImageType::_2D)
     #[doc(alias = "VK_IMAGE_VIEW_TYPE_CUBE")]
     pub const CUBE: Self = Self(3);
-    /// `VK_IMAGE_VIEW_TYPE_1D_ARRAY`, a value of
-    /// [`VkImageViewType`](https://docs.vulkan.org/refpages/latest/refpages/source/VkImageViewType.html).
+    /// `VK_IMAGE_VIEW_TYPE_1D_ARRAY` in the table “Image Type and Image View Type Compatibility
+    /// Requirements” of the specification:
+    ///
+    /// - Compatible Image Types: [`VK_IMAGE_TYPE_1D`](ImageType::_1D)
     #[doc(alias = "VK_IMAGE_VIEW_TYPE_1D_ARRAY")]
     pub const _1D_ARRAY: Self = Self(4);
-    /// `VK_IMAGE_VIEW_TYPE_2D_ARRAY`, a value of
-    /// [`VkImageViewType`](https://docs.vulkan.org/refpages/latest/refpages/source/VkImageViewType.html).
+    /// `VK_IMAGE_VIEW_TYPE_2D_ARRAY` in the table “Image Type and Image View Type Compatibility
+    /// Requirements” of the specification:
+    ///
+    /// - Compatible Image Types: [`VK_IMAGE_TYPE_2D`](ImageType::_2D),
+    ///   [`VK_IMAGE_TYPE_3D`](ImageType::_3D)
     #[doc(alias = "VK_IMAGE_VIEW_TYPE_2D_ARRAY")]
     pub const _2D_ARRAY: Self = Self(5);
-    /// `VK_IMAGE_VIEW_TYPE_CUBE_ARRAY`, a value of
-    /// [`VkImageViewType`](https://docs.vulkan.org/refpages/latest/refpages/source/VkImageViewType.html).
+    /// `VK_IMAGE_VIEW_TYPE_CUBE_ARRAY` in the table “Image Type and Image View Type Compatibility
+    /// Requirements” of the specification:
+    ///
+    /// - Compatible Image Types: [`VK_IMAGE_TYPE_2D`](ImageType::_2D)
     #[doc(alias = "VK_IMAGE_VIEW_TYPE_CUBE_ARRAY")]
     pub const CUBE_ARRAY: Self = Self(6);
     /// The values of this type that have a constant, each with the name of its constant,

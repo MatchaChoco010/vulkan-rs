@@ -765,6 +765,178 @@ mod tests {
         );
     }
 
+    fn tables_not_dumped(
+        page: &str,
+        file: &str,
+        source: &[&str],
+    ) -> Option<Result<String, String>> {
+        let steps = [
+            "member = lambda name, *aliases: types.SimpleNamespace(name=name, aliases=list(aliases))",
+            "shades = types.SimpleNamespace(fields=[member('VK_SHADE_A', 'VK_SHADE_OLD')])",
+            "tints = types.SimpleNamespace(flags=[member('VK_TINT_A_BIT')])",
+            "vk = types.SimpleNamespace(enums={'VkShade': shades}, bitmasks={'VkTint': tints})",
+            "page = lambda name, file: {'name': name, 'aliases': [name + 'KHR'], 'file': file}",
+            "docs = {'pages': [page('VkShade', 'chapters/shades.adoc'), page('VkTint', 'chapters/tints.adoc'), page('VkOther', 'chapters/shades.adoc')]}",
+            "lines = ['[open,refpage=', '--', *sys.stdin.read().splitlines(), '--']",
+            "blocks = [(0, len(lines) - 1, sys.argv[2])] if sys.argv[2] else []",
+            "not_dumped = []",
+            "dumped = tool.spec_tables(sys.argv[3], lines, blocks, set(), not_dumped)",
+            "print(len(dumped), len(not_dumped), tool.spec_check_rows_with_bare_names(vk, docs, [*dumped, *not_dumped]))",
+        ];
+        run_with_the_tool(&steps, &[page, file], &source.join("\n"))
+    }
+
+    #[test]
+    fn a_row_that_starts_with_a_value_without_ename_where_it_may_describe_it_stops_the_dump() {
+        let run = |page: &str, file: &str, row: &str| {
+            let source = [
+                ".Shades",
+                "[options=\"header\"]",
+                "|====",
+                "| Value | Use",
+                row,
+                "|====",
+            ];
+            tables_not_dumped(page, file, &source)
+        };
+        let Some(elsewhere) = run("", "chapters/other.adoc", "| VK_SHADE_A | dark") else {
+            return;
+        };
+        assert_eq!(
+            elsewhere.as_deref().map(str::trim),
+            Ok("0 1 [('chapters/other.adoc', 'VK_SHADE_A')]"),
+            "a table in another file than the page of the type could not describe the value"
+        );
+        for (page, file, row, value, owner) in [
+            (
+                "VkShade",
+                "chapters/shades.adoc",
+                "| VK_SHADE_A | dark",
+                "VK_SHADE_A",
+                "VkShade",
+            ),
+            (
+                "",
+                "chapters/shades.adoc",
+                "| VK_SHADE_A | dark",
+                "VK_SHADE_A",
+                "VkShade",
+            ),
+            (
+                "VkShade",
+                "chapters/shades.adoc",
+                "| VK_SHADE_A | ename:VK_SHADE_A",
+                "VK_SHADE_A",
+                "VkShade",
+            ),
+            (
+                "VkOther",
+                "chapters/shades.adoc",
+                "| VK_SHADE_OLD | dark",
+                "VK_SHADE_OLD",
+                "VkShade",
+            ),
+            (
+                "VkTint",
+                "chapters/other.adoc",
+                "| VK_TINT_A_BIT |",
+                "VK_TINT_A_BIT",
+                "VkTint",
+            ),
+            (
+                "VkShade",
+                "chapters/shades.adoc",
+                "a| VK_SHADE_A | dark",
+                "VK_SHADE_A",
+                "VkShade",
+            ),
+            (
+                "VkShade",
+                "chapters/shades.adoc",
+                "^.^m|VK_SHADE_A | dark",
+                "VK_SHADE_A",
+                "VkShade",
+            ),
+            (
+                "VkShade",
+                "chapters/shades.adoc",
+                "2+|VK_SHADE_A",
+                "VK_SHADE_A",
+                "VkShade",
+            ),
+            (
+                "VkShade",
+                "chapters/shades.adoc",
+                "| VK_TINT_A_BIT, VK_SHADE_A | dark",
+                "VK_SHADE_A",
+                "VkShade",
+            ),
+            (
+                "VkShade",
+                "chapters/shades.adoc",
+                "| VK_SHADE_A, +",
+                "VK_SHADE_A",
+                "VkShade",
+            ),
+        ] {
+            let error = run(page, file, row).expect("the tool runs").expect_err(row);
+            let place = if page.is_empty() { file } else { page };
+            assert!(
+                error.contains(&format!(
+                    "RuntimeError: {place}: a table starts a row with {value} without `ename:`, \
+                     where the row may describe a value of {owner}: {}. The generator reads a \
+                     row only by the `ename:` of its first cell: teach `values_named` of \
+                     crates/vulkan-codegen/src/docs/mod.rs to read the bare name as a value, \
+                     and spec_tables to dump such a table",
+                    row.trim()
+                )),
+                "{error}"
+            );
+        }
+        for (row, what) in [
+            ("| VK_SHADE_B | dark", "a name that is no value"),
+            (
+                "| dark VK_SHADE_A | dark",
+                "a name after the start of a row",
+            ),
+            ("| VK_SHADE_A and more | dark", "words after the name"),
+        ] {
+            assert_eq!(
+                run("VkShade", "chapters/shades.adoc", row)
+                    .expect("the tool runs")
+                    .as_deref()
+                    .map(str::trim),
+                Ok("0 1 []"),
+                "{what}"
+            );
+        }
+        assert_eq!(
+            run(
+                "VkShade",
+                "chapters/shades.adoc",
+                "| ename:VK_SHADE_A | dark"
+            )
+            .expect("the tool runs")
+            .as_deref()
+            .map(str::trim),
+            Ok("1 0 []"),
+            "a table with `ename:` is dumped"
+        );
+        let included = run(
+            "VkShade",
+            "chapters/shades.adoc",
+            "| VK_SHADE_A | dark\ninclude::{generated}/formats/rows.adoc[]",
+        )
+        .expect("the tool runs")
+        .expect_err("a table with an include that is not read is checked too");
+        assert!(
+            included.contains(
+                "RuntimeError: VkShade: a table starts a row with VK_SHADE_A without `ename:`"
+            ),
+            "{included}"
+        );
+    }
+
     fn lines(lines: &[&str]) -> Cell {
         Cell::Lines(lines.iter().map(|line| line.to_string()).collect())
     }

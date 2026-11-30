@@ -353,8 +353,8 @@ impl<'a> Model<'a> {
             self.tables
                 .iter()
                 .filter(|(source, table)| match &source.page {
-                    Some(table_page) => !outside && *table_page == page.name,
-                    None => outside && source.file == page.file && about_the_type(table),
+                    Some(table_page) if *table_page == page.name => !outside,
+                    _ => outside && source.file == page.file && about_the_type(table),
                 })
                 .flat_map(|(source, table)| table.rows.iter().map(move |row| (*source, table, row)))
                 .filter(|(_, _, row)| values_named(row).contains(&item))
@@ -432,13 +432,20 @@ impl<'a> Model<'a> {
                     )
                 ),
             };
-            let label = self.cell_markdown(from, &place, item, without_emphasis(label));
+            let label = without_space_before_punctuation(&self.cell_markdown(
+                from,
+                &place,
+                item,
+                without_emphasis(label),
+            ));
             if label.trim().is_empty() {
                 panic!("{}", unrendered("a column of the row has no header"));
             }
             let mut lines = lines
                 .iter()
-                .map(|line| self.cell_markdown(from, &place, item, line))
+                .map(|line| {
+                    without_space_before_punctuation(&self.cell_markdown(from, &place, item, line))
+                })
                 .collect::<Vec<_>>();
             if lines.len() == 1 {
                 items.push(vec![Block::Text(format!("{label}: {}", lines.remove(0)))]);
@@ -467,10 +474,9 @@ impl<'a> Model<'a> {
                 .any(|(at, _)| !after(at).starts_with(is_word))
         };
         let unread = self.unread_tables.iter().find(|(table, _)| {
-            let in_place = match (&table.page, outside_the_pages) {
-                (Some(table_page), false) => *table_page == page.name,
-                (None, true) => table.file == page.file && source_title(table).is_some(),
-                _ => false,
+            let in_place = match &table.page {
+                Some(table_page) if *table_page == page.name => !outside_the_pages,
+                _ => outside_the_pages && table.file == page.file && source_title(table).is_some(),
             };
             in_place && names(table)
         });
@@ -874,6 +880,9 @@ mod tests {
                 "VK_SHADE_BARE",
                 "VK_SHADE_FOREIGN",
                 "VK_SHADE_TINTED",
+                "VK_SHADE_DISTANT",
+                "VK_SHADE_UNNAMED",
+                "VK_SHADE_BLENDED",
             ]
             .iter()
             .enumerate()
@@ -2182,28 +2191,71 @@ mod tests {
 
     #[test]
     fn tables_outside_reference_pages_describe_values_that_the_page_has_no_row_for() {
-        let (ir, docs) = (ir(), docs());
+        let ir = ir();
+        let mut docs = docs();
+        let more = [
+            (".Distant Shades", "chapters/other.adoc", "VK_SHADE_DISTANT"),
+            ("", "chapters/shades.adoc", "VK_SHADE_UNNAMED"),
+        ];
+        for (title, file, value) in more {
+            let mut lines = vec![title, "[options=\"header\"]", "|===", "|Shade |Use"];
+            let row = format!("|ename:{value} |far");
+            lines.extend([row.as_str(), "|==="]);
+            lines.retain(|line| !line.is_empty());
+            docs.tables.push(table(Some("VkExtent2D"), file, &lines));
+        }
+        docs.tables.push(table(
+            Some("VkExtent2D"),
+            "chapters/shades.adoc",
+            &[
+                ".Extents of Mixed Shades",
+                "[options=\"header\"]",
+                "|===",
+                "|Shade |Extent",
+                "|ename:VK_SHADE_BLENDED |wide",
+                "|ename:VK_COLOR_RED |narrow",
+                "|===",
+            ],
+        ));
         let model = Model::with_docs(&ir, &docs);
+        let row = |value: &str, title: &str, cell: &str| {
+            vec![
+                Block::Text(format!(
+                    "`{value}` in the table “{title}” of the specification:"
+                )),
+                Block::list([cell.to_string()]),
+            ]
+        };
         assert_eq!(
             model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_DEEP"),
-            Some(vec![
-                Block::Text(
-                    "`VK_SHADE_DEEP` in the table “Uses of Shades” of the specification:"
-                        .to_string()
-                ),
-                Block::list(["Use: always".to_string()]),
-            ])
+            Some(row("VK_SHADE_DEEP", "Uses of Shades", "Use: always"))
+        );
+        assert_eq!(
+            model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_FOREIGN"),
+            Some(row("VK_SHADE_FOREIGN", "Foreign Shades", "Use: elsewhere")),
+            "a table on the page of another item is a table outside the page of the type"
         );
         for (value, decoy) in [
-            ("VK_SHADE_FOREIGN", "a table on the page of another item"),
             ("VK_SHADE_UNTITLED", "an untitled table outside any page"),
+            (
+                "VK_SHADE_UNNAMED",
+                "an untitled table on the page of another item",
+            ),
             (
                 "VK_SHADE_ELSEWHERE",
                 "a table in another file than the page of the type",
             ),
             (
+                "VK_SHADE_DISTANT",
+                "a table on the page of another item in another file than the page of the type",
+            ),
+            (
                 "VK_SHADE_MIXED",
                 "a table whose rows are not all values of the type",
+            ),
+            (
+                "VK_SHADE_BLENDED",
+                "a table on the page of another item whose rows are not all values of the type",
             ),
         ] {
             assert_eq!(
@@ -2289,6 +2341,111 @@ mod tests {
                  first cell is not a list of names"
             );
         }
+    }
+
+    #[test]
+    fn a_value_takes_the_rows_of_every_table_outside_its_page_in_the_order_of_the_specification() {
+        let ir = ir();
+        let mut docs = docs();
+        let depths = |page: Option<&str>, title: &str, depth: &str| {
+            table(
+                page,
+                "chapters/shades.adoc",
+                &[
+                    title,
+                    "[options=\"header\"]",
+                    "|===",
+                    "|Shade |Depth",
+                    &format!("|ename:VK_SHADE_DEEP |{depth}"),
+                    "|ename:VK_SHADE_LIGHT |none",
+                    "|===",
+                ],
+            )
+        };
+        docs.tables
+            .insert(0, depths(Some("VkExtent2D"), ".Depths", "deep"));
+        docs.tables.push(depths(None, ".More Depths", "deeper"));
+        let model = Model::with_docs(&ir, &docs);
+        let lead = |title: &str| {
+            Block::Text(format!(
+                "`VK_SHADE_DEEP` in the table “{title}” of the specification:"
+            ))
+        };
+        assert_eq!(
+            model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_DEEP"),
+            Some(vec![
+                lead("Depths"),
+                Block::list(["Depth: deep".to_string()]),
+                lead("Uses of Shades"),
+                Block::list(["Use: always".to_string()]),
+                lead("More Depths"),
+                Block::list(["Depth: deeper".to_string()]),
+            ]),
+            "the rows of the tables on the pages of other items and outside the pages, in the \
+             order of the dump"
+        );
+        assert_eq!(
+            model
+                .tabulated(&Cfg::default(), "VkShade", "VK_SHADE_LIGHT")
+                .and_then(|blocks| blocks.first().cloned()),
+            Some(Block::Text(
+                "`VK_SHADE_LIGHT` in the table “Shades and Their Extents” of the specification:"
+                    .to_string()
+            )),
+            "a value with a row on the page of its type takes no row of a table outside it"
+        );
+        assert_eq!(
+            model
+                .tabulated(&Cfg::default(), "VkShade", "VK_SHADE_LIGHT")
+                .map(|blocks| blocks.len()),
+            Some(2)
+        );
+    }
+
+    #[test]
+    fn a_line_of_a_cell_that_starts_with_closing_punctuation_closes_up_to_the_text_before_it() {
+        let ir = ir();
+        let docs = with_the_table(
+            Some("VkShade"),
+            "chapters/shades.adoc",
+            &[
+                "[options=\"header\"]",
+                "|===",
+                "|Shade |Kinds",
+                "|ename:VK_SHADE_GREY |ash",
+                ", slate",
+                "|===",
+            ],
+        );
+        let model = Model::with_docs(&ir, &docs);
+        assert_eq!(
+            model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_GREY"),
+            Some(vec![
+                Block::Text("`VK_SHADE_GREY` in a table of the specification:".to_string()),
+                Block::list(["Kinds: ash, slate".to_string()]),
+            ])
+        );
+        let docs = with_the_table(
+            Some("VkShade"),
+            "chapters/shades.adoc",
+            &[
+                "[options=\"header\"]",
+                "|===",
+                "|Shade |Kinds",
+                ", of greys",
+                "|ename:VK_SHADE_GREY |ash",
+                "|===",
+            ],
+        );
+        let model = Model::with_docs(&ir, &docs);
+        assert_eq!(
+            model.tabulated(&Cfg::default(), "VkShade", "VK_SHADE_GREY"),
+            Some(vec![
+                Block::Text("`VK_SHADE_GREY` in a table of the specification:".to_string()),
+                Block::list(["Kinds, of greys: ash".to_string()]),
+            ]),
+            "and so does a line of a header"
+        );
     }
 
     #[test]
@@ -2618,6 +2775,11 @@ mod tests {
                 stop("in chapters/shades.adoc", value),
                 "a table outside the reference pages, in the file of the page of the type"
             );
+            assert_eq!(
+                stops(Some("VkExtent2D"), shades, &lines, "VkShade", value),
+                stop("on the page VkExtent2D (chapters/shades.adoc)", value),
+                "a table on the page of another type, in the file of the page of the type"
+            );
         }
         let untitled = &lines[1..];
         for (page, file, lines, owner, value, why) in [
@@ -2639,11 +2801,19 @@ mod tests {
             ),
             (
                 Some("VkExtent2D"),
-                shades,
+                "chapters/other.adoc",
                 &lines,
                 "VkShade",
                 "VK_SHADE_DEEP",
-                "the page of another type",
+                "the page of another type in another file",
+            ),
+            (
+                Some("VkExtent2D"),
+                shades,
+                untitled,
+                "VkShade",
+                "VK_SHADE_DEEP",
+                "an untitled table on the page of another type",
             ),
             (
                 None,

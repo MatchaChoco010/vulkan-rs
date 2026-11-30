@@ -850,11 +850,6 @@ const TABLES_THAT_NAME_A_VALUE_THAT_REACHES_THEM: &[(&str, &str, &[&str])] = &[
         ],
     ),
     (
-        "Image Type and Image View Type Compatibility Requirements",
-        "a row starts with the value, on the reference page of another type, VkImageViewCreateInfo; documented with only the name of its type",
-        IMAGE_VIEW_TYPES,
-    ),
-    (
         "Indirect Execution State Invalidation",
         "a row starts with the value, on the reference page of another type, vkCmdExecuteGeneratedCommandsEXT; documented with a row of another table",
         &[
@@ -874,7 +869,7 @@ const TABLES_THAT_NAME_A_VALUE_THAT_REACHES_THEM: &[(&str, &str, &[&str])] = &[
     ),
     (
         "SPIR-V and Vulkan ImageView Dimension Compatibility",
-        "no row starts with the value, outside the reference pages, in another file than the page of its type; documented with only the name of its type",
+        "no row starts with the value, outside the reference pages, in another file than the page of its type; documented with a row of another table",
         IMAGE_VIEW_TYPES,
     ),
     (
@@ -1074,6 +1069,115 @@ fn exactly_these_tables_of_the_specification_name_a_value_that_reaches_the_table
     );
 }
 
+fn documented_with_a_row_of(emitted: &str, title: &str) -> std::collections::BTreeSet<String> {
+    let lead = format!("in the table “{title}” of the specification:");
+    let mut documented = std::collections::BTreeSet::new();
+    let mut doc = String::new();
+    for line in emitted.lines().map(str::trim) {
+        if let Some(text) = line.strip_prefix("///") {
+            doc.push_str(text);
+        } else if let Some(value) = line
+            .strip_prefix("#[doc(alias = \"")
+            .or_else(|| line.strip_prefix("alias = \""))
+        {
+            if doc
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .contains(&lead)
+            {
+                documented.extend(value.split('"').next().map(str::to_string));
+            }
+            doc.clear();
+        } else if line != "#[doc(" {
+            doc.clear();
+        }
+    }
+    documented
+}
+
+const TABLES_ON_THE_PAGE_OF_ANOTHER_TYPE: &[(&str, &str, &str, &[&str])] = &[
+    (
+        "Indirect Execution State Invalidation",
+        "vkCmdExecuteGeneratedCommandsEXT",
+        "VkIndirectCommandsTokenTypeEXT",
+        &[],
+    ),
+    (
+        "Image Type and Image View Type Compatibility Requirements",
+        "VkImageViewCreateInfo",
+        "VkImageViewType",
+        IMAGE_VIEW_TYPES,
+    ),
+];
+
+#[test]
+fn exactly_these_values_of_the_specification_take_a_row_of_a_table_on_the_page_of_another_type() {
+    let (ir, docs) = (Registry::get(), Docs::get());
+    let model = Model::with_docs(ir, docs);
+    let emitted = [enums::emit(&model), bitmasks::emit(&model)].concat();
+    let enumerations = ir.enums.iter().map(|e| (&e.name, &e.fields));
+    let bitmasks = ir.bitmasks.iter().map(|b| (&b.name, &b.fields));
+    let owners = enumerations
+        .chain(bitmasks)
+        .flat_map(|(owner, fields)| {
+            fields
+                .iter()
+                .flat_map(|field| std::iter::once(&field.name).chain(&field.aliases))
+                .map(move |name| (name.as_str(), owner.as_str()))
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
+    let mut candidates = Vec::new();
+    for (source, table) in &model.tables {
+        let (Some(title), Some(table_page)) = (&table.title, &source.page) else {
+            continue;
+        };
+        let named = table
+            .rows
+            .iter()
+            .map(|row| crate::docs::values_named(row))
+            .collect::<Vec<_>>();
+        let types = named
+            .iter()
+            .flatten()
+            .map(|value| owners.get(value).copied())
+            .collect::<std::collections::BTreeSet<_>>();
+        let [Some(owner)] = types.into_iter().collect::<Vec<_>>()[..] else {
+            continue;
+        };
+        let Some(page) = model.page(owner) else {
+            continue;
+        };
+        let every_row_names_a_value = named.iter().all(|values| !values.is_empty());
+        if page.name == *table_page || page.file != source.file || !every_row_names_a_value {
+            continue;
+        }
+        let taken = documented_with_a_row_of(&emitted, title)
+            .into_iter()
+            .filter(|value| named.iter().flatten().any(|named| named == value))
+            .collect::<Vec<_>>();
+        candidates.push((title.as_str(), table_page.as_str(), owner, taken));
+    }
+    assert_eq!(
+        candidates,
+        TABLES_ON_THE_PAGE_OF_ANOTHER_TYPE
+            .iter()
+            .map(|(title, page, owner, values)| (
+                *title,
+                *page,
+                *owner,
+                values.iter().map(|value| value.to_string()).collect()
+            ))
+            .collect::<Vec<_>>(),
+        "exactly these titled tables are on the reference page of another type, in the file of \
+         the page of the type of their values, and name only values of that type, so that their \
+         rows are rows of tables outside the page of the type. The values that take their row \
+         are those that nothing before it describes: the seven image view types take theirs, and \
+         the seven token types of “Indirect Execution State Invalidation” take the rows of \
+         “Supported Indirect Command Tokens” on their own page"
+    );
+}
+
 const ROWS_FROM_THE_REGISTRY: [(&str, &[&str]); 2] = [
     (
         "Supported Pipeline Stage Flags",
@@ -1100,29 +1204,7 @@ fn exactly_these_values_of_the_specification_take_a_row_of_the_tables_that_the_r
     }
     let emitted = [enums::emit(&model), bitmasks::emit(&model)].concat();
     for (title, values) in ROWS_FROM_THE_REGISTRY {
-        let lead = format!("in the table “{title}” of the specification:");
-        let mut documented = std::collections::BTreeSet::new();
-        let mut doc = String::new();
-        for line in emitted.lines().map(str::trim) {
-            if let Some(text) = line.strip_prefix("///") {
-                doc.push_str(text);
-            } else if let Some(value) = line
-                .strip_prefix("#[doc(alias = \"")
-                .or_else(|| line.strip_prefix("alias = \""))
-            {
-                if doc
-                    .split_whitespace()
-                    .collect::<Vec<_>>()
-                    .join(" ")
-                    .contains(&lead)
-                {
-                    documented.extend(value.split('"').next().map(str::to_string));
-                }
-                doc.clear();
-            } else if line != "#[doc(" {
-                doc.clear();
-            }
-        }
+        let documented = documented_with_a_row_of(&emitted, title);
         assert_eq!(
             documented.iter().map(String::as_str).collect::<Vec<_>>(),
             values,
