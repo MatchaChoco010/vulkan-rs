@@ -32,6 +32,8 @@
 //! | `VK_WHOLE_SIZE`, `VK_TRUE`, `VK_API_VERSION_1_3` | [`WHOLE_SIZE`], [`TRUE`], [`API_VERSION_1_3`] |
 //! | `VK_MAKE_API_VERSION`, `VK_API_VERSION_MAJOR` | [`make_api_version`], [`api_version_major`] |
 //! | `VK_KHR_SWAPCHAIN_EXTENSION_NAME`, `VK_KHR_SWAPCHAIN_SPEC_VERSION` | [`KHR_SWAPCHAIN_NAME`], [`KHR_SWAPCHAIN_SPEC_VERSION`] |
+//! | `VK_MAKE_VIDEO_STD_VERSION` | [`make_video_std_version`] |
+//! | `VK_STD_VULKAN_VIDEO_CODEC_H264_DECODE_EXTENSION_NAME`, `VK_STD_VULKAN_VIDEO_CODEC_H264_DECODE_SPEC_VERSION` | [`STD_VULKAN_VIDEO_CODEC_H264_DECODE_NAME`], [`STD_VULKAN_VIDEO_CODEC_H264_DECODE_SPEC_VERSION`], and both as the [`ExtensionProperties`] [`STD_VULKAN_VIDEO_CODEC_H264_DECODE_PROPERTIES`] |
 //! | `vkCreateBuffer` | the methods `Device::create_buffer` and `Device::create_buffer_raw`, the field [`DeviceFn::create_buffer`], and [`command::CREATE_BUFFER`] |
 //!
 //! In words:
@@ -47,7 +49,9 @@
 //!   a vendor suffix equal to that of the type; a name that would start with a digit gets
 //!   a leading `_`. The bits are constants of both the `*Flags` and the `*FlagBits` type.
 //! - Other constants drop the `VK_` prefix. Extension names and versions drop `VK_` and
-//!   `_EXTENSION`.
+//!   `_EXTENSION`. Each Vulkan Video Std header with a version also has a `*_PROPERTIES`
+//!   constant, its name and specification version as the [`ExtensionProperties`] that
+//!   [`VideoSessionCreateInfoKHR::std_header_version`] takes.
 //! - Commands are methods of the [`Entry`](crate::Entry), [`Instance`](crate::Instance)
 //!   or [`Device`](crate::Device) that [`CommandInfo::level`] names, in snake case without
 //!   the `vk` prefix, with a `_raw` twin; the table field has the same name, and the

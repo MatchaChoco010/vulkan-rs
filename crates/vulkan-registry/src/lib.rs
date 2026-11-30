@@ -116,6 +116,19 @@ pub struct VideoHeader {
     pub name: String,
     pub header_file: String,
     pub depends: Vec<String>,
+    pub version: Option<VideoHeaderVersion>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+pub struct VideoHeaderVersion {
+    #[serde(rename = "macro")]
+    pub version_macro: String,
+    pub major: u32,
+    pub minor: u32,
+    pub patch: u32,
+    pub spec_version_macro: String,
+    pub name_macro: String,
+    pub name: String,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
