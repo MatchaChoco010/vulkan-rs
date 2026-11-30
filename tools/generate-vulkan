@@ -782,7 +782,9 @@ def spec_dependency_holds(dependency: str, defined: set[str]) -> bool:
     read from left to right, with parentheses. A name starts with a letter and goes on with
     letters, digits, `_` and `:`, which is what `scripts/parse_dependency.py` of Vulkan-Docs
     reads as one: a version, an extension, or the member of a structure of features
-    (`Struct::member`). A dependency that is not such an expression stops the tool."""
+    (`Struct::member`). A dependency that is not such an expression stops the tool, also
+    one with operators that `parse_dependency.py` passes over before a term (`,A`, `A++B`,
+    `(,A)`), which vk.xml does not use."""
     name = re.compile(r"[A-Za-z][A-Za-z0-9_:]*")
     tokens = re.findall(rf"{name.pattern}|\S", dependency)
 
@@ -822,10 +824,13 @@ def spec_check_sync_flags(vk, registry):
     that the API has: `scripts/syncgenerator.py` leaves a flag out when none of the
     extensions that add it is in the build, as `scripts/reg.py` collects them. It knows
     these extensions only for a flag with an element of its own (`<syncstage>`,
-    `<syncaccess>`), so it always writes a flag that another element lists
-    (`<syncsupport stage>`, `<syncequivalent>`) and that has none: such a flag has to be
-    in the API."""
+    `<syncaccess>`), so it always writes a flag that another element lists and that has
+    none: such a flag has to be in the API. A flag of `<syncequivalent>` is written in
+    `sync/flagDefinitions/<owner>.adoc` whatever the owner is; a stage of
+    `<syncsupport stage>` only in the row of its access flag, so only when the API has that
+    access flag."""
     defined = defined_spec_attributes(vk)
+    access_flags_in_the_api = {flag.name for flag in vk.bitmasks["VkAccessFlagBits2"].flags}
     for element, attribute, bitmask in (
         ("syncstage", "stage", "VkPipelineStageFlagBits2"),
         ("syncaccess", "access", "VkAccessFlagBits2"),
@@ -858,14 +863,24 @@ def spec_check_sync_flags(vk, registry):
             lists.append(("syncaccess", "syncsupport"))
         for listing, child in lists:
             for sync in registry.findall(f"sync/{listing}"):
+                owner = sync.get("name")
+                if child == "syncsupport" and owner not in access_flags_in_the_api:
+                    continue
                 listed = ",".join(found.get(attribute, "") for found in sync.findall(child))
                 for name in listed.split(","):
                     if name and name not in with_an_element and name not in in_the_api:
+                        written = (
+                            f"list it in sync/flagDefinitions/{owner}.adoc, and the flags of "
+                            "that file"
+                            if child == "syncequivalent"
+                            else f"have it in the row of {owner} in the table Supported Access "
+                            "Types, and the rows of that table"
+                        )
                         raise RuntimeError(
-                            f"vk.xml: {sync.get('name')} lists {name}, which has no <{element}> "
-                            f"and is not a value of {bitmask} in the vulkan API: a build of the "
-                            "specification would have it in the tables of <sync>, and the rows "
-                            "of these tables cannot be taken from the values of the API"
+                            f"vk.xml: {owner} lists {name}, which has no <{element}> and is not "
+                            f"a value of {bitmask} in the vulkan API: a build of the "
+                            f"specification would {written} cannot be taken from the values of "
+                            "the API"
                         )
 
 

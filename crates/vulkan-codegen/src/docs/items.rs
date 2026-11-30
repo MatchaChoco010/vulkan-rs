@@ -1392,18 +1392,55 @@ mod tests {
                 "syncstage" => "VK_STAGE_A",
                 _ => "VK_ACCESS_A",
             };
+            let written = match list.starts_with("<syncsupport") {
+                true => format!(
+                    "have it in the row of {lists} in the table Supported Access Types, and the \
+                     rows of that table cannot be taken from the values of the API"
+                ),
+                false => format!(
+                    "list it in sync/flagDefinitions/{lists}.adoc, and the flags of that file \
+                     cannot be taken from the values of the API"
+                ),
+            };
             let error = listed(element, list)
                 .expect("the tool runs")
                 .expect_err(list);
             assert!(
                 error.contains(&format!(
                     "vk.xml: {lists} lists {name}, which has no <{flag}> and is not a value of \
-                     {bitmask} in the vulkan API: a build of the specification would have it \
-                     in the tables of <sync>"
+                     {bitmask} in the vulkan API: a build of the specification would {written}"
                 )),
                 "{error}"
             );
         }
+        let owned_by_a_flag_outside_the_api = |list: &str| {
+            let registry = format!(
+                "<registry><sync><syncstage name=\"VK_STAGE_GONE\"/>\
+                 <syncaccess name=\"VK_ACCESS_GONE\">{list}</syncaccess></sync></registry>"
+            );
+            generated_files(&[&registry]).expect("the tool runs")
+        };
+        assert_eq!(
+            owned_by_a_flag_outside_the_api("<syncsupport stage=\"VK_STAGE_NEW\"/>")
+                .as_deref()
+                .map(|files| files.lines().collect::<Vec<_>>()),
+            Ok(vec![
+                "sync/supportedAccessTypes.adoc:",
+                "sync/supportedPipelineStages.adoc:",
+            ]),
+            "a build writes the stages of an access flag only in its row, which an access flag \
+             that the API does not have lacks"
+        );
+        let error = owned_by_a_flag_outside_the_api("<syncequivalent access=\"VK_ACCESS_NEW\"/>")
+            .expect_err("a build writes the flags that a flag is equivalent to in any case");
+        assert!(
+            error.contains(
+                "vk.xml: VK_ACCESS_GONE lists VK_ACCESS_NEW, which has no <syncaccess> and is \
+                 not a value of VkAccessFlagBits2 in the vulkan API: a build of the \
+                 specification would list it in sync/flagDefinitions/VK_ACCESS_GONE.adoc"
+            ),
+            "{error}"
+        );
     }
 
     #[test]
@@ -1499,7 +1536,8 @@ mod tests {
             ]),
             "the operators are read from left to right, as the scripts of the specification read \
              them; a name is a version, an extension or a member of a structure of features, \
-             and what is not such an expression stops the tool"
+             and what is not such an expression stops the tool, also operators that the \
+             scripts pass over before a term (`,A`, `A++B`)"
         );
     }
 
