@@ -148,14 +148,11 @@ fn layout(case: &Case) -> Layout {
             Target::LargerThanTheBlock(extra) => allocate(case.block_size + extra),
         };
         neighbours.extend(case.after.iter().map(|&size| allocate(size)));
-        let target_block_size = allocator
-            .snapshot()
-            .memory_types
-            .iter()
-            .flat_map(|memory_type| &memory_type.blocks)
-            .find(|block| block.memory == target.memory())
-            .map(|block| block.size)
-            .expect("the snapshot has the block of the target");
+        let target_block_size = fake
+            .memory_objects()
+            .get(&target.memory())
+            .map(|memory| memory.size)
+            .expect("the device holds the memory of the target");
         for neighbour in &neighbours {
             allocator.map_memory(neighbour).unwrap();
         }
