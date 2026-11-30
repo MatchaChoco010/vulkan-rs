@@ -250,6 +250,7 @@ fn image_make() -> impl Strategy<Value = ImageMake> {
             prop_oneof![
                 4 => handle_types(),
                 1 => Just(vk::ExternalMemoryHandleTypeFlags::ANDROID_HARDWARE_BUFFER_ANDROID),
+                1 => Just(vk::ExternalMemoryHandleTypeFlags::SCREEN_BUFFER_QNX),
             ],
         ),
         sometimes(any::<bool>()),
@@ -495,6 +496,7 @@ fn expected_of(make: &Make, setup: &ResourceSetup) -> Expected {
                     || export.contains(
                         vk::ExternalMemoryHandleTypeFlags::ANDROID_HARDWARE_BUFFER_ANDROID,
                     )
+                    || export.contains(vk::ExternalMemoryHandleTypeFlags::SCREEN_BUFFER_QNX)
                     || image.external_nv == Some(true)
                     || image.dedicated_nv == Some(true)
                     || image.swapchain == Some(true)

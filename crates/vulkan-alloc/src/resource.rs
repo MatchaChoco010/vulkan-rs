@@ -21,6 +21,10 @@ const REFUSED_IMAGE_FLAGS: vk::ImageCreateFlags2KHR = vk::ImageCreateFlags2KHR::
     .union(vk::ImageCreateFlags2KHR::DISJOINT)
     .union(vk::ImageCreateFlags2KHR::DESCRIPTOR_BUFFER_CAPTURE_REPLAY_EXT);
 
+const REFUSED_IMAGE_HANDLE_TYPES: vk::ExternalMemoryHandleTypeFlags =
+    vk::ExternalMemoryHandleTypeFlags::ANDROID_HARDWARE_BUFFER_ANDROID
+        .union(vk::ExternalMemoryHandleTypeFlags::SCREEN_BUFFER_QNX);
+
 const DEVICE_ADDRESS_USAGE: vk::BufferUsageFlags2 =
     vk::BufferUsageFlags2::SHADER_DEVICE_ADDRESS.union(vk::BufferUsageFlags2::DESCRIPTOR_HEAP_EXT);
 
@@ -185,8 +189,7 @@ unsafe fn image_facts(info: &vk::ImageCreateInfo<'_>) -> ImageFacts {
                 let handle_types =
                     (*next.cast::<vk::ExternalMemoryImageCreateInfo<'_>>()).handle_types;
                 facts.export_handle_types = handle_types;
-                facts.accepted &= !handle_types
-                    .contains(vk::ExternalMemoryHandleTypeFlags::ANDROID_HARDWARE_BUFFER_ANDROID);
+                facts.accepted &= !handle_types.intersects(REFUSED_IMAGE_HANDLE_TYPES);
             }
             vk::StructureType::EXTERNAL_MEMORY_IMAGE_CREATE_INFO_NV => {
                 let info = &*next.cast::<vk::ExternalMemoryImageCreateInfoNV<'_>>();
@@ -540,8 +543,11 @@ impl Allocator {
     ///   `DEVICE_ADDRESS_CAPTURE_REPLAY` and, on replay, an opaque capture address that
     ///   the allocator cannot request;
     /// - images whose chain has a `VkExternalMemoryImageCreateInfo` with
-    ///   `ANDROID_HARDWARE_BUFFER_ANDROID`, whose dedicated memory Vulkan requires to be
-    ///   allocated with an `allocationSize` of 0, which the allocator does not do;
+    ///   `ANDROID_HARDWARE_BUFFER_ANDROID` or `SCREEN_BUFFER_QNX`, whose memory
+    ///   requirements Vulkan does not allow to be queried before the image is bound to
+    ///   memory (VUIDs `VkImageMemoryRequirementsInfo2-image-01897` and
+    ///   `VkImageMemoryRequirementsInfo2-image-08961`); the dedicated memory of the first
+    ///   is also allocated with an `allocationSize` of 0, which the allocator does not do;
     /// - images whose chain has a `VkExternalMemoryImageCreateInfoNV` with handle types,
     ///   or a `VkDedicatedAllocationImageCreateInfoNV` with `dedicatedAllocation` set,
     ///   whose memory needs structures of `VK_NV_external_memory` and
