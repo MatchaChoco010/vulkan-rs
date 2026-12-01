@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The update-vulkan-headers workflow starts this on the branch of the pull request it
+  # opens, whose own pull_request run waits for an approval. See the dispatch-status jobs.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -599,3 +602,58 @@ jobs:
 
       - name: Test without default features
         run: cargo test -p vulkan --no-default-features
+
+  # A pull request shows the checks of the push and pull_request runs on its head commit,
+  # but not those of a workflow_dispatch run. These two jobs report such a run as the
+  # commit status "CI", which the pull request shows.
+  dispatch-status-pending:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - name: Report the run as pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA"
+          -f context=CI -f state=pending -f target_url="$URL"
+          -f description="Running (workflow_dispatch)"
+
+  dispatch-status:
+    if: always() && github.event_name == 'workflow_dispatch'
+    needs:
+      - lint
+      - test-tools
+      - test
+      - test-no-default-features
+      - recent-lavapipe
+      - render-compare
+      - render-compare-recent-lavapipe
+      - render-compare-i686
+      - test-i686
+      - test-i686-no-default-features
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - name: Report the result of the run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          failed=$(jq -r '[to_entries[] | select(.value.result == "failure") | .key] | join(", ")' <<< "$NEEDS")
+          other=$(jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "failure") | .key] | join(", ")' <<< "$NEEDS")
+          if [ -n "$failed" ]; then
+            state=failure description="Failed: $failed"
+          elif [ -n "$other" ]; then
+            state=error description="Did not finish: $other"
+          else
+            state=success description="All jobs passed (workflow_dispatch)"
+          fi
+          echo "$state: $description"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f context=CI -f state="$state" -f target_url="$URL" \
+            -f description="${description:0:140}"
