@@ -93,8 +93,8 @@ pub(super) const NULLABLE_ARRAYS: &[NullableArray] = &[
 ];
 
 const MARKED_OPTIONAL_BEFORE: &[(&str, &str, u32)] = &[
-    ("VkShaderCreateInfoEXT", "pPushConstantRanges", 369),
-    ("VkShaderCreateInfoEXT", "pSetLayouts", 369),
+    ("VkShaderCreateInfoEXT", "pPushConstantRanges", 364),
+    ("VkShaderCreateInfoEXT", "pSetLayouts", 364),
 ];
 
 const CORRECT_THE_LIST: &str = "correct the list of arrays that the specification allows to be null although the registry does not mark their pointers as optional";
@@ -204,7 +204,7 @@ mod tests {
         registry, structure,
     };
 
-    fn is_listed_at(listed: &NullableArray, header_version: u32) -> bool {
+    fn is_not_marked_optional_at(listed: &NullableArray, header_version: u32) -> bool {
         listed
             .marked_optional_before()
             .is_none_or(|before| before <= header_version)
@@ -364,7 +364,7 @@ mod tests {
             found,
             NULLABLE_ARRAYS
                 .iter()
-                .filter(|listed| is_listed_at(listed, header_version))
+                .filter(|listed| is_not_marked_optional_at(listed, header_version))
                 .map(|listed| (listed.structure, listed.member))
                 .collect::<Vec<_>>(),
             "the list is sorted and names only arrays of structures"
@@ -508,8 +508,8 @@ mod tests {
                     "{header_version}"
                 );
             }
-            assert!(!is_listed_at(listed, before - 1));
-            assert!(is_listed_at(listed, *before));
+            assert!(!is_not_marked_optional_at(listed, before - 1));
+            assert!(is_not_marked_optional_at(listed, *before));
             let stated_by = listed.stated_by;
             assert_eq!(
                 catch_quietly(|| assert_listed_nullable_arrays_exist(&at(before - 1, false))),

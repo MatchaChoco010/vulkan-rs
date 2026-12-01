@@ -313,7 +313,7 @@ mod tests {
             ),
         ]);
         expected.extend(in_the_registry_since(&[(
-            369,
+            366,
             (
                 "VkHdrSmpteSt209450GOOGLE",
                 "pMetadata",

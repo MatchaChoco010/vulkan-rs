@@ -3912,23 +3912,23 @@ fn type_name(ty: &Type) -> String {
 const ENDS_WHERE_ITS_LIST_ITEM_ENDS: &[(&str, Option<u32>)] = &[
     (
         "Device::get_queue_checkpoint_data2_nv_raw: `queue`",
-        Some(369),
+        Some(365),
     ),
     (
         "Device::get_queue_checkpoint_data_nv_raw: `queue`",
-        Some(369),
+        Some(365),
     ),
     (
         "Device::get_shader_instrumentation_values_arm_raw: `instrumentation`",
-        Some(369),
+        Some(365),
     ),
     (
         "ExecutionGraphPipelineCreateInfoAMDX::base_pipeline_handle: `basePipelineHandle`",
-        Some(369),
+        Some(365),
     ),
     (
         "ExecutionGraphPipelineCreateInfoAMDX::base_pipeline_index: `basePipelineIndex`",
-        Some(369),
+        Some(365),
     ),
     (
         "PhysicalDeviceExtendedFlagsFeaturesKHR::extended_flags: `extendedFlags`",
@@ -3936,7 +3936,7 @@ const ENDS_WHERE_ITS_LIST_ITEM_ENDS: &[(&str, Option<u32>)] = &[
     ),
     (
         "SetDescriptorBufferOffsetsInfoEXT::stage_flags: `stageFlags`",
-        Some(369),
+        Some(365),
     ),
     (
         "TimeDomainKHR::CLOCK_MONOTONIC: `VK_TIME_DOMAIN_CLOCK_MONOTONIC_KHR`",

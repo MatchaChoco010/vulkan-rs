@@ -51,14 +51,14 @@ const DESCRIBED_UNDER_ANOTHER_NAME: &[(&str, &str, &str)] = &[
 ];
 
 const DESCRIBED_UNDER_THE_OWN_NAME_SINCE: &[(&str, &str, u32)] = &[
-    ("vkCmdEndTransformFeedback2EXT", "firstCounterRange", 369),
-    ("vkGetDeviceFaultReportsKHR", "pFaultCounts", 369),
-    ("VkDeviceFaultInfoKHR", "groupId", 369),
-    ("VkImageTilingControlCreateInfoEXT", "tilingControl", 369),
+    ("vkCmdEndTransformFeedback2EXT", "firstCounterRange", 365),
+    ("vkGetDeviceFaultReportsKHR", "pFaultCounts", 367),
+    ("VkDeviceFaultInfoKHR", "groupId", 365),
+    ("VkImageTilingControlCreateInfoEXT", "tilingControl", 366),
     (
         "VkPhysicalDeviceTensorFeaturesARM",
         "shaderStorageTensorArrayDynamicIndexing",
-        369,
+        365,
     ),
 ];
 

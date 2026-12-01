@@ -266,6 +266,11 @@ pub(crate) fn description_in<'c>(chapters: &'c str, name: &str) -> &'c str {
 }
 
 pub(crate) fn as_of_the_registry<T: Clone>(values: &[(u32, T)]) -> T {
+    assert!(
+        values.windows(2).all(|pair| pair[0].0 < pair[1].0),
+        "the values are not in the order of their header versions: {:?}",
+        values.iter().map(|(since, _)| since).collect::<Vec<_>>()
+    );
     let header_version = Registry::get().header_version;
     values
         .iter()
