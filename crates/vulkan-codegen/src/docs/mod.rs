@@ -2204,7 +2204,7 @@ mod tests {
         );
         assert_eq!(
             (with_a_text, titled),
-            (1662, 103),
+            crate::test_support::as_of_the_registry(&[(363, (1662, 103)), (369, (1691, 103))]),
             "the cross-references that become their text, or the title of their anchor"
         );
         for (_, anchor) in untitled {

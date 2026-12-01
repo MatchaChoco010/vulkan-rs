@@ -3345,7 +3345,10 @@ mod tests {
             REPLACEMENTS_OF_ASCIIDOCTOR
                 .iter()
                 .copied()
-                .zip([0, 0, 0, 1, 0, 0, 0, 252, 9, 0, 0, 0, 0])
+                .zip(crate::test_support::as_of_the_registry(&[
+                    (363, [0, 0, 0, 1, 0, 0, 0, 252, 9, 0, 0, 0, 0]),
+                    (369, [0, 0, 0, 1, 0, 0, 0, 252, 10, 0, 0, 0, 0]),
+                ]))
                 .collect::<Vec<_>>(),
             "the replacements that Asciidoctor makes in the dumped texts: one dash between spaces, \
              which the bindings print as an em dash, the apostrophes in a word, which the bindings \
