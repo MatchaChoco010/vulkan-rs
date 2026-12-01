@@ -1,0 +1,167 @@
+name: Vulkan-Headers canary
+
+# Tries the generator and the tests on the newest Vulkan-Headers release tag (vX.Y.Z)
+# once a day, before an SDK tag points at it, so that what a new vk.xml breaks shows up
+# early. Does nothing when that release is not newer than the headers of the SDK tag of
+# the submodule. Commits nothing and opens no pull request: a failed run is the report.
+# The summary of the run names the tags and the checks that failed.
+
+on:
+  schedule:
+    # Every day at 18:47 UTC, after the update-vulkan-headers workflow.
+    - cron: "47 18 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to try (default: the newest vX.Y.Z tag)"
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  VULKAN_RS_REQUIRE_LAYOUT_TEST: "1"
+  VULKAN_RS_REQUIRE_DOCS_TEST: "1"
+  VULKAN_RS_REQUIRE_DEVICE_TEST: "1"
+  # As in the CI workflow: the test-tools job tests these, the test job the others.
+  TOOL_PACKAGES: source-lint vulkan-codegen vulkan-registry
+
+jobs:
+  canary:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      # The packages of the test job of the CI workflow, whose cache of package files this
+      # shares.
+      - name: Install lavapipe, the Vulkan loader and the validation layers
+        uses: ./.github/actions/install-apt-packages
+        with:
+          packages: >-
+            libvulkan1 mesa-vulkan-drivers vulkan-validationlayers vulkan-tools
+            libvulkan-dev pkg-config libwayland-dev libxkbcommon-dev
+
+      # The version, profile and components come from rust-toolchain.toml.
+      - name: Install Rust
+        run: |
+          rustup toolchain install
+          cargo --version
+
+      # Before the update, so that the key names the committed manifest. See the lint job
+      # of the CI workflow.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ hashFiles('Cargo.toml') }}
+
+      # Names the bindings and the workspace version after the SDK tag that the checks
+      # expect. See tools/update-vulkan-headers.
+      - name: Move to the newest Vulkan-Headers release and regenerate
+        id: update
+        env:
+          TAG: ${{ inputs.tag }}
+          # Keeps the lines of the script in order with those of the commands it runs.
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -o pipefail
+          args=(--canary --github-output)
+          if [ -n "$TAG" ]; then args+=(--tag "$TAG"); fi
+          ./tools/update-vulkan-headers "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/update.log"
+
+      # Each check runs after a failed one too, so that the summary lists all of them.
+      - name: Format
+        id: fmt
+        if: ${{ !cancelled() && steps.update.outputs.updated == 'true' }}
+        run: |
+          set -o pipefail
+          cargo fmt --check 2>&1 | tee "$RUNNER_TEMP/fmt.log"
+
+      - name: Clippy
+        id: clippy
+        if: ${{ !cancelled() && steps.update.outputs.updated == 'true' }}
+        run: |
+          set -o pipefail
+          cargo clippy --workspace --all-features --all-targets -- -D warnings 2>&1 \
+            | tee "$RUNNER_TEMP/clippy.log"
+
+      - name: Documentation
+        id: doc
+        if: ${{ !cancelled() && steps.update.outputs.updated == 'true' }}
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: |
+          set -o pipefail
+          {
+            cargo doc --workspace --all-features --no-deps
+            cargo doc -p vulkan -p vulkan-alloc --no-deps
+          } 2>&1 | tee "$RUNNER_TEMP/doc.log"
+
+      - name: Test the lints and the generator
+        id: test-tools
+        if: ${{ !cancelled() && steps.update.outputs.updated == 'true' }}
+        run: |
+          set -o pipefail
+          cargo test --all-features $(printf -- '-p %s ' $TOOL_PACKAGES) 2>&1 \
+            | tee "$RUNNER_TEMP/test-tools.log"
+
+      - name: Test
+        id: test
+        if: ${{ !cancelled() && steps.update.outputs.updated == 'true' }}
+        run: |
+          set -o pipefail
+          cargo test --workspace --all-features \
+            $(printf -- '--exclude %s ' $TOOL_PACKAGES) --exclude vulkan-render-compare 2>&1 \
+            | tee "$RUNNER_TEMP/test.log"
+
+      # Writes the summary to the log as well, which `gh run view --log` shows.
+      - name: Summarize
+        if: ${{ !cancelled() }}
+        env:
+          UPDATED: ${{ steps.update.outputs.updated }}
+          OLD_TAG: ${{ steps.update.outputs.old_tag }}
+          NEW_TAG: ${{ steps.update.outputs.new_tag }}
+          OLD_HEADERS: ${{ steps.update.outputs.old_headers }}
+          NEW_HEADERS: ${{ steps.update.outputs.new_headers }}
+          UPDATE: ${{ steps.update.outcome }}
+          FMT: ${{ steps.fmt.outcome }}
+          CLIPPY: ${{ steps.clippy.outcome }}
+          DOC: ${{ steps.doc.outcome }}
+          TEST_TOOLS: ${{ steps.test-tools.outcome }}
+          TEST: ${{ steps.test.outcome }}
+        run: |
+          {
+            echo "### Vulkan-Headers canary"
+            echo
+            if [ "$UPDATE" = "success" ] && [ "$UPDATED" != "true" ]; then
+              echo "Nothing to try: \`$NEW_HEADERS\` is not newer than \`$OLD_HEADERS\`, the headers"
+              echo "of \`$OLD_TAG\`."
+              exit 0
+            fi
+            if [ -n "$NEW_HEADERS" ]; then
+              echo "Tried Vulkan-Headers \`$NEW_HEADERS\`, named \`$NEW_TAG\`, after \`$OLD_TAG\`"
+              echo "(\`$OLD_HEADERS\`)."
+            else
+              echo "Found no release tag to try; see the log below."
+            fi
+            echo
+            echo "| Step | Outcome |"
+            echo "| --- | --- |"
+            echo "| Move to the release and regenerate | $UPDATE |"
+            echo "| \`cargo fmt --check\` | ${FMT:-skipped} |"
+            echo "| Clippy | ${CLIPPY:-skipped} |"
+            echo "| \`cargo doc\` | ${DOC:-skipped} |"
+            echo "| Tests of the lints and the generator | ${TEST_TOOLS:-skipped} |"
+            echo "| Tests | ${TEST:-skipped} |"
+            for step in update:$UPDATE fmt:$FMT clippy:$CLIPPY doc:$DOC test-tools:$TEST_TOOLS test:$TEST; do
+              if [ "${step#*:}" = "failure" ]; then
+                echo
+                echo "#### ${step%%:*}: the end of the log"
+                echo
+                echo '```'
+                tail -n 60 "$RUNNER_TEMP/${step%%:*}.log"
+                echo '```'
+              fi
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
