@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The update-vulkan-headers workflow starts this on the branch of the pull request it
+  # opens, which starts no workflow itself.
+  workflow_dispatch:
 
 permissions:
   contents: read

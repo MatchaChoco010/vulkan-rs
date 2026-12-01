@@ -1,9 +1,10 @@
 name: Update Vulkan-Headers
 
 # Looks for a new Vulkan SDK tag of Khronos Vulkan-Headers once a day, and does nothing
-# when there is none. When there is one, regenerates the bindings, runs the checks and
-# opens a pull request. The pull request is a draft when a check failed, so that the
-# failure is fixed in the generator or the hand-written code before merging.
+# when there is none. When there is one, regenerates the bindings, runs the checks, opens
+# a pull request and runs the CI workflow on its branch. The pull request is a draft when
+# a check failed, so that the failure is fixed in the generator or the hand-written code
+# before merging.
 
 on:
   schedule:
@@ -16,6 +17,8 @@ on:
         required: false
 
 permissions:
+  # actions: starting the CI workflow on the branch of the pull request.
+  actions: write
   contents: write
   pull-requests: write
 
@@ -118,11 +121,21 @@ jobs:
               echo '```'
             fi
             echo
-            echo "Workflows do not run on pull requests opened by GitHub Actions. Close and"
-            echo "reopen this pull request, or push to the branch, to run CI on it."
+            echo "A pull request that GitHub Actions opens starts no workflow, so the workflow that"
+            echo "opened this one started CI on the branch, and its checks show here. Other pushes to"
+            echo "the branch than those of GitHub Actions start CI as usual."
           } > body.md
 
           draft=()
           if [ "$CHECK" != "success" ]; then draft=(--draft); fi
           gh pr create --base main --head "$branch" \
             --title "Update Vulkan bindings to $NEW_TAG" --body-file body.md "${draft[@]}"
+
+      # Events caused by GITHUB_TOKEN start no workflow, except workflow_dispatch. The run
+      # checks the head commit of the branch, so its checks show on the pull request.
+      - name: Run CI on the branch
+        if: steps.update.outputs.updated == 'true' && steps.existing.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: update/${{ steps.update.outputs.new_tag }}
+        run: gh workflow run ci.yml --ref "$BRANCH"
