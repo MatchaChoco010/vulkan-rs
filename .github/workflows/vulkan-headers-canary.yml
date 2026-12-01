@@ -10,6 +10,8 @@ on:
   schedule:
     # Every day at 18:47 UTC, after the update-vulkan-headers workflow.
     - cron: "47 18 * * *"
+  push:
+    branches: [MatchaChoco010/header-updates-ci]
   workflow_dispatch:
     inputs:
       tag:
