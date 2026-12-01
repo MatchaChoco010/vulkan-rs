@@ -71,6 +71,16 @@ pub(super) const NULLABLE_ARRAYS: &[NullableArray] = &[
         stated_by: "the description of VkRenderingAttachmentLocationInfo, by which a NULL pColorAttachmentLocations is equivalent to setting each element to its index within the array",
     },
     NullableArray {
+        structure: "VkShaderCreateInfoEXT",
+        member: "pPushConstantRanges",
+        stated_by: "VUID-VkShaderCreateInfoEXT-flags-11371, by which pPushConstantRanges has to be NULL if flags includes VK_SHADER_CREATE_DESCRIPTOR_HEAP_BIT_EXT",
+    },
+    NullableArray {
+        structure: "VkShaderCreateInfoEXT",
+        member: "pSetLayouts",
+        stated_by: "VUID-VkShaderCreateInfoEXT-flags-11291, by which pSetLayouts has to be NULL if flags includes VK_SHADER_CREATE_DESCRIPTOR_HEAP_BIT_EXT",
+    },
+    NullableArray {
         structure: "VkVideoDecodeInfoKHR",
         member: "pReferenceSlots",
         stated_by: "the description of VkVideoDecodeInfoKHR::pReferenceSlots as NULL or a pointer to an array",
@@ -82,10 +92,47 @@ pub(super) const NULLABLE_ARRAYS: &[NullableArray] = &[
     },
 ];
 
+const MARKED_OPTIONAL_BEFORE: &[(&str, &str, u32)] = &[
+    ("VkShaderCreateInfoEXT", "pPushConstantRanges", 364),
+    ("VkShaderCreateInfoEXT", "pSetLayouts", 364),
+];
+
 const CORRECT_THE_LIST: &str = "correct the list of arrays that the specification allows to be null although the registry does not mark their pointers as optional";
 
 impl NullableArray {
-    fn assert_matches(&self, s: &Struct) {
+    fn marked_optional_before(&self) -> Option<u32> {
+        MARKED_OPTIONAL_BEFORE
+            .iter()
+            .find(|(structure, member, _)| *structure == self.structure && *member == self.member)
+            .map(|(_, _, before)| *before)
+    }
+
+    fn assert_matches(&self, s: &Struct, header_version: u32) {
+        let m = self.member_of(s);
+        let Self {
+            structure,
+            member,
+            stated_by,
+        } = self;
+        if let Some(before) = self
+            .marked_optional_before()
+            .filter(|before| header_version < *before)
+        {
+            assert!(
+                m.optional,
+                "the registry of header version {header_version} does not mark the pointer \
+                 {structure}::{member} as optional, as it does before header version {before}: \
+                 {CORRECT_THE_LIST}, which takes this one from {stated_by}"
+            );
+            return;
+        }
+        assert!(
+            !m.optional,
+            "the registry marks the pointer {structure}::{member} as optional: {CORRECT_THE_LIST}, which takes this one from {stated_by}"
+        );
+    }
+
+    fn member_of<'s>(&self, s: &'s Struct) -> &'s Field {
         let Self {
             structure,
             member,
@@ -110,10 +157,7 @@ impl NullableArray {
                 (false, None) => format!("a `{}` without a length", m.full_ty),
             }
         );
-        assert!(
-            !m.optional,
-            "the registry marks the pointer {structure}::{member} as optional: {CORRECT_THE_LIST}, which takes this one from {stated_by}"
-        );
+        m
     }
 }
 
@@ -127,7 +171,7 @@ pub(super) fn may_be_null(s: &Struct, m: &Field) -> bool {
     else {
         return false;
     };
-    listed.assert_matches(s);
+    listed.member_of(s);
     true
 }
 
@@ -143,7 +187,7 @@ pub(crate) fn assert_listed_nullable_arrays_exist(ir: &Registry) {
                     listed.structure, listed.member, listed.stated_by
                 )
             });
-        listed.assert_matches(s);
+        listed.assert_matches(s, ir.header_version);
     }
 }
 
@@ -159,6 +203,12 @@ mod tests {
         catch_quietly, chapters_of_the_specification, counted, description_in, field, optional,
         registry, structure,
     };
+
+    fn is_not_marked_optional_at(listed: &NullableArray, header_version: u32) -> bool {
+        listed
+            .marked_optional_before()
+            .is_none_or(|before| before <= header_version)
+    }
 
     fn statement_about_null<'t>(text: &'t str, markup: &str, member: &str) -> Option<&'t str> {
         [
@@ -309,10 +359,12 @@ mod tests {
             "the structures with such an array that the specification does not describe"
         );
         found.sort_unstable();
+        let header_version = Registry::get().header_version;
         assert_eq!(
             found,
             NULLABLE_ARRAYS
                 .iter()
+                .filter(|listed| is_not_marked_optional_at(listed, header_version))
                 .map(|listed| (listed.structure, listed.member))
                 .collect::<Vec<_>>(),
             "the list is sorted and names only arrays of structures"
@@ -379,6 +431,7 @@ mod tests {
             ),
         ] {
             let mut ir = registry();
+            ir.header_version = Registry::get().header_version;
             ir.structs = Registry::get().structs.clone();
             ir.structs.retain(|other| other.name != s.name);
             ir.structs.push(s);
@@ -389,6 +442,7 @@ mod tests {
         }
         let m = marked.members[1].clone();
         let mut ir = registry();
+        ir.header_version = Registry::get().header_version;
         ir.structs = Registry::get().structs.clone();
         ir.structs.retain(|other| other.name != marked.name);
         ir.structs.push(marked.clone());
@@ -410,5 +464,69 @@ mod tests {
             ),
             "{message}"
         );
+    }
+
+    #[test]
+    fn an_array_that_the_registry_marks_optional_before_a_header_version_is_listed_from_it() {
+        for (structure, member, before) in MARKED_OPTIONAL_BEFORE {
+            let listed = NULLABLE_ARRAYS
+                .iter()
+                .find(|listed| listed.structure == *structure && listed.member == *member)
+                .expect("every row names a listed array");
+            let at = |header_version: u32, optional: bool| {
+                let mut ir = registry();
+                ir.header_version = header_version;
+                ir.structs = Registry::get().structs.clone();
+                for (other_structure, other_member, other_before) in MARKED_OPTIONAL_BEFORE {
+                    let s = ir
+                        .structs
+                        .iter_mut()
+                        .find(|s| s.name == *other_structure)
+                        .expect("the structure");
+                    let m = s
+                        .members
+                        .iter_mut()
+                        .find(|m| m.name == *other_member)
+                        .expect("the member");
+                    m.optional = if (other_structure, other_member) == (structure, member) {
+                        optional
+                    } else {
+                        header_version < *other_before
+                    };
+                }
+                ir
+            };
+            for (header_version, optional) in
+                [(before - 1, true), (*before, false), (before + 1, false)]
+            {
+                assert_eq!(
+                    catch_quietly(|| assert_listed_nullable_arrays_exist(&at(
+                        header_version,
+                        optional
+                    ))),
+                    Ok(()),
+                    "{header_version}"
+                );
+            }
+            assert!(!is_not_marked_optional_at(listed, before - 1));
+            assert!(is_not_marked_optional_at(listed, *before));
+            let stated_by = listed.stated_by;
+            assert_eq!(
+                catch_quietly(|| assert_listed_nullable_arrays_exist(&at(before - 1, false))),
+                Err(format!(
+                    "the registry of header version {} does not mark the pointer \
+                     {structure}::{member} as optional, as it does before header version {before}: \
+                     {CORRECT_THE_LIST}, which takes this one from {stated_by}",
+                    before - 1
+                ))
+            );
+            assert_eq!(
+                catch_quietly(|| assert_listed_nullable_arrays_exist(&at(*before, true))),
+                Err(format!(
+                    "the registry marks the pointer {structure}::{member} as optional: \
+                     {CORRECT_THE_LIST}, which takes this one from {stated_by}"
+                ))
+            );
+        }
     }
 }

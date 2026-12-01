@@ -50,6 +50,18 @@ const DESCRIBED_UNDER_ANOTHER_NAME: &[(&str, &str, &str)] = &[
     ),
 ];
 
+const DESCRIBED_UNDER_THE_OWN_NAME_SINCE: &[(&str, &str, u32)] = &[
+    ("vkCmdEndTransformFeedback2EXT", "firstCounterRange", 365),
+    ("vkGetDeviceFaultReportsKHR", "pFaultCounts", 367),
+    ("VkDeviceFaultInfoKHR", "groupId", 365),
+    ("VkImageTilingControlCreateInfoEXT", "tilingControl", 366),
+    (
+        "VkPhysicalDeviceTensorFeaturesARM",
+        "shaderStorageTensorArrayDynamicIndexing",
+        365,
+    ),
+];
+
 pub(super) struct Described<'a> {
     pub(super) text: Cow<'a, str>,
     pub(super) under_the_name: Option<&'a str>,
@@ -154,7 +166,15 @@ pub(super) fn described_under_an_alias<'a>(
     })
 }
 
+fn described_under_the_own_name_since(owner: &str, name: &str) -> Option<u32> {
+    DESCRIBED_UNDER_THE_OWN_NAME_SINCE
+        .iter()
+        .find(|(o, n, _)| *o == owner && *n == name)
+        .map(|(_, _, version)| *version)
+}
+
 pub(crate) fn assert_every_other_name_is_in_use(model: &Model<'_>) {
+    let header_version = model.ir.header_version;
     for (owner, name, other) in DESCRIBED_UNDER_ANOTHER_NAME {
         let row = format!("the row ({owner}, {name}, {other}) of DESCRIBED_UNDER_ANOTHER_NAME");
         let command = model.ir.commands.iter().find(|c| c.name == *owner);
@@ -180,6 +200,16 @@ pub(crate) fn assert_every_other_name_is_in_use(model: &Model<'_>) {
             .get(owner)
             .unwrap_or_else(|| panic!("{row} names a {kind} without a reference page"));
         let describes = |name: &str| page.items.iter().any(|item| names(item, name));
+        if let Some(since) = described_under_the_own_name_since(owner, name)
+            && header_version >= since
+        {
+            assert!(
+                describes(name),
+                "{row} is not needed from header version {since}, but the specification of \
+                 header version {header_version} does not describe {name} under its own name"
+            );
+            continue;
+        }
         assert!(
             !describes(name),
             "{row} is not needed any more: the specification describes {name} under its own name"
@@ -543,6 +573,16 @@ mod tests {
             .map(|(command, parameter, _)| (command, parameter))
             .collect::<BTreeSet<_>>();
         assert_eq!(rows.len(), DESCRIBED_UNDER_ANOTHER_NAME.len());
+        let since = DESCRIBED_UNDER_THE_OWN_NAME_SINCE
+            .iter()
+            .map(|(command, parameter, _)| (command, parameter))
+            .collect::<BTreeSet<_>>();
+        assert_eq!(since.len(), DESCRIBED_UNDER_THE_OWN_NAME_SINCE.len());
+        assert!(
+            since.is_subset(&rows),
+            "every row of DESCRIBED_UNDER_THE_OWN_NAME_SINCE names a row of \
+             DESCRIBED_UNDER_ANOTHER_NAME"
+        );
     }
 
     fn stop(ir: &Registry, docs: &Docs) -> String {
@@ -569,6 +609,8 @@ mod tests {
                 ("structure", "member")
             };
             kinds.insert(kind);
+            let in_use = described_under_the_own_name_since(owner, name)
+                .is_none_or(|since| ir.header_version < since);
             let with_page = |change: &dyn Fn(&mut DocPage)| {
                 let mut docs = docs.clone();
                 let page = docs
@@ -580,25 +622,27 @@ mod tests {
                 docs
             };
 
-            let corrected = with_page(&|page| {
-                for item in &mut page.items {
-                    if item.name == *other {
-                        item.name = name.to_string();
+            if in_use {
+                let corrected = with_page(&|page| {
+                    for item in &mut page.items {
+                        if item.name == *other {
+                            item.name = name.to_string();
+                        }
                     }
-                }
-            });
-            assert_eq!(
-                stop(ir, &corrected),
-                format!(
-                    "{row} is not needed any more: the specification describes {name} under its own name"
-                )
-            );
+                });
+                assert_eq!(
+                    stop(ir, &corrected),
+                    format!(
+                        "{row} is not needed any more: the specification describes {name} under its own name"
+                    )
+                );
 
-            let removed = with_page(&|page| page.items.retain(|item| item.name != *other));
-            assert_eq!(
-                stop(ir, &removed),
-                format!("{row} names a description that the specification does not have")
-            );
+                let removed = with_page(&|page| page.items.retain(|item| item.name != *other));
+                assert_eq!(
+                    stop(ir, &removed),
+                    format!("{row} names a description that the specification does not have")
+                );
+            }
 
             let mut without_page = docs.clone();
             without_page.pages.retain(|page| page.name != *owner);
@@ -653,6 +697,87 @@ mod tests {
             BTreeSet::from(["command", "structure"]),
             "the table has rows of both kinds"
         );
+    }
+
+    #[test]
+    fn a_row_is_needed_before_the_header_version_from_which_the_own_name_is_described() {
+        let (ir, docs) = (Registry::get(), Docs::get());
+        let other_name = |owner: &str, name: &str| {
+            DESCRIBED_UNDER_ANOTHER_NAME
+                .iter()
+                .find(|(o, n, _)| *o == owner && *n == name)
+                .map(|(_, _, other)| *other)
+                .expect("the row")
+        };
+        let at = |header_version: u32| {
+            let mut ir = ir.clone();
+            ir.header_version = header_version;
+            ir
+        };
+        let pages_at = |header_version: u32, this: (&str, &str), this_under_the_own_name: bool| {
+            let mut docs = docs.clone();
+            for (owner, name, since) in DESCRIBED_UNDER_THE_OWN_NAME_SINCE {
+                let other = other_name(owner, name);
+                let under_the_own_name = if (*owner, *name) == this {
+                    this_under_the_own_name
+                } else {
+                    *since <= header_version
+                };
+                let described = if under_the_own_name { name } else { other };
+                let page = docs
+                    .pages
+                    .iter_mut()
+                    .find(|page| page.name == *owner)
+                    .expect("the page of the row");
+                page.items
+                    .retain(|item| !names(item, name) && !names(item, other));
+                page.items.push(DocItem {
+                    name: described.to_string(),
+                    text: format!("pname:{described} is the index of the first range."),
+                });
+            }
+            docs
+        };
+        let page_of = |docs: &Docs, owner: &str| {
+            docs.pages
+                .iter()
+                .find(|page| page.name == owner)
+                .cloned()
+                .expect("the page of the row")
+        };
+        for (owner, name, since) in DESCRIBED_UNDER_THE_OWN_NAME_SINCE {
+            let other = other_name(owner, name);
+            let row = format!("the row ({owner}, {name}, {other}) of DESCRIBED_UNDER_ANOTHER_NAME");
+            let this = (*owner, *name);
+            let (before, from, after) = (since - 1, *since, since + 1);
+
+            let old = pages_at(before, this, false);
+            assert_every_other_name_is_in_use(&Model::with_docs(&at(before), &old));
+            let old_page = page_of(&old, owner);
+            let found = described(&old_page, name).expect("described");
+            assert_eq!(found.under_the_name, Some(other));
+            assert_eq!(
+                stop(&at(before), &pages_at(before, this, true)),
+                format!(
+                    "{row} is not needed any more: the specification describes {name} under its own name"
+                )
+            );
+
+            for header_version in [from, after] {
+                let new = pages_at(header_version, this, true);
+                assert_every_other_name_is_in_use(&Model::with_docs(&at(header_version), &new));
+                let new_page = page_of(&new, owner);
+                let found = described(&new_page, name).expect("described");
+                assert_eq!(found.under_the_name, None);
+            }
+            assert_eq!(
+                stop(&at(from), &pages_at(from, this, false)),
+                format!(
+                    "{row} is not needed from header version {since}, but the specification of \
+                     header version {since} does not describe {name} under its own name"
+                )
+            );
+        }
     }
 
     #[test]

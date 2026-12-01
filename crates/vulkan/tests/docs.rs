@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use regex::{Captures, Regex};
 use syn::{Attribute, Expr, FnArg, ImplItem, Item, Lit, Meta, Pat, Type};
+use vulkan::vk;
 
 const REFERENCE_PAGES: &str = "https://docs.vulkan.org/refpages/latest/refpages/source/";
 const SPECIFICATION: &str = "https://docs.vulkan.org/spec/latest/";
@@ -3199,7 +3200,7 @@ impl Checker {
     ) {
         let description = format!("{item}: `{name}`");
         let in_the_middle = ends_in_the_middle_of_a_sentence(doc);
-        if in_the_middle && ENDS_WHERE_ITS_LIST_ITEM_ENDS.contains(&description.as_str()) {
+        if in_the_middle && ends_where_its_list_item_ends().contains(description.as_str()) {
             self.ends_where_its_list_item_ends.push(description);
         } else if in_the_middle {
             let end = doc.trim_end();
@@ -3908,18 +3909,56 @@ fn type_name(ty: &Type) -> String {
     }
 }
 
-const ENDS_WHERE_ITS_LIST_ITEM_ENDS: &[&str] = &[
-    "Device::get_queue_checkpoint_data2_nv_raw: `queue`",
-    "Device::get_queue_checkpoint_data_nv_raw: `queue`",
-    "Device::get_shader_instrumentation_values_arm_raw: `instrumentation`",
-    "ExecutionGraphPipelineCreateInfoAMDX::base_pipeline_handle: `basePipelineHandle`",
-    "ExecutionGraphPipelineCreateInfoAMDX::base_pipeline_index: `basePipelineIndex`",
-    "PhysicalDeviceExtendedFlagsFeaturesKHR::extended_flags: `extendedFlags`",
-    "SetDescriptorBufferOffsetsInfoEXT::stage_flags: `stageFlags`",
-    "TimeDomainKHR::CLOCK_MONOTONIC: `VK_TIME_DOMAIN_CLOCK_MONOTONIC_KHR`",
-    "TimeDomainKHR::CLOCK_MONOTONIC_RAW: `VK_TIME_DOMAIN_CLOCK_MONOTONIC_RAW_KHR`",
-    "TimeDomainKHR::QUERY_PERFORMANCE_COUNTER: `VK_TIME_DOMAIN_QUERY_PERFORMANCE_COUNTER_KHR`",
+const ENDS_WHERE_ITS_LIST_ITEM_ENDS: &[(&str, Option<u32>)] = &[
+    (
+        "Device::get_queue_checkpoint_data2_nv_raw: `queue`",
+        Some(365),
+    ),
+    (
+        "Device::get_queue_checkpoint_data_nv_raw: `queue`",
+        Some(365),
+    ),
+    (
+        "Device::get_shader_instrumentation_values_arm_raw: `instrumentation`",
+        Some(365),
+    ),
+    (
+        "ExecutionGraphPipelineCreateInfoAMDX::base_pipeline_handle: `basePipelineHandle`",
+        Some(365),
+    ),
+    (
+        "ExecutionGraphPipelineCreateInfoAMDX::base_pipeline_index: `basePipelineIndex`",
+        Some(365),
+    ),
+    (
+        "PhysicalDeviceExtendedFlagsFeaturesKHR::extended_flags: `extendedFlags`",
+        None,
+    ),
+    (
+        "SetDescriptorBufferOffsetsInfoEXT::stage_flags: `stageFlags`",
+        Some(365),
+    ),
+    (
+        "TimeDomainKHR::CLOCK_MONOTONIC: `VK_TIME_DOMAIN_CLOCK_MONOTONIC_KHR`",
+        None,
+    ),
+    (
+        "TimeDomainKHR::CLOCK_MONOTONIC_RAW: `VK_TIME_DOMAIN_CLOCK_MONOTONIC_RAW_KHR`",
+        None,
+    ),
+    (
+        "TimeDomainKHR::QUERY_PERFORMANCE_COUNTER: `VK_TIME_DOMAIN_QUERY_PERFORMANCE_COUNTER_KHR`",
+        None,
+    ),
 ];
+
+fn ends_where_its_list_item_ends() -> BTreeSet<&'static str> {
+    ENDS_WHERE_ITS_LIST_ITEM_ENDS
+        .iter()
+        .filter(|(_, before)| before.is_none_or(|before| vk::HEADER_VERSION < before))
+        .map(|(description, _)| *description)
+        .collect()
+}
 
 const DESCRIPTIONS_OF_NO_MEMBER: &[&str] = &[
     "VkClusterAccelerationStructureGeometryIndexAndGeometryFlagsNV::mask",
@@ -4128,10 +4167,7 @@ fn generated_documentation_matches_the_specification() {
             .iter()
             .map(String::as_str)
             .collect::<BTreeSet<_>>(),
-        ENDS_WHERE_ITS_LIST_ITEM_ENDS
-            .iter()
-            .copied()
-            .collect::<BTreeSet<_>>(),
+        ends_where_its_list_item_ends(),
         "exactly these descriptions end like the middle of a sentence, because their list item in the specification ends there"
     );
     assert_eq!(

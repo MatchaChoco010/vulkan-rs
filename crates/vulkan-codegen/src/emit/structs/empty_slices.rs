@@ -545,19 +545,40 @@ fn every_slice_setter_of_the_registry_stores_a_null_pointer_for_an_empty_slice()
     }
     assert_eq!(
         kinds.into_iter().collect::<Vec<_>>(),
-        [
-            ((Empty::Absent, "&[T] as *const T"), 53),
-            ((Empty::Absent, "&[T] as *const U"), 7),
-            ((Empty::Absent, "&[T] as *mut T"), 1),
-            ((Empty::Absent, "&mut [T] as *mut T"), 16),
-            ((Empty::Absent, "&mut [T] as *mut U"), 4),
-            ((Empty::Null, "&[T] as *const T"), 205),
-            ((Empty::Null, "&[T] as *const U"), 16),
-            ((Empty::Null, "&[T] as *mut T"), 2),
-            ((Empty::Null, "&[T] as *mut U"), 1),
-            ((Empty::Null, "&mut [T] as *mut T"), 4),
-            ((Empty::Null, "&mut [T] as *mut U"), 1),
-        ],
+        crate::test_support::as_of_the_registry(&[
+            (
+                363,
+                [
+                    ((Empty::Absent, "&[T] as *const T"), 53),
+                    ((Empty::Absent, "&[T] as *const U"), 7),
+                    ((Empty::Absent, "&[T] as *mut T"), 1),
+                    ((Empty::Absent, "&mut [T] as *mut T"), 16),
+                    ((Empty::Absent, "&mut [T] as *mut U"), 4),
+                    ((Empty::Null, "&[T] as *const T"), 205),
+                    ((Empty::Null, "&[T] as *const U"), 16),
+                    ((Empty::Null, "&[T] as *mut T"), 2),
+                    ((Empty::Null, "&[T] as *mut U"), 1),
+                    ((Empty::Null, "&mut [T] as *mut T"), 4),
+                    ((Empty::Null, "&mut [T] as *mut U"), 1),
+                ]
+            ),
+            (
+                369,
+                [
+                    ((Empty::Absent, "&[T] as *const T"), 51),
+                    ((Empty::Absent, "&[T] as *const U"), 7),
+                    ((Empty::Absent, "&[T] as *mut T"), 1),
+                    ((Empty::Absent, "&mut [T] as *mut T"), 16),
+                    ((Empty::Absent, "&mut [T] as *mut U"), 4),
+                    ((Empty::Null, "&[T] as *const T"), 207),
+                    ((Empty::Null, "&[T] as *const U"), 17),
+                    ((Empty::Null, "&[T] as *mut T"), 2),
+                    ((Empty::Null, "&[T] as *mut U"), 1),
+                    ((Empty::Null, "&mut [T] as *mut T"), 4),
+                    ((Empty::Null, "&mut [T] as *mut U"), 1),
+                ]
+            ),
+        ]),
         "the slice setters of the registry by what they do with an empty slice and by the pointer they store"
     );
     assert_eq!(

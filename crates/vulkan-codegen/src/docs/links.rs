@@ -24,6 +24,7 @@ const HAND_WRITTEN: &[(&str, &str)] = &[
     ("VkDeviceAddress", "DeviceAddress"),
     ("VkSampleMask", "SampleMask"),
     ("VkRemoteAddressNV", "RemoteAddressNV"),
+    ("VkInternalHandleNV", "InternalHandleNV"),
     ("VK_MAKE_API_VERSION", "make_api_version"),
     ("VK_API_VERSION_VARIANT", "api_version_variant"),
     ("VK_API_VERSION_MAJOR", "api_version_major"),

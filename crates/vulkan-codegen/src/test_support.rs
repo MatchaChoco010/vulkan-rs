@@ -264,3 +264,32 @@ pub(crate) fn description_in<'c>(chapters: &'c str, name: &str) -> &'c str {
     let body = &opened[start..];
     &body[..body.find("\n--\n").unwrap_or(body.len())]
 }
+
+pub(crate) fn as_of_the_registry<T: Clone>(values: &[(u32, T)]) -> T {
+    assert!(
+        values.windows(2).all(|pair| pair[0].0 < pair[1].0),
+        "the values are not in the order of their header versions: {:?}",
+        values.iter().map(|(since, _)| since).collect::<Vec<_>>()
+    );
+    let header_version = Registry::get().header_version;
+    values
+        .iter()
+        .rev()
+        .find(|(since, _)| *since <= header_version)
+        .map(|(_, value)| value.clone())
+        .unwrap_or_else(|| {
+            panic!(
+                "no value for header version {header_version}: the values start at header versions {:?}",
+                values.iter().map(|(since, _)| since).collect::<Vec<_>>()
+            )
+        })
+}
+
+pub(crate) fn in_the_registry_since<T: Clone>(values: &[(u32, T)]) -> Vec<T> {
+    let header_version = Registry::get().header_version;
+    values
+        .iter()
+        .filter(|(since, _)| *since <= header_version)
+        .map(|(_, value)| value.clone())
+        .collect()
+}

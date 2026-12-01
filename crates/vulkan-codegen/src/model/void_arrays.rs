@@ -70,7 +70,7 @@ pub(crate) fn void_array_length(owner: &str, array: &Field) -> VoidArrayLength {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_support::{catch_quietly, counted, field};
+    use crate::test_support::{catch_quietly, counted, field, in_the_registry_since};
     use std::collections::BTreeSet;
     use vulkan_registry::Registry;
 
@@ -181,139 +181,148 @@ mod tests {
                 Some((owner, array.name.as_str(), void_array_len(array)?, unit))
             })
             .collect::<BTreeSet<_>>();
+        let mut expected = BTreeSet::from([
+            ("VkCuModuleCreateInfoNVX", "pData", "dataSize", "bytes"),
+            ("VkCudaModuleCreateInfoNV", "pData", "dataSize", "bytes"),
+            (
+                "VkDataGraphPipelinePropertyQueryResultARM",
+                "pData",
+                "dataSize",
+                "bytes",
+            ),
+            ("VkDebugMarkerObjectTagInfoEXT", "pTag", "tagSize", "bytes"),
+            ("VkDebugUtilsObjectTagInfoEXT", "pTag", "tagSize", "bytes"),
+            (
+                "VkDeviceFaultDebugInfoKHR",
+                "pVendorBinaryData",
+                "vendorBinarySize",
+                "bytes",
+            ),
+            (
+                "VkDeviceFaultShaderAbortMessageInfoKHR",
+                "pMessageData",
+                "messageDataSize",
+                "bytes",
+            ),
+            ("VkFrameBoundaryEXT", "pTag", "tagSize", "bytes"),
+            (
+                "VkHdrVividDynamicMetadataHUAWEI",
+                "pDynamicMetadata",
+                "dynamicMetadataSize",
+                "bytes",
+            ),
+            ("VkHostAddressRangeConstEXT", "address", "size", "bytes"),
+            ("VkHostAddressRangeEXT", "address", "size", "bytes"),
+            ("VkLayerSettingEXT", "pValues", "valueCount", "values"),
+            ("VkPipelineBinaryDataKHR", "pData", "dataSize", "bytes"),
+            (
+                "VkPipelineCacheCreateInfo",
+                "pInitialData",
+                "initialDataSize",
+                "bytes",
+            ),
+            (
+                "VkPipelineExecutableInternalRepresentationKHR",
+                "pData",
+                "dataSize",
+                "bytes",
+            ),
+            ("VkPushConstantsInfo", "pValues", "size", "bytes"),
+            ("VkShaderCreateInfoEXT", "pCode", "codeSize", "bytes"),
+            ("VkSpecializationInfo", "pData", "dataSize", "bytes"),
+            (
+                "VkValidationCacheCreateInfoEXT",
+                "pInitialData",
+                "initialDataSize",
+                "bytes",
+            ),
+            (
+                "VkWriteDescriptorSetInlineUniformBlock",
+                "pData",
+                "dataSize",
+                "bytes",
+            ),
+            ("vkCmdPushConstants", "pValues", "size", "bytes"),
+            ("vkCmdUpdateBuffer", "pData", "dataSize", "bytes"),
+            ("vkCmdUpdateMemoryKHR", "pData", "dataSize", "bytes"),
+            (
+                "vkGetAccelerationStructureHandleNV",
+                "pData",
+                "dataSize",
+                "bytes",
+            ),
+            (
+                "vkGetCudaModuleCacheNV",
+                "pCacheData",
+                "pCacheSize",
+                "bytes",
+            ),
+            ("vkGetDescriptorEXT", "pDescriptor", "dataSize", "bytes"),
+            (
+                "vkGetEncodedVideoSessionParametersKHR",
+                "pData",
+                "pDataSize",
+                "bytes",
+            ),
+            (
+                "vkGetGpaSessionResultsAMD",
+                "pData",
+                "pSizeInBytes",
+                "bytes",
+            ),
+            (
+                "vkGetPipelineBinaryDataKHR",
+                "pPipelineBinaryData",
+                "pPipelineBinaryDataSize",
+                "bytes",
+            ),
+            ("vkGetPipelineCacheData", "pData", "pDataSize", "bytes"),
+            ("vkGetQueryPoolResults", "pData", "dataSize", "bytes"),
+            (
+                "vkGetRayTracingCaptureReplayShaderGroupHandlesKHR",
+                "pData",
+                "dataSize",
+                "bytes",
+            ),
+            (
+                "vkGetRayTracingShaderGroupHandlesKHR",
+                "pData",
+                "dataSize",
+                "bytes",
+            ),
+            (
+                "vkGetRayTracingShaderGroupHandlesNV",
+                "pData",
+                "dataSize",
+                "bytes",
+            ),
+            ("vkGetShaderBinaryDataEXT", "pData", "pDataSize", "bytes"),
+            ("vkGetShaderInfoAMD", "pInfo", "pInfoSize", "bytes"),
+            ("vkGetValidationCacheDataEXT", "pData", "pDataSize", "bytes"),
+            (
+                "vkWriteAccelerationStructuresPropertiesKHR",
+                "pData",
+                "dataSize",
+                "bytes",
+            ),
+            (
+                "vkWriteMicromapsPropertiesEXT",
+                "pData",
+                "dataSize",
+                "bytes",
+            ),
+        ]);
+        expected.extend(in_the_registry_since(&[(
+            366,
+            (
+                "VkHdrSmpteSt209450GOOGLE",
+                "pMetadata",
+                "metadataSize",
+                "bytes",
+            ),
+        )]));
         assert_eq!(
-            arrays,
-            BTreeSet::from([
-                ("VkCuModuleCreateInfoNVX", "pData", "dataSize", "bytes"),
-                ("VkCudaModuleCreateInfoNV", "pData", "dataSize", "bytes"),
-                (
-                    "VkDataGraphPipelinePropertyQueryResultARM",
-                    "pData",
-                    "dataSize",
-                    "bytes"
-                ),
-                ("VkDebugMarkerObjectTagInfoEXT", "pTag", "tagSize", "bytes"),
-                ("VkDebugUtilsObjectTagInfoEXT", "pTag", "tagSize", "bytes"),
-                (
-                    "VkDeviceFaultDebugInfoKHR",
-                    "pVendorBinaryData",
-                    "vendorBinarySize",
-                    "bytes"
-                ),
-                (
-                    "VkDeviceFaultShaderAbortMessageInfoKHR",
-                    "pMessageData",
-                    "messageDataSize",
-                    "bytes"
-                ),
-                ("VkFrameBoundaryEXT", "pTag", "tagSize", "bytes"),
-                (
-                    "VkHdrVividDynamicMetadataHUAWEI",
-                    "pDynamicMetadata",
-                    "dynamicMetadataSize",
-                    "bytes"
-                ),
-                ("VkHostAddressRangeConstEXT", "address", "size", "bytes"),
-                ("VkHostAddressRangeEXT", "address", "size", "bytes"),
-                ("VkLayerSettingEXT", "pValues", "valueCount", "values"),
-                ("VkPipelineBinaryDataKHR", "pData", "dataSize", "bytes"),
-                (
-                    "VkPipelineCacheCreateInfo",
-                    "pInitialData",
-                    "initialDataSize",
-                    "bytes"
-                ),
-                (
-                    "VkPipelineExecutableInternalRepresentationKHR",
-                    "pData",
-                    "dataSize",
-                    "bytes"
-                ),
-                ("VkPushConstantsInfo", "pValues", "size", "bytes"),
-                ("VkShaderCreateInfoEXT", "pCode", "codeSize", "bytes"),
-                ("VkSpecializationInfo", "pData", "dataSize", "bytes"),
-                (
-                    "VkValidationCacheCreateInfoEXT",
-                    "pInitialData",
-                    "initialDataSize",
-                    "bytes"
-                ),
-                (
-                    "VkWriteDescriptorSetInlineUniformBlock",
-                    "pData",
-                    "dataSize",
-                    "bytes"
-                ),
-                ("vkCmdPushConstants", "pValues", "size", "bytes"),
-                ("vkCmdUpdateBuffer", "pData", "dataSize", "bytes"),
-                ("vkCmdUpdateMemoryKHR", "pData", "dataSize", "bytes"),
-                (
-                    "vkGetAccelerationStructureHandleNV",
-                    "pData",
-                    "dataSize",
-                    "bytes"
-                ),
-                (
-                    "vkGetCudaModuleCacheNV",
-                    "pCacheData",
-                    "pCacheSize",
-                    "bytes"
-                ),
-                ("vkGetDescriptorEXT", "pDescriptor", "dataSize", "bytes"),
-                (
-                    "vkGetEncodedVideoSessionParametersKHR",
-                    "pData",
-                    "pDataSize",
-                    "bytes"
-                ),
-                (
-                    "vkGetGpaSessionResultsAMD",
-                    "pData",
-                    "pSizeInBytes",
-                    "bytes"
-                ),
-                (
-                    "vkGetPipelineBinaryDataKHR",
-                    "pPipelineBinaryData",
-                    "pPipelineBinaryDataSize",
-                    "bytes"
-                ),
-                ("vkGetPipelineCacheData", "pData", "pDataSize", "bytes"),
-                ("vkGetQueryPoolResults", "pData", "dataSize", "bytes"),
-                (
-                    "vkGetRayTracingCaptureReplayShaderGroupHandlesKHR",
-                    "pData",
-                    "dataSize",
-                    "bytes"
-                ),
-                (
-                    "vkGetRayTracingShaderGroupHandlesKHR",
-                    "pData",
-                    "dataSize",
-                    "bytes"
-                ),
-                (
-                    "vkGetRayTracingShaderGroupHandlesNV",
-                    "pData",
-                    "dataSize",
-                    "bytes"
-                ),
-                ("vkGetShaderBinaryDataEXT", "pData", "pDataSize", "bytes"),
-                ("vkGetShaderInfoAMD", "pInfo", "pInfoSize", "bytes"),
-                ("vkGetValidationCacheDataEXT", "pData", "pDataSize", "bytes"),
-                (
-                    "vkWriteAccelerationStructuresPropertiesKHR",
-                    "pData",
-                    "dataSize",
-                    "bytes"
-                ),
-                (
-                    "vkWriteMicromapsPropertiesEXT",
-                    "pData",
-                    "dataSize",
-                    "bytes"
-                ),
-            ]),
+            arrays, expected,
             "the `void` arrays of the registry changed: read in the specification whether the length of a new array counts bytes or values, list an array counted in values in COUNTED_IN_VALUES, and then list the array here"
         );
     }
