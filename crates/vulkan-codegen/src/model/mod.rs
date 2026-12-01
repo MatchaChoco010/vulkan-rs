@@ -28,7 +28,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 use vulkan_registry::{DocPage, DocTable, Docs, Enum, Registry, Struct};
 
-const POINTER_TYPEDEFS: &[&str] = &["VkRemoteAddressNV"];
+const POINTER_TYPEDEFS: &[&str] = &["VkRemoteAddressNV", "VkInternalHandleNV"];
 
 pub(crate) struct Model<'a> {
     pub(crate) ir: &'a Registry,

@@ -16,3 +16,7 @@ pub type DeviceAddress = u64;
 pub type SampleMask = u32;
 /// `VkRemoteAddressNV`: a pointer to memory of a remote device (`void*`).
 pub type RemoteAddressNV = *mut c_void;
+/// The internal object that [`InternalHandleNV`] points to, opaque.
+pub enum InternalObjectNV {}
+/// `VkInternalHandleNV`: a pointer to an internal object of the implementation.
+pub type InternalHandleNV = *mut InternalObjectNV;
