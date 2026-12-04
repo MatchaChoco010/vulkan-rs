@@ -748,8 +748,12 @@ impl Converter<'_> {
     pub(crate) fn inline(&self, text: &str) -> Converted {
         #[cfg(test)]
         tests::record(text);
-        let text = self.substitute_attributes(&quoted(text)?)?;
+        let text = self.quoted_with_attributes(text)?;
         Ok(delimited(&self.formatted(&text)?))
+    }
+
+    fn quoted_with_attributes(&self, text: &str) -> Converted {
+        self.substitute_attributes(&quoted(text)?)
     }
 
     fn substitute_attributes(&self, text: &str) -> Converted {
@@ -1008,7 +1012,7 @@ impl Converter<'_> {
                 None => (&rest[2..close], ""),
             };
             let title = match (label, self.titles.get(anchor)) {
-                ("", Some(title)) => Some(quoted(title)?),
+                ("", Some(title)) => Some(self.quoted_with_attributes(title)?),
                 ("", None) => {
                     let anchor = without_reserved(anchor)?;
                     let section = (self.section)(anchor)
@@ -1149,7 +1153,21 @@ mod tests {
             attribute("quoted-twice", "a ++b++ c", true),
             attribute("plain-passthrough", "+x+", false),
         ]);
-        let titles = BTreeMap::from([("clears-values".to_string(), "Clear Values".to_string())]);
+        let titles = BTreeMap::from([
+            ("clears-values".to_string(), "Clear Values".to_string()),
+            (
+                "sizing-ycbcr".to_string(),
+                "Sizing of _Images_ With {YCbCr} Conversion".to_string(),
+            ),
+            (
+                "sizing-bit".to_string(),
+                "Sizing by the {ibit} Bit".to_string(),
+            ),
+            (
+                "sizing-unknown".to_string(),
+                "Sizing of {unknownAttribute}".to_string(),
+            ),
+        ]);
         let resolve = |link: Link, name: &str| match (link, name) {
             (Link::Type, "VkExtent2D") => Some("Extent2D".to_string()),
             (Link::EnumValue, "VK_TRUE") => Some("TRUE".to_string()),
@@ -1319,6 +1337,20 @@ mod tests {
             "See Queue Priority and `x` of the page."
         );
         assert_eq!(markdown("as in <<clears-values>>."), "as in Clear Values.");
+        assert_eq!(
+            markdown("as in <<sizing-ycbcr>>."),
+            "as in Sizing of _Images_ With Y′C<sub>B</sub>C<sub>R</sub> Conversion.",
+            "a title shows its quotes and attributes as Asciidoctor substitutes them"
+        );
+        assert_eq!(
+            markdown("as in <<sizing-bit>>."),
+            "as in Sizing by the \\_i\\_ Bit.",
+            "the quotes of a title are read before its attributes are substituted"
+        );
+        assert_eq!(
+            convert("as in <<sizing-unknown>>."),
+            Err(Unsupported::Attribute("unknownAttribute".to_string()))
+        );
         assert_eq!(
             markdown("See <<fundamentals>> and <<samplers-mipLodBias>>."),
             "See [\\[fundamentals\\]](https://example.org/spec.html#fundamentals) and [\\[samplers-mipLodBias\\]](https://example.org/spec.html#samplers-mipLodBias)."

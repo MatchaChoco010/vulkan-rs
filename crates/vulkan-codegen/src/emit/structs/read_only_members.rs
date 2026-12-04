@@ -145,12 +145,11 @@ mod tests {
     use super::*;
     use crate::emit::squash;
     use crate::model::Model;
-    use crate::test_support::{catch_quietly, registry};
+    use crate::test_support::{as_of_the_registry, catch_quietly, registry};
     use vulkan_registry::Docs;
 
     const WRITTEN_BY_THE_IMPLEMENTATION: &[(&str, &str)] = &[
         ("VkBindMemoryStatus", "pResult"),
-        ("VkConvertCooperativeVectorMatrixInfoNV", "pDstSize"),
         ("VkDataGraphPipelinePropertyQueryResultARM", "pData"),
         ("VkDeviceFaultDebugInfoKHR", "pVendorBinaryData"),
         ("VkDeviceFaultInfoEXT", "pAddressInfos"),
@@ -205,6 +204,16 @@ mod tests {
         ("VkSwapchainTimeDomainPropertiesEXT", "pTimeDomains"),
     ];
 
+    fn written_by_the_implementation() -> Vec<(&'static str, &'static str)> {
+        let converted_matrix = as_of_the_registry(&[
+            (363, "VkConvertCooperativeVectorMatrixInfoNV"),
+            (370, "VkConvertCooperativeVectorMatrixInfoEXT"),
+        ]);
+        let mut written = WRITTEN_BY_THE_IMPLEMENTATION.to_vec();
+        written.push((converted_matrix, "pDstSize"));
+        written
+    }
+
     fn borrowed_through_a_writable_pointer(m: &Field) -> bool {
         let ty = CType::of(m);
         m.name != "pNext"
@@ -216,6 +225,7 @@ mod tests {
     #[test]
     fn every_writable_pointer_of_the_registry_is_known_as_written_or_read() {
         assert_listed_read_only_members_exist(Registry::get());
+        let written_list = written_by_the_implementation();
         let mut unknown = Vec::new();
         let mut written_found = 0;
         let mut read_found = 0;
@@ -236,7 +246,7 @@ mod tests {
                 .filter(|m| borrowed_through_a_writable_pointer(m))
             {
                 let read = read_only(s, m).is_some();
-                let written = WRITTEN_BY_THE_IMPLEMENTATION.contains(&(&s.name, &m.name));
+                let written = written_list.contains(&(&s.name, &m.name));
                 assert!(!(read && written), "{}::{} is listed twice", s.name, m.name);
                 written_found += usize::from(written);
                 read_found += usize::from(read);
@@ -247,7 +257,7 @@ mod tests {
         }
         assert_eq!(
             written_found,
-            WRITTEN_BY_THE_IMPLEMENTATION.len(),
+            written_list.len(),
             "a member listed as written by the implementation is not a writable pointer of the registry"
         );
         assert_eq!(read_found, READ_ONLY_MEMBERS.len());
