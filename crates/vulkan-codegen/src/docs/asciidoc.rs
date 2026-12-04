@@ -748,8 +748,12 @@ impl Converter<'_> {
     pub(crate) fn inline(&self, text: &str) -> Converted {
         #[cfg(test)]
         tests::record(text);
-        let text = self.substitute_attributes(&quoted(text)?)?;
+        let text = self.quoted_with_attributes(text)?;
         Ok(delimited(&self.formatted(&text)?))
+    }
+
+    fn quoted_with_attributes(&self, text: &str) -> Converted {
+        self.substitute_attributes(&quoted(text)?)
     }
 
     fn substitute_attributes(&self, text: &str) -> Converted {
@@ -1008,7 +1012,7 @@ impl Converter<'_> {
                 None => (&rest[2..close], ""),
             };
             let title = match (label, self.titles.get(anchor)) {
-                ("", Some(title)) => Some(self.substitute_attributes(&quoted(title)?)?),
+                ("", Some(title)) => Some(self.quoted_with_attributes(title)?),
                 ("", None) => {
                     let anchor = without_reserved(anchor)?;
                     let section = (self.section)(anchor)
@@ -1154,6 +1158,10 @@ mod tests {
             (
                 "sizing-ycbcr".to_string(),
                 "Sizing of _Images_ With {YCbCr} Conversion".to_string(),
+            ),
+            (
+                "sizing-bit".to_string(),
+                "Sizing by the {ibit} Bit".to_string(),
             ),
             (
                 "sizing-unknown".to_string(),
@@ -1333,6 +1341,11 @@ mod tests {
             markdown("as in <<sizing-ycbcr>>."),
             "as in Sizing of _Images_ With Y′C<sub>B</sub>C<sub>R</sub> Conversion.",
             "a title shows its quotes and attributes as Asciidoctor substitutes them"
+        );
+        assert_eq!(
+            markdown("as in <<sizing-bit>>."),
+            "as in Sizing by the \\_i\\_ Bit.",
+            "the quotes of a title are read before its attributes are substituted"
         );
         assert_eq!(
             convert("as in <<sizing-unknown>>."),
