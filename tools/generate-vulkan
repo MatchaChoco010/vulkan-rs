@@ -725,6 +725,8 @@ SPEC_QUOTE_MARK = re.compile(r"[*`#^~]|(?<![^\W_])_|_(?![^\W_])")
 SPEC_TABLE_DELIMITER = re.compile(r"^\|={3,}\s*$")
 SPEC_BLOCK_HEADER = re.compile(r"^(?:\[.*\]|\.[^\s.].*)\s*$")
 SPEC_INCLUDE_GENERATED = re.compile(r"^include::\{generated\}/([^\[]+)\[\]\s*$")
+SPEC_INCLUDE_SOURCE = re.compile(r"^include::\{(chapters|appendices)\}/([^\[]+)\[\]\s*$")
+SPEC_INCLUDE_OF_A_SOURCE = re.compile(r"^include::\{(?:chapters|appendices)\}/")
 # The three below are the rules of Asciidoctor, which reads them at the left margin only.
 SPEC_LIST_CONTINUATION = "+"
 SPEC_BLOCK_ATTRIBUTES = re.compile(r"^\[(?:|[\w.#%{,\"'].*)\]$")
@@ -1463,6 +1465,31 @@ def spec_defined_anchors(lines: list[str]) -> set[str]:
     }
 
 
+def spec_included_sources(lines: list[str], file: str) -> set[str]:
+    """The source files under chapters/ and appendices/ that the lines of the source file
+    `file` include whole, by their paths under the specification. The lines are those of
+    `spec_lines`, which expands the tagged includes that it reads. Any other include of
+    such a file stops the generation: the page it brings the text to, and which anchors it
+    brings, depend on its attributes."""
+    included = set()
+    for line in lines:
+        include = SPEC_INCLUDE_SOURCE.match(line)
+        if include:
+            included.add(f"{include.group(1)}/{include.group(2)}")
+        elif SPEC_INCLUDE_OF_A_SOURCE.match(line):
+            raise RuntimeError(
+                f"{file}: an include of a source file that this script does not read: "
+                f"{line.strip()}. Only a whole file (`[]`) and one tag of a chapter "
+                "(`[tag=name]`) are read"
+            )
+    return included
+
+
+def spec_joined(names: list[str]) -> str:
+    """The names, joined with commas and a last `and`."""
+    return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else "".join(names)
+
+
 def spec_is_page(name: str, text: str) -> bool:
     """Whether the Antora build publishes the source file with this name and text as a
     page of its own, at the path of the file. It does so for a file whose first title, in
@@ -1543,15 +1570,40 @@ def spec_named_anchors(
     return named
 
 
+def spec_including_pages(file: str, pages: set[str], included: dict[str, set[str]]) -> list[str]:
+    """The pages that include the partial `file`, directly or through other partials, given
+    the source files that are pages and the ones that each source file includes whole.
+    The Antora build publishes the text of a partial on the page that includes it."""
+    found = set()
+    seen = {file}
+    partials = [file]
+    while partials:
+        partial = partials.pop()
+        for including in sorted(included):
+            if partial not in included[including] or including in seen:
+                continue
+            seen.add(including)
+            if including in pages:
+                found.add(including)
+            else:
+                partials.append(including)
+    return sorted(found)
+
+
 def spec_anchor_pages(
-    anchors: dict[str, str], defined_anchors: dict[str, set[str]], pages: set[str]
+    anchors: dict[str, str],
+    defined_anchors: dict[str, set[str]],
+    pages: set[str],
+    included: dict[str, set[str]],
 ) -> dict[str, str]:
-    """The page that each of `anchors` is on: the one source file that defines it, given
-    the anchors that each source file defines and the source files that are pages. An
-    anchor in a partial is on every page that includes the partial, and which pages do is
-    not read here, so it stops the generation. `anchors` gives, for each anchor, the words
-    that say what refers to it (`REGISTRY_LINKS`, or the ones of `spec_named_anchors`),
-    for the message of a stop."""
+    """The page that each of `anchors` is on, given the anchors that each source file
+    defines, the source files that are pages and the ones that each source file includes
+    whole: the one source file that defines it, if that is a page, or else the one page
+    that includes that partial. An anchor in a partial that no page or more than one page
+    includes whole stops the generation, and so does one in a region that a page includes
+    with a tag: both files define such an anchor. `anchors` gives, for each anchor, the
+    words that say what refers to it (`REGISTRY_LINKS`, or the ones of
+    `spec_named_anchors`), for the message of a stop."""
     anchor_pages = {}
     for anchor in sorted(anchors):
         refers = anchors[anchor]
@@ -1563,14 +1615,21 @@ def spec_anchor_pages(
                 f"{'define' if len(defining) > 1 else 'defines'}: exactly one source "
                 "file has to define it"
             )
-        if defining[0] not in pages:
+        if defining[0] in pages:
+            anchor_pages[anchor] = defining[0]
+            continue
+        including = spec_including_pages(defining[0], pages, included)
+        if len(including) != 1:
             raise RuntimeError(
                 f"{refers} the anchor `{anchor}` of the specification, which "
                 f"{defining[0]} defines, and that file is not published as a page of its "
                 "own: it has no top-level title in its first "
-                f"{SPEC_PAGE_TITLE_SEARCH_LINES} lines, or not the name of a page"
+                f"{SPEC_PAGE_TITLE_SEARCH_LINES} lines, or not the name of a page. "
+                f"{spec_joined(including) or 'No page'} "
+                f"{'include' if len(including) > 1 else 'includes'} the whole file from "
+                "chapters/ or appendices/: exactly one page has to include it"
             )
-        anchor_pages[anchor] = defining[0]
+        anchor_pages[anchor] = including[0]
     return anchor_pages
 
 
@@ -1742,11 +1801,12 @@ def build_docs(
     tables_not_dumped: list[dict] | None = None,
 ):
     """`linked_anchors` are the anchors of the specification that the registry links to.
-    The page that each one is on is dumped, as the path of its source file, because the
-    specification is published as many pages. So is the page of each anchor that a
-    dumped text refers to without a text of its own (`<<anchor>>`) and that has no title
-    and no other text that Asciidoctor would show (`spec_named_anchors`): Asciidoctor
-    shows the name of such an anchor as the text of the link.
+    The page that each one is on is dumped, as the path of its source file
+    (`spec_anchor_pages`), because the specification is published as many pages. So is
+    the page of each anchor that a dumped text refers to without a text of its own
+    (`<<anchor>>`) and that has no title and no other text that Asciidoctor would show
+    (`spec_named_anchors`): Asciidoctor shows the name of such an anchor as the text of
+    the link.
 
     The patterns of `SPEC_TABLE_INCLUDES_NOT_READ` that the tables of the sources use are
     added to `table_includes_not_read`, and the tables that are not dumped to
@@ -1757,6 +1817,7 @@ def build_docs(
         table_includes_not_read = set()
     items_outside_pages = []
     defined_anchors = {}
+    included = {}
     term_anchors = {}
     published = set()
     sources = sorted([*DOCS.glob("chapters/**/*.adoc"), *DOCS.glob("appendices/**/*.adoc")])
@@ -1764,6 +1825,7 @@ def build_docs(
         file = str(source.relative_to(DOCS))
         lines = list(spec_lines(source, defined, generated=generated))
         defined_anchors[file] = spec_defined_anchors(lines)
+        included[file] = spec_included_sources(lines, file)
         term_anchors[file] = spec_term_anchors(lines)
         if spec_is_page(source.name, source.read_text()):
             published.add(file)
@@ -1811,6 +1873,7 @@ def build_docs(
             {**named_anchors, **{anchor: REGISTRY_LINKS for anchor in linked_anchors}},
             defined_anchors,
             published,
+            included,
         ),
         "attributes": dict(sorted(spec_attributes(defined).items())),
         "titles": {name: all_titles[name] for name in sorted(referenced) if name in all_titles},

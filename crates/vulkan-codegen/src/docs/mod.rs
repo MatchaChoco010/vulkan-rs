@@ -2024,6 +2024,65 @@ mod tests {
     }
 
     #[test]
+    fn the_dump_places_an_anchor_of_a_partial_on_the_page_that_includes_it_where_the_build_does() {
+        let partials = [
+            "FILE chapters/things/included.adoc",
+            "== Included Things",
+            "",
+            "include::{chapters}/things/nested.adoc[]",
+            "",
+            "  * [[things-included]] an included thing",
+            "FILE chapters/things/nested.adoc",
+            "  * [[things-nested]] a nested thing",
+            "FILE chapters/things/excluded.adoc",
+            "  * [[things-excluded]] an excluded thing",
+        ];
+        let includes = [
+            "= Things",
+            "",
+            "include::{chapters}/things/included.adoc[]",
+            "ifdef::VK_KHR_missing[]",
+            "include::{chapters}/things/excluded.adoc[]",
+            "endif::VK_KHR_missing[]",
+        ]
+        .join("\n");
+        let specification = SPECIFICATION.join("\n");
+        assert_eq!(specification.matches("= Things\n").count(), 1);
+        let specification = [
+            specification.replacen("= Things\n", &format!("{includes}\n"), 1),
+            partials.join("\n"),
+        ]
+        .join("\n");
+        let linked = ["things-count", "things-included", "things-nested"];
+        let Some(docs) = dumped_from(&[&specification], &linked) else {
+            return;
+        };
+        let docs = docs.unwrap_or_else(|error| panic!("{error}"));
+        let things = "chapters/things.adoc".to_string();
+        assert_eq!(
+            docs.anchors.get("things-included"),
+            Some(&things),
+            "{:?}",
+            docs.anchors
+        );
+        assert_eq!(docs.anchors.get("things-nested"), Some(&things));
+
+        let linked = ["things-count", "things-excluded"];
+        let Some(docs) = dumped_from(&[&specification], &linked) else {
+            return;
+        };
+        let error = docs
+            .expect_err("an anchor in a partial that no page includes is dumped")
+            .to_string();
+        assert!(
+            error.trim_end().ends_with(
+                "RuntimeError: the registry links to the anchor `things-excluded` of the specification, which chapters/things/excluded.adoc defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page. No page includes the whole file from chapters/ or appendices/: exactly one page has to include it"
+            ),
+            "{error}"
+        );
+    }
+
+    #[test]
     fn the_dump_stops_at_a_reference_without_a_text_to_an_anchor_that_it_cannot_name_or_locate() {
         let unknown = |anchor: &str| {
             format!(
@@ -2098,17 +2157,17 @@ mod tests {
             (
                 "<<things-bias>>",
                 "<<things-partial>>",
-                format!("{bias} refers, without a text, to the anchor `things-partial` of the specification, which appendices/VK_KHR_things.adoc defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page"),
+                format!("{bias} refers, without a text, to the anchor `things-partial` of the specification, which appendices/VK_KHR_things.adoc defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page. No page includes the whole file from chapters/ or appendices/: exactly one page has to include it"),
             ),
             (
                 "<<things-outside>>",
                 "<<things-partial>> and <<things-bias>>",
-                "the description of VK_THING_KIND_ODD in chapters/limits.adoc refers, without a text, to the anchor `things-partial` of the specification, which appendices/VK_KHR_things.adoc defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page".to_string(),
+                "the description of VK_THING_KIND_ODD in chapters/limits.adoc refers, without a text, to the anchor `things-partial` of the specification, which appendices/VK_KHR_things.adoc defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page. No page includes the whole file from chapters/ or appendices/: exactly one page has to include it".to_string(),
             ),
             (
                 "<<things-table>>",
                 "<<things-partial>>",
-                "a table of VkLimits refers, without a text, to the anchor `things-partial` of the specification, which appendices/VK_KHR_things.adoc defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page".to_string(),
+                "a table of VkLimits refers, without a text, to the anchor `things-partial` of the specification, which appendices/VK_KHR_things.adoc defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page. No page includes the whole file from chapters/ or appendices/: exactly one page has to include it".to_string(),
             ),
         ] {
             let specification = SPECIFICATION.join("\n");
@@ -2149,7 +2208,7 @@ mod tests {
             .to_string();
         assert!(
             error.trim_end().ends_with(
-                "RuntimeError: the registry links to the anchor `things-partial` of the specification, which appendices/VK_KHR_things.adoc defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page"
+                "RuntimeError: the registry links to the anchor `things-partial` of the specification, which appendices/VK_KHR_things.adoc defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page. No page includes the whole file from chapters/ or appendices/: exactly one page has to include it"
             ),
             "{error}"
         );
