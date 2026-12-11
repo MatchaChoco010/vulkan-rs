@@ -312,15 +312,35 @@ mod tests {
                 "bytes",
             ),
         ]);
-        expected.extend(in_the_registry_since(&[(
-            366,
+        expected.extend(in_the_registry_since(&[
             (
-                "VkHdrSmpteSt209450GOOGLE",
-                "pMetadata",
-                "metadataSize",
-                "bytes",
+                366,
+                (
+                    "VkHdrSmpteSt209450GOOGLE",
+                    "pMetadata",
+                    "metadataSize",
+                    "bytes",
+                ),
             ),
-        )]));
+            (
+                371,
+                (
+                    "VkApplicationDriverStateRestoreInfoNV",
+                    "pRestoreData",
+                    "restoreDataSize",
+                    "bytes",
+                ),
+            ),
+            (
+                371,
+                (
+                    "vkGetApplicationDriverStateDataNV",
+                    "pData",
+                    "pDataSize",
+                    "bytes",
+                ),
+            ),
+        ]));
         assert_eq!(
             arrays, expected,
             "the `void` arrays of the registry changed: read in the specification whether the length of a new array counts bytes or values, list an array counted in values in COUNTED_IN_VALUES, and then list the array here"
