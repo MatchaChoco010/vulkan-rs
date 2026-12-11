@@ -610,6 +610,7 @@ struct Specification {
     titles: BTreeMap<String, String>,
     anchors: BTreeMap<String, BTreeSet<String>>,
     published: BTreeSet<String>,
+    included_by: BTreeMap<String, BTreeSet<String>>,
     legacy: LegacyRegistry,
     deprecated: DeprecatedAttributes,
     markup: Markup,
@@ -1112,6 +1113,7 @@ impl Specification {
         let page_attribute = regex(r"(\w+)='((?:[^'\\]|\\.)*)'");
         let anchor_line = regex(r"^\[\[([\w.-]+)\]\]\s*$");
         let anchor_definition = regex(r"\[\[([\w.-]+)\]\]");
+        let whole_include = regex(r"^include::\{(chapters|appendices)\}/([^\[]+)\[\]\s*$");
         let title_line = regex(r#"^(?:=+ +|\.|image::.*\btitle=")([^\s.="][^"]*?)\s*(?:".*)?$"#);
         let table_syntax = TableSyntax::new();
 
@@ -1123,6 +1125,7 @@ impl Specification {
         let mut titles = BTreeMap::new();
         let mut defined_anchors = BTreeMap::new();
         let mut published = BTreeSet::new();
+        let mut included_by = BTreeMap::<String, BTreeSet<String>>::new();
         for file in sources.files() {
             let mut anchors = Vec::<String>::new();
             for line in fs::read_to_string(&file).expect("read a chapter").lines() {
@@ -1156,6 +1159,20 @@ impl Specification {
             }
             let mut lines = Vec::new();
             sources.lines(&file, None, &mut BTreeMap::new(), &mut lines);
+            for line in lines.iter().filter(|line| line.starts_with("include::{")) {
+                if let Some(include) = whole_include.captures(line) {
+                    included_by
+                        .entry(format!("{}/{}", &include[1], &include[2]))
+                        .or_default()
+                        .insert(relative.clone());
+                } else {
+                    assert!(
+                        !line.starts_with("include::{chapters}/")
+                            && !line.starts_with("include::{appendices}/"),
+                        "{relative}: an include of a source file that the test does not read: {line}"
+                    );
+                }
+            }
             for anchor in lines
                 .iter()
                 .flat_map(|line| anchor_definition.captures_iter(line))
@@ -1321,6 +1338,7 @@ impl Specification {
             titles,
             anchors: defined_anchors,
             published,
+            included_by,
             legacy: LegacyRegistry::read(
                 &fs::read_to_string(root.join("xml/vk.xml")).expect("read xml/vk.xml"),
             ),
@@ -2656,13 +2674,49 @@ impl Specification {
                 files.len()
             ));
         };
-        let page = file
+        let page = if self.published.contains(*file) {
+            file.as_str()
+        } else {
+            let pages = self.pages_including(file);
+            let [page] = pages.as_slice() else {
+                let including = match pages.as_slice() {
+                    [] => {
+                        "no page includes the whole file from chapters/ or appendices/".to_string()
+                    }
+                    pages => format!(
+                        "{} include the whole file from chapters/ or appendices/",
+                        join_and(pages.iter().map(|page| format!("`{page}`")).collect())
+                    ),
+                };
+                return Err(format!(
+                    "the anchor `{anchor}` is in `{file}`, which is not published as a page of its own, and {including}"
+                ));
+            };
+            *page
+        };
+        let page = page
             .strip_suffix(".adoc")
-            .filter(|_| self.published.contains(*file))
-            .ok_or_else(|| {
-                format!("the anchor `{anchor}` is in `{file}`, which is not published as a page of its own")
-            })?;
+            .expect("a published page is an AsciiDoc source");
         Ok(format!("{SPECIFICATION}{page}.html#{anchor}"))
+    }
+
+    fn pages_including<'a>(&'a self, file: &'a str) -> Vec<&'a str> {
+        let mut pages = BTreeSet::new();
+        let mut seen = BTreeSet::from([file]);
+        let mut partials = vec![file];
+        while let Some(partial) = partials.pop() {
+            for including in self.included_by.get(partial).into_iter().flatten() {
+                if !seen.insert(including.as_str()) {
+                    continue;
+                }
+                if self.published.contains(including) {
+                    pages.insert(including.as_str());
+                } else {
+                    partials.push(including.as_str());
+                }
+            }
+        }
+        pages.into_iter().collect()
     }
 }
 
@@ -4250,22 +4304,34 @@ fn generated_documentation_matches_the_specification() {
         "exactly these values are documented with a list item from outside the reference page of their type, which has no item for them. An item out there can be about one use of a value, so read the item before listing a value here"
     );
     let untitled = |page: &str, anchor: &str| (page.to_string(), anchor.to_string());
+    let mut untitled_references = BTreeSet::from([
+        untitled("Required_Limits", "VK_EXT_descriptor_buffer"),
+        untitled("Required_Limits", "VK_KHR_device_fault"),
+        untitled("VkPhysicalDeviceLimits", "samplers-maxAnisotropy"),
+        untitled("VkPhysicalDeviceLimits", "samplers-mipLodBias"),
+    ]);
+    let mut untitled_anchors = Vec::new();
+    if vk::HEADER_VERSION >= 371 {
+        let downsampled = "VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV";
+        untitled_references.insert(untitled(downsampled, "encode-picture-edge-replication"));
+        untitled_anchors.extend([
+            "VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::ENCODE_INPUT_MARGIN_READ: encode-picture-edge-replication",
+            "VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::DOWNSAMPLED_MARGIN_READ: encode-picture-edge-replication",
+            "VideoEncodeDownsampledPicturesCapabilityFlagsNV::ENCODE_INPUT_MARGIN_READ: encode-picture-edge-replication",
+            "VideoEncodeDownsampledPicturesCapabilityFlagsNV::DOWNSAMPLED_MARGIN_READ: encode-picture-edge-replication",
+        ]);
+    }
+    untitled_anchors.extend([
+        "PhysicalDeviceLimits::max_sampler_lod_bias: samplers-mipLodBias",
+        "PhysicalDeviceLimits::max_sampler_anisotropy: samplers-maxAnisotropy",
+    ]);
     assert_eq!(
         spec.every_untitled_reference(),
-        BTreeSet::from([
-            untitled("Required_Limits", "VK_EXT_descriptor_buffer"),
-            untitled("Required_Limits", "VK_KHR_device_fault"),
-            untitled("VkPhysicalDeviceLimits", "samplers-maxAnisotropy"),
-            untitled("VkPhysicalDeviceLimits", "samplers-mipLodBias"),
-        ]),
-        "the cross-references without a text to an anchor that the sources give no title, in all the reference pages and tables and in the descriptions of values outside the reference pages. The two of `VkPhysicalDeviceLimits` are in the descriptions of members. The two of `Required_Limits` are in a table of required limits that describes no item of the bindings, and name the appendix of an extension, whose title is generated when the specification is built"
+        untitled_references,
+        "the cross-references without a text to an anchor that the sources give no title, in all the reference pages and tables and in the descriptions of values outside the reference pages. The two of `VkPhysicalDeviceLimits` are in the descriptions of members, and so are those of `VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV`, from Vulkan-Headers 1.4.371. The two of `Required_Limits` are in a table of required limits that describes no item of the bindings, and name the appendix of an extension, whose title is generated when the specification is built"
     );
     assert_eq!(
-        checker.untitled_anchors,
-        [
-            "PhysicalDeviceLimits::max_sampler_lod_bias: samplers-mipLodBias",
-            "PhysicalDeviceLimits::max_sampler_anisotropy: samplers-maxAnisotropy",
-        ],
+        checker.untitled_anchors, untitled_anchors,
         "the descriptions that link such an anchor"
     );
     assert_eq!(
@@ -4756,6 +4822,7 @@ fn fixture_specification() -> Specification {
         titles: BTreeMap::new(),
         anchors: BTreeMap::new(),
         published: BTreeSet::new(),
+        included_by: BTreeMap::new(),
         legacy: LegacyRegistry::default(),
         deprecated: DeprecatedAttributes::default(),
         markup: Markup::new(),
@@ -8043,6 +8110,62 @@ fn a_source_file_is_a_page_if_its_first_title_is_a_top_level_one_in_its_first_th
 }
 
 #[test]
+fn an_anchor_of_a_partial_is_on_the_one_page_that_includes_it() {
+    let mut specification = fixture_legacy_specification();
+    for (anchor, file) in [
+        ("things-included", "chapters/things/included.adoc"),
+        ("things-within", "chapters/things/within.adoc"),
+        ("things-shared", "chapters/things/shared.adoc"),
+        ("things-circular", "chapters/things/circular.adoc"),
+    ] {
+        let files = [file.to_string()].into();
+        specification.anchors.insert(anchor.to_string(), files);
+    }
+    for (file, including) in [
+        (
+            "chapters/things/included.adoc",
+            &["chapters/things.adoc"][..],
+        ),
+        (
+            "chapters/things/within.adoc",
+            &["chapters/things/included.adoc"],
+        ),
+        (
+            "chapters/things/shared.adoc",
+            &["chapters/things.adoc", "chapters/more.adoc"],
+        ),
+        (
+            "chapters/things/circular.adoc",
+            &["chapters/things/around.adoc"],
+        ),
+        (
+            "chapters/things/around.adoc",
+            &["chapters/things/circular.adoc"],
+        ),
+    ] {
+        let including = including.iter().map(|file| file.to_string()).collect();
+        specification
+            .included_by
+            .insert(file.to_string(), including);
+    }
+    let things = "https://docs.vulkan.org/spec/latest/chapters/things.html";
+    for (anchor, url) in [
+        ("things-included", Ok(format!("{things}#things-included"))),
+        ("things-within", Ok(format!("{things}#things-within"))),
+        (
+            "things-shared",
+            Err("the anchor `things-shared` is in `chapters/things/shared.adoc`, which is not published as a page of its own, and `chapters/more.adoc` and `chapters/things.adoc` include the whole file from chapters/ or appendices/".to_string()),
+        ),
+        (
+            "things-circular",
+            Err("the anchor `things-circular` is in `chapters/things/circular.adoc`, which is not published as a page of its own, and no page includes the whole file from chapters/ or appendices/".to_string()),
+        ),
+    ] {
+        assert_eq!(specification.section_url(anchor), url, "{anchor}");
+    }
+}
+
+#[test]
 fn checker_reports_a_marked_enumeration_with_a_vendor_tag() {
     let mut specification = fixture_legacy_specification();
     for name in ["VkThing", "VkThing2KHR", "VkOtherKHR"] {
@@ -8355,11 +8478,11 @@ fn checker_reports_a_legacy_mark_that_the_specification_or_the_bindings_cannot_s
         ),
         (
             "things-nested",
-            "the anchor `things-nested` is in `chapters/things/more.adoc`, which is not published as a page of its own",
+            "the anchor `things-nested` is in `chapters/things/more.adoc`, which is not published as a page of its own, and no page includes the whole file from chapters/ or appendices/",
         ),
         (
             "things-partial",
-            "the anchor `things-partial` is in `appendices/VK_KHR_things.adoc`, which is not published as a page of its own",
+            "the anchor `things-partial` is in `appendices/VK_KHR_things.adoc`, which is not published as a page of its own, and no page includes the whole file from chapters/ or appendices/",
         ),
     ] {
         assert_eq!(
@@ -9444,7 +9567,7 @@ fn checker_reports_a_reference_to_an_untitled_anchor_that_is_not_the_link_of_its
     for (reference, problem) in [
         (
             "<<things-partial>>",
-            "the anchor `things-partial` is in `appendices/VK_KHR_things.adoc`, which is not published as a page of its own",
+            "the anchor `things-partial` is in `appendices/VK_KHR_things.adoc`, which is not published as a page of its own, and no page includes the whole file from chapters/ or appendices/",
         ),
         (
             "<<things-twice>>",

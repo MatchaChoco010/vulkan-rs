@@ -1192,7 +1192,8 @@ mod tests {
             "text = lambda lines: ''.join(line + chr(10) for line in lines)",
             "pages = {file for file, lines in files.items() if tool.spec_is_page(name(file), text(lines))}",
             "linked = {anchor: tool.REGISTRY_LINKS for anchor in sys.argv[2:]}",
-            "anchors = tool.spec_anchor_pages(linked, defined, pages)",
+            "included = {file: tool.spec_included_sources(lines, file) for file, lines in files.items()}",
+            "anchors = tool.spec_anchor_pages(linked, defined, pages, included)",
             "docs = {'commit': '', 'anchors': anchors, 'attributes': {}, 'titles': {}, 'pages': [], 'tables': [], 'items_outside_pages': []}",
             "print(json.dumps(docs))",
         ];
@@ -1251,6 +1252,37 @@ mod tests {
         TWENTY_EIGHT_LINES,
         "[[in-time]]",
         "= Title on Line 30",
+        "FILE chapters/chapter.adoc",
+        "= Chapter",
+        "include::{chapters}/chapter/section.adoc[]",
+        "include::{appendices}/appended.adoc[]",
+        "include::{chapters}/twice.adoc[]",
+        "FILE chapters/chapter/section.adoc",
+        "== Section",
+        "[[included-section]]",
+        "include::{chapters}/chapter/nested.adoc[]",
+        "FILE chapters/chapter/nested.adoc",
+        "[[included-nested]]",
+        "include::{chapters}/chapter/section.adoc[]",
+        "FILE appendices/appended.adoc",
+        "[[included-appended]]",
+        "FILE chapters/other.adoc",
+        "= Other Chapter",
+        "include::{chapters}/twice.adoc[]",
+        "FILE chapters/third.adoc",
+        "= Third Chapter",
+        "include::{chapters}/thrice.adoc[]",
+        "FILE chapters/twice.adoc",
+        "[[included-twice]]",
+        "FILE chapters/thrice.adoc",
+        "[[included-thrice]]",
+        "include::{chapters}/twice.adoc[]",
+        "FILE chapters/once.adoc",
+        "= Once",
+        "include::{chapters}/thrice.adoc[]",
+        "FILE chapters/again.adoc",
+        "= Again",
+        "include::{chapters}/thrice.adoc[]",
     ];
 
     #[test]
@@ -1261,6 +1293,9 @@ mod tests {
             "legacy-one",
             "legacy-inline",
             "in-time",
+            "included-section",
+            "included-nested",
+            "included-appended",
         ];
         let Some(located) = located(&linked, SOURCES) else {
             return;
@@ -1268,6 +1303,9 @@ mod tests {
         let located = located.unwrap_or_else(|error| panic!("{error}"));
         let expected = [
             ("in-time", "chapters/in_time.adoc"),
+            ("included-appended", "chapters/chapter.adoc"),
+            ("included-nested", "chapters/chapter.adoc"),
+            ("included-section", "chapters/chapter.adoc"),
             ("legacy-inline", "appendices/legacy.adoc"),
             ("legacy-one", "appendices/legacy.adoc"),
             ("legacy-three", "chapters/things/more.adoc"),
@@ -1303,21 +1341,56 @@ mod tests {
     }
 
     #[test]
-    fn the_dump_stops_at_a_linked_anchor_in_a_file_that_is_not_published_as_a_page() {
-        for (anchor, file) in [
-            ("partial-subtitle", "appendices/VK_KHR_partial.adoc"),
-            ("partial-untitled", "chapters/untitled.adoc"),
-            ("partial-lowercase", "chapters/lowercase.adoc"),
-            ("partial-name", "chapters/_private.adoc"),
-            ("partial-deviations", "chapters/vulkanscdeviations.adoc"),
-            ("partial-late", "chapters/late.adoc"),
+    fn the_dump_stops_at_a_linked_anchor_in_a_partial_that_not_exactly_one_page_includes() {
+        let none = "No page includes";
+        let whole = "the whole file from chapters/ or appendices/";
+        for (anchor, file, including) in [
+            ("partial-subtitle", "appendices/VK_KHR_partial.adoc", none),
+            ("partial-untitled", "chapters/untitled.adoc", none),
+            ("partial-lowercase", "chapters/lowercase.adoc", none),
+            ("partial-name", "chapters/_private.adoc", none),
+            (
+                "partial-deviations",
+                "chapters/vulkanscdeviations.adoc",
+                none,
+            ),
+            ("partial-late", "chapters/late.adoc", none),
+            (
+                "included-twice",
+                "chapters/twice.adoc",
+                "chapters/again.adoc, chapters/chapter.adoc, chapters/once.adoc, chapters/other.adoc and chapters/third.adoc include",
+            ),
+            (
+                "included-thrice",
+                "chapters/thrice.adoc",
+                "chapters/again.adoc, chapters/once.adoc and chapters/third.adoc include",
+            ),
         ] {
             let Some(located) = located(&["legacy-one", anchor], SOURCES) else {
                 return;
             };
             let error = located.expect_err(&format!("`{anchor}` is located"));
             let message = format!(
-                "RuntimeError: the registry links to the anchor `{anchor}` of the specification, which {file} defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page"
+                "RuntimeError: the registry links to the anchor `{anchor}` of the specification, which {file} defines, and that file is not published as a page of its own: it has no top-level title in its first 30 lines, or not the name of a page. {including} {whole}: exactly one page has to include it"
+            );
+            assert!(error.trim_end().ends_with(&message), "{error}");
+        }
+    }
+
+    #[test]
+    fn the_dump_stops_at_an_include_of_a_source_file_that_it_does_not_read() {
+        for include in [
+            "include::{chapters}/twice.adoc[leveloffset=+1]",
+            "include::{appendices}/appended.adoc[tag=region]",
+            "include::{chapters}/twice.adoc[tags=one;two]",
+        ] {
+            let sources = [SOURCES, &["FILE chapters/more.adoc", "= More", include]].concat();
+            let Some(located) = located(&["legacy-one"], &sources) else {
+                return;
+            };
+            let error = located.expect_err(&format!("`{include}` is read"));
+            let message = format!(
+                "RuntimeError: chapters/more.adoc: an include of a source file that this script does not read: {include}. Only a whole file (`[]`) and one tag of a chapter (`[tag=name]`) are read"
             );
             assert!(error.trim_end().ends_with(&message), "{error}");
         }

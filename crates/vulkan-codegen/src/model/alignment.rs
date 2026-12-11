@@ -301,8 +301,8 @@ mod tests {
     use super::*;
     use crate::emit::{commands, doc_of, squash, structs};
     use crate::test_support::{
-        catch_quietly, chapters_of_the_specification, counted, field, optional, registry,
-        result_command,
+        catch_quietly, chapters_of_the_specification, counted, field, in_the_registry_since,
+        optional, registry, result_command,
     };
     use std::collections::BTreeSet;
     use vulkan_registry::{EnumField, Handle};
@@ -983,18 +983,22 @@ mod tests {
             );
         }
         assert_eq!(aligning, BTreeSet::from([LISTED]));
+        let mut expected = BTreeSet::from([
+            "vkGetCudaModuleCacheNV",
+            "vkGetEncodedVideoSessionParametersKHR",
+            "vkGetGpaSessionResultsAMD",
+            "vkGetPipelineBinaryDataKHR",
+            "vkGetPipelineCacheData",
+            "vkGetShaderBinaryDataEXT",
+            "vkGetShaderInfoAMD",
+            "vkGetValidationCacheDataEXT",
+        ]);
+        expected.extend(in_the_registry_since(&[(
+            371,
+            "vkGetApplicationDriverStateDataNV",
+        )]));
         assert_eq!(
-            allocating,
-            BTreeSet::from([
-                "vkGetCudaModuleCacheNV",
-                "vkGetEncodedVideoSessionParametersKHR",
-                "vkGetGpaSessionResultsAMD",
-                "vkGetPipelineBinaryDataKHR",
-                "vkGetPipelineCacheData",
-                "vkGetShaderBinaryDataEXT",
-                "vkGetShaderInfoAMD",
-                "vkGetValidationCacheDataEXT",
-            ]),
+            allocating, expected,
             "the wrappers that allocate the bytes a command writes: the valid usage of each of \
              these commands was read for an alignment of the buffer, and the commands that \
              require one are listed in ALIGNED_OUTPUTS"
