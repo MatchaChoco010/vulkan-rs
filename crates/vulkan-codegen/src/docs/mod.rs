@@ -2215,7 +2215,7 @@ mod tests {
     }
 
     #[test]
-    fn the_descriptions_refer_to_two_anchors_without_a_title_and_the_dump_has_their_pages() {
+    fn the_descriptions_refer_to_the_listed_anchors_without_a_title_and_the_dump_has_their_pages() {
         let docs = Docs::get();
         let mut texts = Vec::new();
         for page in &docs.pages {
@@ -2247,18 +2247,46 @@ mod tests {
                 }
             }
         }
-        assert_eq!(
-            untitled,
-            [
+        let samplers = "chapters/samplers.adoc";
+        let encode = "chapters/videocoding.adoc";
+        let downsampled = "VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV::VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY";
+        let expected = [
+            vec![
                 (
-                    "VkPhysicalDeviceLimits::maxSamplerLodBias",
-                    "samplers-mipLodBias"
+                    "VkPhysicalDeviceLimits::maxSamplerLodBias".to_string(),
+                    "samplers-mipLodBias",
+                    samplers,
                 ),
                 (
-                    "VkPhysicalDeviceLimits::maxSamplerAnisotropy",
-                    "samplers-maxAnisotropy"
+                    "VkPhysicalDeviceLimits::maxSamplerAnisotropy".to_string(),
+                    "samplers-maxAnisotropy",
+                    samplers,
                 ),
             ],
+            crate::test_support::in_the_registry_since(&[(
+                371,
+                [
+                    (
+                        format!("{downsampled}_ENCODE_INPUT_MARGIN_READ_BIT_NV"),
+                        "encode-picture-edge-replication",
+                        encode,
+                    ),
+                    (
+                        format!("{downsampled}_DOWNSAMPLED_MARGIN_READ_BIT_NV"),
+                        "encode-picture-edge-replication",
+                        encode,
+                    ),
+                ],
+            )])
+            .concat(),
+        ]
+        .concat();
+        assert_eq!(
+            untitled,
+            expected
+                .iter()
+                .map(|(place, anchor, _)| (place.as_str(), *anchor))
+                .collect::<Vec<_>>(),
             "the cross-references that become links, with the name of their anchor as the text"
         );
         assert_eq!(
@@ -2267,16 +2295,19 @@ mod tests {
                 (363, (1662, 103)),
                 (369, (1691, 103)),
                 (370, (1693, 96)),
+                (371, (1722, 99)),
             ]),
             "the cross-references that become their text, or the title of their anchor"
         );
-        for (_, anchor) in untitled {
-            assert_eq!(
-                docs.anchors.get(anchor).map(String::as_str),
-                Some("chapters/samplers.adoc")
-            );
+        for (_, anchor, page) in &expected {
+            assert_eq!(docs.anchors.get(*anchor).map(String::as_str), Some(*page));
         }
-        assert_eq!(docs.anchors.len(), 12 + 2, "with the links of the registry");
+        let anchors = crate::test_support::as_of_the_registry(&[(363, 2), (371, 3)]);
+        assert_eq!(
+            docs.anchors.len(),
+            12 + anchors,
+            "with the links of the registry"
+        );
     }
 
     #[test]

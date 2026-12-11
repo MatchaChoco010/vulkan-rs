@@ -4304,22 +4304,34 @@ fn generated_documentation_matches_the_specification() {
         "exactly these values are documented with a list item from outside the reference page of their type, which has no item for them. An item out there can be about one use of a value, so read the item before listing a value here"
     );
     let untitled = |page: &str, anchor: &str| (page.to_string(), anchor.to_string());
+    let mut untitled_references = BTreeSet::from([
+        untitled("Required_Limits", "VK_EXT_descriptor_buffer"),
+        untitled("Required_Limits", "VK_KHR_device_fault"),
+        untitled("VkPhysicalDeviceLimits", "samplers-maxAnisotropy"),
+        untitled("VkPhysicalDeviceLimits", "samplers-mipLodBias"),
+    ]);
+    let mut untitled_anchors = Vec::new();
+    if vk::HEADER_VERSION >= 371 {
+        let downsampled = "VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV";
+        untitled_references.insert(untitled(downsampled, "encode-picture-edge-replication"));
+        untitled_anchors.extend([
+            "VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::ENCODE_INPUT_MARGIN_READ: encode-picture-edge-replication",
+            "VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::DOWNSAMPLED_MARGIN_READ: encode-picture-edge-replication",
+            "VideoEncodeDownsampledPicturesCapabilityFlagsNV::ENCODE_INPUT_MARGIN_READ: encode-picture-edge-replication",
+            "VideoEncodeDownsampledPicturesCapabilityFlagsNV::DOWNSAMPLED_MARGIN_READ: encode-picture-edge-replication",
+        ]);
+    }
+    untitled_anchors.extend([
+        "PhysicalDeviceLimits::max_sampler_lod_bias: samplers-mipLodBias",
+        "PhysicalDeviceLimits::max_sampler_anisotropy: samplers-maxAnisotropy",
+    ]);
     assert_eq!(
         spec.every_untitled_reference(),
-        BTreeSet::from([
-            untitled("Required_Limits", "VK_EXT_descriptor_buffer"),
-            untitled("Required_Limits", "VK_KHR_device_fault"),
-            untitled("VkPhysicalDeviceLimits", "samplers-maxAnisotropy"),
-            untitled("VkPhysicalDeviceLimits", "samplers-mipLodBias"),
-        ]),
-        "the cross-references without a text to an anchor that the sources give no title, in all the reference pages and tables and in the descriptions of values outside the reference pages. The two of `VkPhysicalDeviceLimits` are in the descriptions of members. The two of `Required_Limits` are in a table of required limits that describes no item of the bindings, and name the appendix of an extension, whose title is generated when the specification is built"
+        untitled_references,
+        "the cross-references without a text to an anchor that the sources give no title, in all the reference pages and tables and in the descriptions of values outside the reference pages. The two of `VkPhysicalDeviceLimits` are in the descriptions of members, and so are those of `VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV`, from Vulkan-Headers 1.4.371. The two of `Required_Limits` are in a table of required limits that describes no item of the bindings, and name the appendix of an extension, whose title is generated when the specification is built"
     );
     assert_eq!(
-        checker.untitled_anchors,
-        [
-            "PhysicalDeviceLimits::max_sampler_lod_bias: samplers-mipLodBias",
-            "PhysicalDeviceLimits::max_sampler_anisotropy: samplers-maxAnisotropy",
-        ],
+        checker.untitled_anchors, untitled_anchors,
         "the descriptions that link such an anchor"
     );
     assert_eq!(
