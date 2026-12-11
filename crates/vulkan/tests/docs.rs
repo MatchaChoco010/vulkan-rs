@@ -4178,9 +4178,13 @@ fn generated_documentation_matches_the_specification() {
     let mut checker = Checker::default();
 
     let directory = root.join("crates/vulkan/src/vk/generated");
+    let mut paths = fs::read_dir(&directory)
+        .expect("read the generated sources")
+        .map(|entry| entry.expect("directory entry").path())
+        .collect::<Vec<_>>();
+    paths.sort();
     let mut files = Vec::new();
-    for entry in fs::read_dir(&directory).expect("read the generated sources") {
-        let path = entry.expect("directory entry").path();
+    for path in paths {
         let source = fs::read_to_string(&path).expect("read a generated source");
         let file = syn::parse_file(&source).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         files.push(file);
