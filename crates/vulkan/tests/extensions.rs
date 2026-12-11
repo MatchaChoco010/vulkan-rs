@@ -477,15 +477,15 @@ fn generated_extension_sets_meet_and_miss_dependencies() {
     );
     let strategy = monotonic_case();
     let mut outcomes = Outcomes::default();
-    for _ in 0..32 {
+    for _ in 0..128 {
         let (enabled, added, minor) = strategy.new_tree(&mut runner).unwrap().current();
         check_monotonic(&enabled, added, minor, &mut outcomes).unwrap();
     }
     assert!(
-        outcomes.met >= 1000
-            && outcomes.not_met >= 1000
-            && outcomes.met_by_the_added_extension >= 10
-            && outcomes.met_by_the_next_version >= 50,
+        outcomes.met >= 4000
+            && outcomes.not_met >= 4000
+            && outcomes.met_by_the_added_extension >= 20
+            && outcomes.met_by_the_next_version >= 200,
         "met {}, not met {}, met once an extension is added {}, met on the next version {}",
         outcomes.met,
         outcomes.not_met,
