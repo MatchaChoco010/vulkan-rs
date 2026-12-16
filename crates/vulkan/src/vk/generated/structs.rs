@@ -11684,9 +11684,9 @@ pub struct AccelerationStructureGeometryMicromapDataKHR<'a> {
     /// `data` is the device address to memory which contains the data for the micromap.
     pub data: DeviceAddress,
     /// `triangleArray` is the device address to memory containing the
-    /// [`VkMicromapTriangleKHR`](MicromapTriangleKHR) data
+    /// [`VkMicromapTriangleKHR`](MicromapTriangleKHR) data.
     pub triangle_array: DeviceAddress,
-    /// `triangleArrayStride` is the stride in bytes between each element of `triangleArray`
+    /// `triangleArrayStride` is the stride in bytes between each element of `triangleArray`.
     pub triangle_array_stride: DeviceSize,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -11848,7 +11848,7 @@ pub struct AccelerationStructureGeometryMotionTrianglesDataNV<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `vertexData` is a pointer to vertex data for this geometry at time 1.0
+    /// `vertexData` is a pointer to vertex data for this geometry at time 1.0.
     pub vertex_data: DeviceOrHostAddressConstKHR<'a>,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -12257,14 +12257,14 @@ pub struct AccelerationStructureInstanceKHR {
     pub bitfield1: u32,
     /// `accelerationStructureReference` is either:
     ///
-    /// - a device address containing the value obtained from
-    ///   [`vkGetAccelerationStructureDeviceAddressKHR`](crate::Device::get_acceleration_structure_device_address_khr)
-    ///   or
+    /// - a device address containing the acceleration structure device address or the value
+    ///   obtained from
     ///   [`vkGetAccelerationStructureHandleNV`](crate::Device::get_acceleration_structure_handle_nv)
     ///   for a bottom level acceleration structure (used by device operations which reference
     ///   acceleration structures) or,
     /// - a device address containing a bottom level cluster acceleration structure built using
     ///   [`vkCmdBuildClusterAccelerationStructureIndirectNV`](crate::Device::cmd_build_cluster_acceleration_structure_indirect_nv)
+    /// - a device address of a mid level acceleration structure
     /// - a [`VkAccelerationStructureKHR`](AccelerationStructureKHR) object (used by host operations
     ///   which reference acceleration structures).
     pub acceleration_structure_reference: u64,
@@ -12362,9 +12362,8 @@ pub struct AccelerationStructureMatrixMotionInstanceNV {
     pub bitfield1: u32,
     /// `accelerationStructureReference` is either:
     ///
-    /// - a device address containing the value obtained from
-    ///   [`vkGetAccelerationStructureDeviceAddressKHR`](crate::Device::get_acceleration_structure_device_address_khr)
-    ///   or
+    /// - a device address containing the acceleration structure device address or the value
+    ///   obtained from
     ///   [`vkGetAccelerationStructureHandleNV`](crate::Device::get_acceleration_structure_handle_nv)
     ///   (used by device operations which reference acceleration structures) or,
     /// - a [`VkAccelerationStructureKHR`](AccelerationStructureKHR) object (used by host operations
@@ -12719,9 +12718,8 @@ pub struct AccelerationStructureSRTMotionInstanceNV {
     pub bitfield1: u32,
     /// `accelerationStructureReference` is either:
     ///
-    /// - a device address containing the value obtained from
-    ///   [`vkGetAccelerationStructureDeviceAddressKHR`](crate::Device::get_acceleration_structure_device_address_khr)
-    ///   or
+    /// - a device address containing the acceleration structure device address or the value
+    ///   obtained from
     ///   [`vkGetAccelerationStructureHandleNV`](crate::Device::get_acceleration_structure_handle_nv)
     ///   (used by device operations which reference acceleration structures) or,
     /// - a [`VkAccelerationStructureKHR`](AccelerationStructureKHR) object (used by host operations
@@ -13278,15 +13276,15 @@ pub struct AccelerationStructureTrianglesOpacityMicromapKHR<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `indexType` is the type of triangle indices used when indexing this micromap
+    /// `indexType` is the type of triangle indices used when indexing this micromap.
     pub index_type: IndexType,
-    /// `indexBuffer` is the address containing the triangle indices
+    /// `indexBuffer` is the address containing the triangle indices.
     pub index_buffer: DeviceAddress,
-    /// `indexStride` is the byte stride between triangle indices
+    /// `indexStride` is the byte stride between triangle indices.
     pub index_stride: DeviceSize,
-    /// `baseTriangle` is the base value added to the non-negative triangle indices
+    /// `baseTriangle` is the base value added to the non-negative triangle indices.
     pub base_triangle: u32,
-    /// `micromap` is the handle to the micromap object to include in this geometry
+    /// `micromap` is the handle to the micromap object to include in this geometry.
     pub micromap: AccelerationStructureKHR,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -13368,7 +13366,7 @@ pub struct AccelerationStructureVersionInfoKHR<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `pVersionData` is a pointer to the version header of an acceleration structure as defined in
-    /// [`vkCmdCopyAccelerationStructureToMemoryKHR`](crate::Device::cmd_copy_acceleration_structure_to_memory_khr)
+    /// [`vkCmdCopyAccelerationStructureToMemoryKHR`](crate::Device::cmd_copy_acceleration_structure_to_memory_khr).
     pub p_version_data: *const u8,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -13576,7 +13574,7 @@ unsafe impl TaggedStructure for AcquireProfilingLockInfoKHR<'_> {
 #[derive(Copy, Clone)]
 #[cfg_attr(feature = "debug", derive(Debug))]
 pub struct AllocationCallbacks<'a> {
-    /// `pUserData` is NULL or an application-defined user data pointer to be interpreted by the
+    /// `pUserData` is `NULL` or an application-defined user data pointer to be interpreted by the
     /// implementation of the callbacks. When any of the callbacks in `VkAllocationCallbacks` are
     /// called, the Vulkan implementation will pass this value as the first parameter to the
     /// callback. This value can vary each time an allocator is passed into a command, even when the
@@ -14010,7 +14008,7 @@ pub struct AndroidHardwareBufferFormatResolvePropertiesANDROID<'a> {
     /// [`VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT`](FormatFeatureFlagBits::COLOR_ATTACHMENT) in
     /// [`VkFormatProperties`](FormatProperties)::`optimalTilingFeatures` as returned by
     /// [`vkGetPhysicalDeviceFormatProperties`](crate::Instance::get_physical_device_format_properties)
-    /// with `format` equal to `colorAttachmentFormat` If external format resolves are not
+    /// with `format` equal to `colorAttachmentFormat`. If external format resolves are not
     /// supported, this value will be [`VK_FORMAT_UNDEFINED`](Format::UNDEFINED).
     pub color_attachment_format: Format,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -14075,7 +14073,7 @@ pub struct AndroidHardwareBufferPropertiesANDROID<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `allocationSize` is the size of the external memory
+    /// `allocationSize` is the size of the external memory.
     pub allocation_size: DeviceSize,
     /// `memoryTypeBits` is a bitmask containing one bit set for every memory type which the
     /// specified Android hardware buffer can be imported as.
@@ -15113,7 +15111,7 @@ pub type AttachmentReferenceStencilLayoutKHR<'a> = AttachmentReferenceStencilLay
 pub struct AttachmentSampleCountInfoAMD<'a> {
     /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
-    /// `pNext` is `NULL` or a pointer to a structure extending this structure
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `colorAttachmentCount` is the number of color attachments specified in a render pass
     /// instance.
@@ -15763,7 +15761,7 @@ pub struct BindDescriptorBufferEmbeddedSamplersInfoEXT<'a> {
     /// `layout` is a [`VkPipelineLayout`](PipelineLayout) object used to program the bindings. If
     /// the `dynamicPipelineLayout` feature is enabled, `layout` can be `VK_NULL_HANDLE` and the
     /// layout must be specified by chaining
-    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`
+    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`.
     pub layout: PipelineLayout,
     /// `set` is the number of the set to be bound.
     pub set: u32,
@@ -15840,7 +15838,7 @@ pub struct BindDescriptorSetsInfo<'a> {
     /// `layout` is a [`VkPipelineLayout`](PipelineLayout) object used to program the bindings. If
     /// the `dynamicPipelineLayout` feature is enabled, `layout` can be `VK_NULL_HANDLE` and the
     /// layout must be specified by chaining the
-    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`
+    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`.
     pub layout: PipelineLayout,
     /// `firstSet` is the set number of the first descriptor set to be bound.
     pub first_set: u32,
@@ -15923,29 +15921,18 @@ impl<'a> BindDescriptorSetsInfo<'a> {
     /// Sets [`p_dynamic_offsets`](Self::p_dynamic_offsets) to the start of a slice of elements and
     /// [`dynamic_offset_count`](Self::dynamic_offset_count) to its length.
     ///
-    /// An empty slice stands for an array that is absent, which the registry allows for this
-    /// member: it sets [`p_dynamic_offsets`](Self::p_dynamic_offsets) to a null pointer and leaves
-    /// [`dynamic_offset_count`](Self::dynamic_offset_count) as it is. The exception is an empty
-    /// slice that takes an array away: if [`p_dynamic_offsets`](Self::p_dynamic_offsets) is not
-    /// null when the setter is called, the count is set to 0, whatever stored it.
+    /// An empty slice sets [`p_dynamic_offsets`](Self::p_dynamic_offsets) to a null pointer.
     ///
     /// # Panics
     ///
     /// Panics if the slice has more elements than `dynamicOffsetCount`, a `uint32_t`, can count.
     pub fn dynamic_offsets(mut self, value: &'a [u32]) -> Self {
-        if value.is_empty() {
-            if !self.p_dynamic_offsets.is_null() {
-                self.dynamic_offset_count = 0;
-            }
-            self.p_dynamic_offsets = core::ptr::null();
-        } else {
-            self.dynamic_offset_count = len_as_count(
-                value.len(),
-                "VkBindDescriptorSetsInfo::pDynamicOffsets",
-                "dynamicOffsetCount",
-            );
-            self.p_dynamic_offsets = value.as_ptr();
-        }
+        self.dynamic_offset_count = len_as_count(
+            value.len(),
+            "VkBindDescriptorSetsInfo::pDynamicOffsets",
+            "dynamicOffsetCount",
+        );
+        self.p_dynamic_offsets = ptr_or_null(value);
         self
     }
     /// Puts `next` at the head of the `pNext` chain of this structure.
@@ -16686,7 +16673,7 @@ pub struct BindSparseInfo<'a> {
     /// `waitSemaphoreCount` is the number of semaphores upon which to wait before executing the
     /// sparse binding operations for the batch.
     pub wait_semaphore_count: u32,
-    /// `pWaitSemaphores` is a pointer to an array of semaphores upon which to wait on before the
+    /// `pWaitSemaphores` is a pointer to an array of semaphores upon which to wait before the
     /// sparse binding operations for this batch begin execution. If semaphores to wait on are
     /// provided, they define a semaphore wait operation.
     pub p_wait_semaphores: *const Semaphore,
@@ -17520,12 +17507,12 @@ unsafe impl TaggedStructure for BufferCaptureDescriptorDataInfoEXT<'_> {
 pub struct BufferCollectionBufferCreateInfoFUCHSIA<'a> {
     /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
-    /// `pNext` is `NULL` or a pointer to a structure extending this structure
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `collection` is the [`VkBufferCollectionFUCHSIA`](BufferCollectionFUCHSIA) handle
+    /// `collection` is the [`VkBufferCollectionFUCHSIA`](BufferCollectionFUCHSIA) handle.
     pub collection: BufferCollectionFUCHSIA,
     /// `index` is the index of the buffer in the buffer collection from which the memory will be
-    /// imported
+    /// imported.
     pub index: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -17750,12 +17737,12 @@ unsafe impl TaggedStructure for BufferCollectionCreateInfoFUCHSIA<'_> {
 pub struct BufferCollectionImageCreateInfoFUCHSIA<'a> {
     /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
-    /// `pNext` is `NULL` or a pointer to a structure extending this structure
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `collection` is the [`VkBufferCollectionFUCHSIA`](BufferCollectionFUCHSIA) handle
+    /// `collection` is the [`VkBufferCollectionFUCHSIA`](BufferCollectionFUCHSIA) handle.
     pub collection: BufferCollectionFUCHSIA,
     /// `index` is the index of the buffer in the buffer collection from which the memory will be
-    /// imported
+    /// imported.
     pub index: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -18298,8 +18285,8 @@ pub struct BufferDeviceAddressAlignmentAllocateInfoVALVE<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `alignment` is the minimum alignment that implementation must allocate for any buffer device
-    /// addresses.
+    /// `alignment` is the minimum alignment that the implementation must allocate for any buffer
+    /// device addresses.
     pub alignment: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -19197,7 +19184,7 @@ pub struct BuildPartitionedAccelerationStructureIndirectCommandNV {
     /// [`VkPartitionedAccelerationStructureOpTypeNV`](PartitionedAccelerationStructureOpTypeNV)
     /// describing the type of operation.
     pub op_type: PartitionedAccelerationStructureOpTypeNV,
-    /// `argCount` the number of structures in `argData` array.
+    /// `argCount` is the number of structures in `argData` array.
     pub arg_count: u32,
     /// `argData` is an array of [`VkStridedDeviceAddressNV`](StridedDeviceAddressNV) structures
     /// containing the write or update data for instances and partitions in the PTLAS. The structure
@@ -19597,7 +19584,7 @@ pub union ClearColorValue {
     /// type that is signed integer (`SINT`). Signed integer values are converted to the format of
     /// the image by casting to the smaller type (with negative 32-bit values mapping to negative
     /// values in the smaller type). If the integer clear value is not representable in the target
-    /// type (e.g. would overflow in conversion to that type), the clear value is undefined.
+    /// type (e.g. would overflow in conversion to that type), the clear value is poison:.
     pub int32: [i32; 4],
     /// `uint32` are the color clear values when the format of the image or attachment has a numeric
     /// type that is unsigned integer (`UINT`). Unsigned integer values are converted to the format
@@ -20241,10 +20228,10 @@ pub struct ClusterAccelerationStructureClustersBottomLevelInputNV<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `maxTotalClusterCount` is the total number of clusters acceleration structures that will be
+    /// `maxTotalClusterCount` is the total number of cluster acceleration structures that will be
     /// built or moved across all input arguments.
     pub max_total_cluster_count: u32,
-    /// `maxClusterCountPerAccelerationStructure` is the maximum number of clusters acceleration
+    /// `maxClusterCountPerAccelerationStructure` is the maximum number of cluster acceleration
     /// structures that will be built or moved per input argument.
     pub max_cluster_count_per_acceleration_structure: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -20295,7 +20282,7 @@ unsafe impl TaggedStructure for ClusterAccelerationStructureClustersBottomLevelI
         StructureType::CLUSTER_ACCELERATION_STRUCTURE_CLUSTERS_BOTTOM_LEVEL_INPUT_NV;
 }
 
-/// Structure describing parameters for building for moving an acceleration structure.
+/// Structure describing parameters for building or moving an acceleration structure.
 ///
 /// C structure
 /// [`VkClusterAccelerationStructureCommandsInfoNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkClusterAccelerationStructureCommandsInfoNV.html),
@@ -20310,7 +20297,7 @@ pub struct ClusterAccelerationStructureCommandsInfoNV<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `input` is
+    /// `input` is a
     /// [`VkClusterAccelerationStructureInputInfoNV`](ClusterAccelerationStructureInputInfoNV)
     /// structure describing the build or move parameters for the cluster acceleration structure.
     pub input: ClusterAccelerationStructureInputInfoNV<'a>,
@@ -21257,7 +21244,7 @@ pub struct ColorBlendEquationEXT {
     /// `dstAlphaBlendFactor` selects which blend factor is used to determine the destination factor
     /// D<sub>a</sub>.
     pub dst_alpha_blend_factor: BlendFactor,
-    /// `alphaBlendOp` selects which blend operation is use to calculate the alpha values to write
+    /// `alphaBlendOp` selects which blend operation is used to calculate the alpha values to write
     /// to the color attachment.
     pub alpha_blend_op: BlendOp,
 }
@@ -21791,7 +21778,7 @@ unsafe impl TaggedStructure for CommandBufferInheritanceRenderPassTransformInfoQ
 pub struct CommandBufferInheritanceRenderingInfo<'a> {
     /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
-    /// `pNext` is `NULL` or a pointer to a structure extending this structure
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `flags` is a bitmask of [`VkRenderingFlagBits`](RenderingFlagBits) used by the render pass
     /// instance.
@@ -22270,6 +22257,9 @@ unsafe impl TaggedStructure for ComputeOccupancyPriorityParametersNV<'_> {
 /// C structure
 /// [`VkComputePipelineCreateInfo`](https://docs.vulkan.org/refpages/latest/refpages/source/VkComputePipelineCreateInfo.html),
 /// provided by Vulkan 1.0.
+///
+/// Extends [`VkPipelineCreateInfoKHR`](PipelineCreateInfoKHR): their `push_next` accepts this
+/// structure.
 #[doc(alias = "VkComputePipelineCreateInfo")]
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -22656,13 +22646,14 @@ pub type ConformanceVersionKHR = ConformanceVersion;
 /// matrix.
 ///
 /// C structure
-/// [`VkConvertCooperativeVectorMatrixInfoNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkConvertCooperativeVectorMatrixInfoNV.html),
-/// provided by [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
-#[doc(alias = "VkConvertCooperativeVectorMatrixInfoNV")]
+/// [`VkConvertCooperativeVectorMatrixInfoEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkConvertCooperativeVectorMatrixInfoEXT.html),
+/// provided by [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME) or
+/// [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
+#[doc(alias = "VkConvertCooperativeVectorMatrixInfoEXT")]
 #[repr(C)]
 #[derive(Copy, Clone)]
 #[cfg_attr(feature = "debug", derive(Debug))]
-pub struct ConvertCooperativeVectorMatrixInfoNV<'a> {
+pub struct ConvertCooperativeVectorMatrixInfoEXT<'a> {
     /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
@@ -22685,26 +22676,26 @@ pub struct ConvertCooperativeVectorMatrixInfoNV<'a> {
     /// `numColumns` is the number of columns in the matrix.
     pub num_columns: u32,
     /// `srcLayout` is the layout of the source matrix.
-    pub src_layout: CooperativeVectorMatrixLayoutNV,
+    pub src_layout: CooperativeVectorMatrixLayoutEXT,
     /// `srcStride` is the number of bytes between a consecutive row or column (depending on
     /// `srcLayout`) of the source matrix, if it is row-major or column-major.
     pub src_stride: usize,
     /// `dstLayout` is the layout the matrix is converted to.
-    pub dst_layout: CooperativeVectorMatrixLayoutNV,
+    pub dst_layout: CooperativeVectorMatrixLayoutEXT,
     /// `dstStride` is the number of bytes between a consecutive row or column (depending on
-    /// `dstLayout`) of destination matrix, if it is row-major or column-major.
+    /// `dstLayout`) of the destination matrix, if it is row-major or column-major.
     pub dst_stride: usize,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
 }
 
-unsafe impl Send for ConvertCooperativeVectorMatrixInfoNV<'_> {}
-unsafe impl Sync for ConvertCooperativeVectorMatrixInfoNV<'_> {}
+unsafe impl Send for ConvertCooperativeVectorMatrixInfoEXT<'_> {}
+unsafe impl Sync for ConvertCooperativeVectorMatrixInfoEXT<'_> {}
 
-impl Default for ConvertCooperativeVectorMatrixInfoNV<'_> {
+impl Default for ConvertCooperativeVectorMatrixInfoEXT<'_> {
     fn default() -> Self {
         Self {
-            s_type: StructureType::CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV,
+            s_type: StructureType::CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT,
             p_next: core::ptr::null(),
             src_size: 0,
             src_data: Default::default(),
@@ -22723,7 +22714,7 @@ impl Default for ConvertCooperativeVectorMatrixInfoNV<'_> {
     }
 }
 
-impl<'a> ConvertCooperativeVectorMatrixInfoNV<'a> {
+impl<'a> ConvertCooperativeVectorMatrixInfoEXT<'a> {
     /// Sets [`src_size`](Self::src_size).
     pub fn src_size(mut self, value: usize) -> Self {
         self.src_size = value;
@@ -22765,7 +22756,7 @@ impl<'a> ConvertCooperativeVectorMatrixInfoNV<'a> {
         self
     }
     /// Sets [`src_layout`](Self::src_layout).
-    pub fn src_layout(mut self, value: CooperativeVectorMatrixLayoutNV) -> Self {
+    pub fn src_layout(mut self, value: CooperativeVectorMatrixLayoutEXT) -> Self {
         self.src_layout = value;
         self
     }
@@ -22775,7 +22766,7 @@ impl<'a> ConvertCooperativeVectorMatrixInfoNV<'a> {
         self
     }
     /// Sets [`dst_layout`](Self::dst_layout).
-    pub fn dst_layout(mut self, value: CooperativeVectorMatrixLayoutNV) -> Self {
+    pub fn dst_layout(mut self, value: CooperativeVectorMatrixLayoutEXT) -> Self {
         self.dst_layout = value;
         self
     }
@@ -22796,9 +22787,14 @@ impl<'a> ConvertCooperativeVectorMatrixInfoNV<'a> {
     }
 }
 
-unsafe impl TaggedStructure for ConvertCooperativeVectorMatrixInfoNV<'_> {
-    const STRUCTURE_TYPE: StructureType = StructureType::CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV;
+unsafe impl TaggedStructure for ConvertCooperativeVectorMatrixInfoEXT<'_> {
+    const STRUCTURE_TYPE: StructureType = StructureType::CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT;
 }
+
+/// Alias of [`ConvertCooperativeVectorMatrixInfoEXT`], the C name
+/// `VkConvertCooperativeVectorMatrixInfoNV`.
+#[doc(alias = "VkConvertCooperativeVectorMatrixInfoNV")]
+pub type ConvertCooperativeVectorMatrixInfoNV<'a> = ConvertCooperativeVectorMatrixInfoEXT<'a>;
 
 /// Structure specifying cooperative matrix properties.
 ///
@@ -23294,13 +23290,14 @@ unsafe impl TaggedStructure for CooperativeMatrixPropertiesNV<'_> {
 /// Structure specifying cooperative vector properties.
 ///
 /// C structure
-/// [`VkCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkCooperativeVectorPropertiesNV.html),
-/// provided by [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
-#[doc(alias = "VkCooperativeVectorPropertiesNV")]
+/// [`VkCooperativeVectorPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkCooperativeVectorPropertiesEXT.html),
+/// provided by [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME) or
+/// [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
+#[doc(alias = "VkCooperativeVectorPropertiesEXT")]
 #[repr(C)]
 #[derive(Copy, Clone)]
 #[cfg_attr(feature = "debug", derive(Debug))]
-pub struct CooperativeVectorPropertiesNV<'a> {
+pub struct CooperativeVectorPropertiesEXT<'a> {
     /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
@@ -23311,29 +23308,31 @@ pub struct CooperativeVectorPropertiesNV<'a> {
     /// `inputInterpretation` is the value of `InputInterpretation`, of type
     /// [`VkComponentTypeKHR`](ComponentTypeKHR).
     pub input_interpretation: ComponentTypeKHR,
-    /// `matrixInterpretation` is the value of `MatrixInterpretation`, of type
-    /// [`VkComponentTypeKHR`](ComponentTypeKHR).
+    /// `matrixInterpretation` is the `ComponentType` of the type of `Matrix`, of type
+    /// [`VkComponentTypeKHR`](ComponentTypeKHR). For the NV instructions, it is the value of
+    /// `MatrixInterpretation`.
     pub matrix_interpretation: ComponentTypeKHR,
-    /// `biasInterpretation` is the value of `BiasInterpretation`, of type
-    /// [`VkComponentTypeKHR`](ComponentTypeKHR).
+    /// `biasInterpretation` is a [`VkComponentTypeKHR`](ComponentTypeKHR) value. For
+    /// `OpCooperativeVectorMatrixMulAddEXT`, it identifies the component type of `Bias`. For the NV
+    /// instructions, it is the value of `BiasInterpretation`.
     pub bias_interpretation: ComponentTypeKHR,
     /// `resultType` is the component type of `Result` `Type`, of type
     /// [`VkComponentTypeKHR`](ComponentTypeKHR).
     pub result_type: ComponentTypeKHR,
-    /// `transpose` is a boolean indicating whether opaque layout matrices with this combination of
-    /// input and output types supports transposition.
+    /// `transpose` is a boolean indicating whether transposition of optimal layout matrices is
+    /// supported for this property entry.
     pub transpose: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
 }
 
-unsafe impl Send for CooperativeVectorPropertiesNV<'_> {}
-unsafe impl Sync for CooperativeVectorPropertiesNV<'_> {}
+unsafe impl Send for CooperativeVectorPropertiesEXT<'_> {}
+unsafe impl Sync for CooperativeVectorPropertiesEXT<'_> {}
 
-impl Default for CooperativeVectorPropertiesNV<'_> {
+impl Default for CooperativeVectorPropertiesEXT<'_> {
     fn default() -> Self {
         Self {
-            s_type: StructureType::COOPERATIVE_VECTOR_PROPERTIES_NV,
+            s_type: StructureType::COOPERATIVE_VECTOR_PROPERTIES_EXT,
             p_next: core::ptr::null_mut(),
             input_type: Default::default(),
             input_interpretation: Default::default(),
@@ -23346,7 +23345,7 @@ impl Default for CooperativeVectorPropertiesNV<'_> {
     }
 }
 
-impl<'a> CooperativeVectorPropertiesNV<'a> {
+impl<'a> CooperativeVectorPropertiesEXT<'a> {
     /// Sets [`input_type`](Self::input_type).
     pub fn input_type(mut self, value: ComponentTypeKHR) -> Self {
         self.input_type = value;
@@ -23389,9 +23388,13 @@ impl<'a> CooperativeVectorPropertiesNV<'a> {
     }
 }
 
-unsafe impl TaggedStructure for CooperativeVectorPropertiesNV<'_> {
-    const STRUCTURE_TYPE: StructureType = StructureType::COOPERATIVE_VECTOR_PROPERTIES_NV;
+unsafe impl TaggedStructure for CooperativeVectorPropertiesEXT<'_> {
+    const STRUCTURE_TYPE: StructureType = StructureType::COOPERATIVE_VECTOR_PROPERTIES_EXT;
 }
+
+/// Alias of [`CooperativeVectorPropertiesEXT`], the C name `VkCooperativeVectorPropertiesNV`.
+#[doc(alias = "VkCooperativeVectorPropertiesNV")]
+pub type CooperativeVectorPropertiesNV<'a> = CooperativeVectorPropertiesEXT<'a>;
 
 /// Parameters for copying an acceleration structure.
 ///
@@ -23954,7 +23957,7 @@ pub struct CopyDeviceMemoryImageInfoKHR<'a> {
     pub region_count: u32,
     /// `pRegions` is a pointer to an array of
     /// [`VkDeviceMemoryImageCopyKHR`](DeviceMemoryImageCopyKHR) structures describing individual
-    /// copy operations between two memory ranges.
+    /// copy operations between an image and a memory range.
     pub p_regions: *const DeviceMemoryImageCopyKHR<'a>,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -24772,7 +24775,7 @@ pub struct CopyMemoryToImageIndirectCommandKHR {
     pub buffer_image_height: u32,
     /// `imageSubresource` is a [`VkImageSubresourceLayers`](ImageSubresourceLayers) structure used
     /// to specify the specific image subresources of the image used for the destination image data,
-    /// which must match the value specified in corresponding index of the
+    /// which must match the value specified in the corresponding index of the
     /// `pCopyMemoryToImageIndirectInfo->pImageSubresources` array of
     /// [`vkCmdCopyMemoryToImageIndirectKHR`](crate::Device::cmd_copy_memory_to_image_indirect_khr)
     /// during command recording.
@@ -25215,9 +25218,9 @@ pub struct CopyMicromapToMemoryInfoEXT<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `src` is the source micromap for the copy
+    /// `src` is the source micromap for the copy.
     pub src: MicromapEXT,
-    /// `dst` is the device or host address of memory which is the target for the copy
+    /// `dst` is the device or host address of memory which is the target for the copy.
     pub dst: DeviceOrHostAddressKHR<'a>,
     /// `mode` is a [`VkCopyMicromapModeEXT`](CopyMicromapModeEXT) value specifying additional
     /// operations to perform during the copy.
@@ -25274,7 +25277,7 @@ unsafe impl TaggedStructure for CopyMicromapToMemoryInfoEXT<'_> {
     const STRUCTURE_TYPE: StructureType = StructureType::COPY_MICROMAP_TO_MEMORY_INFO_EXT;
 }
 
-/// Structure specifying an tensor copy operation.
+/// Structure specifying a tensor copy operation.
 ///
 /// C structure
 /// [`VkCopyTensorInfoARM`](https://docs.vulkan.org/refpages/latest/refpages/source/VkCopyTensorInfoARM.html),
@@ -25286,7 +25289,7 @@ unsafe impl TaggedStructure for CopyMicromapToMemoryInfoEXT<'_> {
 pub struct CopyTensorInfoARM<'a> {
     /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
-    /// `pNext` is NULL or a pointer to a structure extending this structure.
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `srcTensor` is the source tensor.
     pub src_tensor: TensorARM,
@@ -25941,7 +25944,7 @@ pub struct CudaModuleCreateInfoNV<'a> {
     pub p_next: *const c_void,
     /// `dataSize` is the length of the `pData` array.
     pub data_size: usize,
-    /// `pData` is a pointer to CUDA code
+    /// `pData` is a pointer to CUDA code.
     pub p_data: *const c_void,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -27042,7 +27045,7 @@ pub struct DataGraphPipelineOpticalFlowCreateInfoARM<'a> {
     /// OutputHeight = ⌈ `height` / OutputGridHeight ⌉ where OutputGridWidth and OutputGridHeight
     /// are determined by `outputGridSize`.
     pub output_grid_size: DataGraphOpticalFlowGridSizeFlagsARM,
-    /// `hintGridSize` is one exactly bit of
+    /// `hintGridSize` is exactly one bit of
     /// [`VkDataGraphOpticalFlowGridSizeFlagsARM`](DataGraphOpticalFlowGridSizeFlagsARM) specifying
     /// the grid size of the hint flow vector map to be bound to this optical flow pipeline. The
     /// size of the hint maps is a function of the input image dimensions and `hintGridSize` and is
@@ -27145,7 +27148,7 @@ unsafe impl TaggedStructure for DataGraphPipelineOpticalFlowCreateInfoARM<'_> {
         StructureType::DATA_GRAPH_PIPELINE_OPTICAL_FLOW_CREATE_INFO_ARM;
 }
 
-/// Structure specifying parameters of a optical flow vector calculation.
+/// Structure specifying parameters of an optical flow vector calculation.
 ///
 /// C structure
 /// [`VkDataGraphPipelineOpticalFlowDispatchInfoARM`](https://docs.vulkan.org/refpages/latest/refpages/source/VkDataGraphPipelineOpticalFlowDispatchInfoARM.html),
@@ -27339,7 +27342,7 @@ pub struct DataGraphPipelineResourceInfoARM<'a> {
     /// `binding` is the binding number of the resource being described.
     pub binding: u32,
     /// `arrayElement` is the element in the resource array if `descriptorSet` and `binding`
-    /// identifies an array of resources or `0` otherwise.
+    /// identify an array of resources or `0` otherwise.
     pub array_element: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -28385,7 +28388,7 @@ pub struct DebugMarkerObjectTagInfoEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `objectType` is a [`VkDebugReportObjectTypeEXT`](DebugReportObjectTypeEXT) specifying the
-    /// type of the object to be named.
+    /// type of the object to be tagged.
     pub object_type: DebugReportObjectTypeEXT,
     /// `object` is the object to be tagged.
     pub object: u64,
@@ -28486,7 +28489,7 @@ pub struct DebugReportCallbackCreateInfoEXT<'a> {
     pub flags: DebugReportFlagsEXT,
     /// `pfnCallback` is the application callback function to call.
     pub pfn_callback: PFN_vkDebugReportCallbackEXT,
-    /// `pUserData` is NULL or an application-defined user data pointer to be passed to the
+    /// `pUserData` is `NULL` or an application-defined user data pointer to be passed to the
     /// callback.
     pub p_user_data: *mut c_void,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -28635,7 +28638,7 @@ pub struct DebugUtilsMessengerCallbackDataEXT<'a> {
     /// [`VK_DEBUG_UTILS_MESSAGE_TYPE_DEVICE_ADDRESS_BINDING_BIT_EXT`](DebugUtilsMessageTypeFlagBitsEXT::DEVICE_ADDRESS_BINDING),
     /// or a null-terminated UTF-8 string detailing the trigger conditions. If the message
     /// corresponds to a validation layer message, then this will contain the main message with the
-    /// specification text and link.
+    /// Specification text and link.
     pub p_message: *const c_char,
     /// `queueLabelCount` is a count of items contained in the `pQueueLabels` array.
     pub queue_label_count: u32,
@@ -28837,7 +28840,7 @@ pub struct DebugUtilsMessengerCreateInfoEXT<'a> {
     pub message_type: DebugUtilsMessageTypeFlagsEXT,
     /// `pfnUserCallback` is the application callback function to call.
     pub pfn_user_callback: PFN_vkDebugUtilsMessengerCallbackEXT,
-    /// `pUserData` is NULL or an application-defined user data pointer to be passed to the
+    /// `pUserData` is `NULL` or an application-defined user data pointer to be passed to the
     /// callback.
     pub p_user_data: *mut c_void,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -28997,7 +29000,7 @@ pub struct DebugUtilsObjectTagInfoEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `objectType` is a [`VkObjectType`](ObjectType) specifying the type of the object to be
-    /// named.
+    /// tagged.
     pub object_type: ObjectType,
     /// `objectHandle` is the object to be tagged.
     pub object_handle: u64,
@@ -30511,24 +30514,24 @@ pub union DescriptorMappingSourceDataEXT<'a> {
     pub constant_offset: DescriptorMappingSourceConstantOffsetEXT<'a>,
     /// `pushIndex` is a
     /// [`VkDescriptorMappingSourcePushIndexEXT`](DescriptorMappingSourcePushIndexEXT) structure
-    /// specifying the mapping for resources at an index into a heap source from push data.
+    /// specifying the mapping for resources at an index into a heap sourced from push data.
     pub push_index: DescriptorMappingSourcePushIndexEXT<'a>,
     /// `indirectIndex` is a
     /// [`VkDescriptorMappingSourceIndirectIndexEXT`](DescriptorMappingSourceIndirectIndexEXT)
-    /// structure specifying the mapping for resources at an index into a heap source from an
+    /// structure specifying the mapping for resources at an index into a heap sourced from an
     /// address in push data.
     pub indirect_index: DescriptorMappingSourceIndirectIndexEXT<'a>,
     /// `indirectIndexArray` is a
     /// [`VkDescriptorMappingSourceIndirectIndexArrayEXT`](DescriptorMappingSourceIndirectIndexArrayEXT)
-    /// structure specifying the mapping for resources to an array of indices into a heap source
+    /// structure specifying the mapping for resources to an array of indices into a heap sourced
     /// from an address in push data.
     pub indirect_index_array: DescriptorMappingSourceIndirectIndexArrayEXT<'a>,
     /// `heapData` is a [`VkDescriptorMappingSourceHeapDataEXT`](DescriptorMappingSourceHeapDataEXT)
     /// structure specifying an offset into heap data for a uniform buffer to map to.
     pub heap_data: DescriptorMappingSourceHeapDataEXT,
-    /// `pushDataOffset` an offset into push data for a uniform buffer to map to.
+    /// `pushDataOffset` is an offset into push data for a uniform buffer to map to.
     pub push_data_offset: u32,
-    /// `pushAddressOffset` an offset into push data storing an address for a resource to map to.
+    /// `pushAddressOffset` is an offset into push data storing an address for a resource to map to.
     pub push_address_offset: u32,
     /// `indirectAddress` is a
     /// [`VkDescriptorMappingSourceIndirectAddressEXT`](DescriptorMappingSourceIndirectAddressEXT)
@@ -30537,12 +30540,13 @@ pub union DescriptorMappingSourceDataEXT<'a> {
     pub indirect_address: DescriptorMappingSourceIndirectAddressEXT,
     /// `shaderRecordIndex` is a
     /// [`VkDescriptorMappingSourceShaderRecordIndexEXT`](DescriptorMappingSourceShaderRecordIndexEXT)
-    /// structure specifying the mapping for resources at an index into a heap source from shader
+    /// structure specifying the mapping for resources at an index into a heap sourced from shader
     /// record data.
     pub shader_record_index: DescriptorMappingSourceShaderRecordIndexEXT<'a>,
-    /// `shaderRecordDataOffset` an offset into shader record data for a uniform buffer to map to.
+    /// `shaderRecordDataOffset` is an offset into shader record data for a uniform buffer to map
+    /// to.
     pub shader_record_data_offset: u32,
-    /// `shaderRecordAddressOffset` an offset into shader record data storing an address for a
+    /// `shaderRecordAddressOffset` is an offset into shader record data storing an address for a
     /// resource to map to.
     pub shader_record_address_offset: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -30741,7 +30745,7 @@ pub struct DescriptorMappingSourceIndirectIndexArrayEXT<'a> {
     /// `heapOffset` is a constant byte offset added to the heap address for the mapped resource or
     /// sampler.
     pub heap_offset: u32,
-    /// `pushOffset` is an offset into push data where an the indirect address will be.
+    /// `pushOffset` is an offset into push data where the indirect address will be.
     pub push_offset: u32,
     /// `addressOffset` is an index into the address in push data where an index into the heap for
     /// the mapped resource will be retrieved.
@@ -30858,7 +30862,7 @@ pub struct DescriptorMappingSourceIndirectIndexEXT<'a> {
     /// `heapOffset` is a constant byte offset added to the heap address for the mapped resource or
     /// sampler.
     pub heap_offset: u32,
-    /// `pushOffset` is an offset into push data where an the indirect address will be.
+    /// `pushOffset` is an offset into push data where the indirect address will be.
     pub push_offset: u32,
     /// `addressOffset` is an index into the address in push data where an index into the heap for
     /// the mapped resource will be retrieved.
@@ -31711,14 +31715,14 @@ pub struct DescriptorSetLayoutBinding<'a> {
     /// changed; updating a [`VK_DESCRIPTOR_TYPE_SAMPLER`](DescriptorType::SAMPLER) descriptor with
     /// immutable samplers is not allowed and updates to a
     /// [`VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER`](DescriptorType::COMBINED_IMAGE_SAMPLER)
-    /// descriptor with immutable samplers does not modify the samplers (the image views are
-    /// updated, but the sampler updates are ignored). If `pImmutableSamplers` is not `NULL`, then
-    /// it is a pointer to an array of sampler handles that will be copied into the set layout and
-    /// used for the corresponding binding. Only the sampler handles are copied; the sampler objects
-    /// must not be destroyed before the final use of the set layout and any descriptor pools and
-    /// sets created using it. If `pImmutableSamplers` is `NULL`, then the sampler slots are dynamic
-    /// and sampler handles must be bound into descriptor sets using this layout. If
-    /// `descriptorType` is not one of these descriptor types, then `pImmutableSamplers` is ignored.
+    /// descriptor with immutable samplers do not modify the samplers (the image views are updated,
+    /// but the sampler updates are ignored). If `pImmutableSamplers` is not `NULL`, then it is a
+    /// pointer to an array of sampler handles that will be copied into the set layout and used for
+    /// the corresponding binding. Only the sampler handles are copied; the sampler objects must not
+    /// be destroyed before the final use of the set layout and any descriptor pools and sets
+    /// created using it. If `pImmutableSamplers` is `NULL`, then the sampler slots are dynamic and
+    /// sampler handles must be bound into descriptor sets using this layout. If `descriptorType` is
+    /// not one of these descriptor types, then `pImmutableSamplers` is ignored.
     pub p_immutable_samplers: *const Sampler,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -32275,7 +32279,7 @@ pub struct DescriptorUpdateTemplateCreateInfo<'a> {
     /// [`VkDescriptorUpdateTemplateEntry`](DescriptorUpdateTemplateEntry) structures describing the
     /// descriptors to be updated by the descriptor update template.
     pub p_descriptor_update_entries: *const DescriptorUpdateTemplateEntry,
-    /// `templateType` Specifies the type of the descriptor update template. If set to
+    /// `templateType` specifies the type of the descriptor update template. If set to
     /// [`VK_DESCRIPTOR_UPDATE_TEMPLATE_TYPE_DESCRIPTOR_SET`](DescriptorUpdateTemplateType::DESCRIPTOR_SET)
     /// it can only be used to update descriptor sets with a fixed `descriptorSetLayout`. If set to
     /// [`VK_DESCRIPTOR_UPDATE_TEMPLATE_TYPE_PUSH_DESCRIPTORS`](DescriptorUpdateTemplateType::PUSH_DESCRIPTORS)
@@ -32894,7 +32898,7 @@ pub struct DeviceDeviceMemoryReportCreateInfoEXT<'a> {
     pub flags: DeviceMemoryReportFlagsEXT,
     /// `pfnUserCallback` is the application callback function to call.
     pub pfn_user_callback: PFN_vkDeviceMemoryReportCallbackEXT,
-    /// `pUserData` is NULL or an application-defined user data pointer to be passed to the
+    /// `pUserData` is `NULL` or an application-defined user data pointer to be passed to the
     /// callback.
     pub p_user_data: *mut c_void,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -33423,8 +33427,8 @@ pub struct DeviceFaultInfoKHR<'a> {
     /// information as to the type of fault and which additional fields have been populated by the
     /// driver provide further information.
     pub flags: DeviceFaultFlagsKHR,
-    /// `groupId`, which the specification describes under the name `groupID`: `groupID` is a
-    /// monotonically increasing value for associating multiple entries with a single fault.
+    /// `groupId` is a monotonically increasing value for associating multiple entries with a single
+    /// fault.
     pub group_id: u64,
     /// `description` is an array of [`VK_MAX_DESCRIPTION_SIZE`](MAX_DESCRIPTION_SIZE) `char`
     /// containing a null-terminated UTF-8 string which is a human readable description of the
@@ -33434,7 +33438,7 @@ pub struct DeviceFaultInfoKHR<'a> {
     /// providing details of the memory access which caused a fault.
     pub fault_address_info: DeviceFaultAddressInfoKHR,
     /// `instructionAddressInfo` is a [`VkDeviceFaultAddressInfoKHR`](DeviceFaultAddressInfoKHR)
-    /// structure providing details of the GPU instruction which cause a fault.
+    /// structure providing details of the GPU instruction which caused a fault.
     pub instruction_address_info: DeviceFaultAddressInfoKHR,
     /// `vendorInfo` is a [`VkDeviceFaultVendorInfoKHR`](DeviceFaultVendorInfoKHR) structure
     /// providing vendor specific fault information.
@@ -34979,7 +34983,7 @@ pub struct DeviceMemoryReportCallbackDataEXT<'a> {
     /// [`VK_DEVICE_MEMORY_REPORT_EVENT_TYPE_ALLOCATE_EXT`](DeviceMemoryReportEventTypeEXT::ALLOCATE),
     /// [`VK_DEVICE_MEMORY_REPORT_EVENT_TYPE_IMPORT_EXT`](DeviceMemoryReportEventTypeEXT::IMPORT) or
     /// [`VK_DEVICE_MEMORY_REPORT_EVENT_TYPE_ALLOCATION_FAILED_EXT`](DeviceMemoryReportEventTypeEXT::ALLOCATION_FAILED),
-    /// `size` is a valid [`VkDeviceSize`](DeviceSize) value. Otherwise, `size` is undefined.
+    /// `size` is a valid [`VkDeviceSize`](DeviceSize) value. Otherwise, `size` is poison.
     pub size: DeviceSize,
     /// `objectType` is a [`VkObjectType`](ObjectType) value specifying the type of the object
     /// associated with this device memory report event. If `type` is
@@ -34990,7 +34994,7 @@ pub struct DeviceMemoryReportCallbackDataEXT<'a> {
     /// or
     /// [`VK_DEVICE_MEMORY_REPORT_EVENT_TYPE_ALLOCATION_FAILED_EXT`](DeviceMemoryReportEventTypeEXT::ALLOCATION_FAILED),
     /// `objectType` is a valid [`VkObjectType`](ObjectType) enum. Otherwise, `objectType` is
-    /// undefined.
+    /// poison.
     pub object_type: ObjectType,
     /// `objectHandle` is the object this device memory report event is attributed to. If `type` is
     /// [`VK_DEVICE_MEMORY_REPORT_EVENT_TYPE_ALLOCATE_EXT`](DeviceMemoryReportEventTypeEXT::ALLOCATE),
@@ -34999,7 +35003,7 @@ pub struct DeviceMemoryReportCallbackDataEXT<'a> {
     /// [`VK_DEVICE_MEMORY_REPORT_EVENT_TYPE_UNIMPORT_EXT`](DeviceMemoryReportEventTypeEXT::UNIMPORT),
     /// `objectHandle` is a valid Vulkan handle of the type associated with `objectType` as defined
     /// in the `VkObjectType` and Vulkan Handle Relationship table. Otherwise, `objectHandle` is
-    /// undefined.
+    /// poison.
     pub object_handle: u64,
     /// `heapIndex` describes which memory heap this device memory allocation is made from. If
     /// `type` is
@@ -35008,7 +35012,7 @@ pub struct DeviceMemoryReportCallbackDataEXT<'a> {
     /// [`VK_DEVICE_MEMORY_REPORT_EVENT_TYPE_ALLOCATION_FAILED_EXT`](DeviceMemoryReportEventTypeEXT::ALLOCATION_FAILED),
     /// `heapIndex` corresponds to one of the valid heaps from the
     /// [`VkPhysicalDeviceMemoryProperties`](PhysicalDeviceMemoryProperties) structure. Otherwise,
-    /// `heapIndex` is undefined.
+    /// `heapIndex` is poison.
     pub heap_index: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -35154,7 +35158,7 @@ impl<'a> DeviceOrHostAddressConstAMDX<'a> {
 #[derive(Copy, Clone)]
 pub union DeviceOrHostAddressConstKHR<'a> {
     /// `deviceAddress` is a buffer device address as returned by the
-    /// [`vkGetBufferDeviceAddressKHR`](crate::Device::get_buffer_device_address_khr) command.
+    /// [`vkGetBufferDeviceAddress`](crate::Device::get_buffer_device_address) command.
     pub device_address: DeviceAddress,
     /// `hostAddress` is a const host memory address.
     pub host_address: *const c_void,
@@ -35206,7 +35210,7 @@ impl<'a> DeviceOrHostAddressConstKHR<'a> {
 #[derive(Copy, Clone)]
 pub union DeviceOrHostAddressKHR<'a> {
     /// `deviceAddress` is a buffer device address as returned by the
-    /// [`vkGetBufferDeviceAddressKHR`](crate::Device::get_buffer_device_address_khr) command.
+    /// [`vkGetBufferDeviceAddress`](crate::Device::get_buffer_device_address) command.
     pub device_address: DeviceAddress,
     /// `hostAddress` is a host memory address.
     pub host_address: *mut c_void,
@@ -35324,7 +35328,7 @@ pub struct DevicePrivateDataCreateInfo<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `privateDataSlotRequestCount` is the amount of slots to reserve.
+    /// `privateDataSlotRequestCount` is the number of slots to reserve.
     pub private_data_slot_request_count: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -35438,18 +35442,29 @@ impl<'a> DeviceQueueCreateInfo<'a> {
     /// Sets [`p_queue_priorities`](Self::p_queue_priorities) to the start of a slice of elements
     /// and [`queue_count`](Self::queue_count) to its length.
     ///
-    /// An empty slice sets [`p_queue_priorities`](Self::p_queue_priorities) to a null pointer.
+    /// An empty slice stands for an array that is absent, which the registry allows for this
+    /// member: it sets [`p_queue_priorities`](Self::p_queue_priorities) to a null pointer and
+    /// leaves [`queue_count`](Self::queue_count) as it is. The exception is an empty slice that
+    /// takes an array away: if [`p_queue_priorities`](Self::p_queue_priorities) is not null when
+    /// the setter is called, the count is set to 0, whatever stored it.
     ///
     /// # Panics
     ///
     /// Panics if the slice has more elements than `queueCount`, a `uint32_t`, can count.
     pub fn queue_priorities(mut self, value: &'a [f32]) -> Self {
-        self.queue_count = len_as_count(
-            value.len(),
-            "VkDeviceQueueCreateInfo::pQueuePriorities",
-            "queueCount",
-        );
-        self.p_queue_priorities = ptr_or_null(value);
+        if value.is_empty() {
+            if !self.p_queue_priorities.is_null() {
+                self.queue_count = 0;
+            }
+            self.p_queue_priorities = core::ptr::null();
+        } else {
+            self.queue_count = len_as_count(
+                value.len(),
+                "VkDeviceQueueCreateInfo::pQueuePriorities",
+                "queueCount",
+            );
+            self.p_queue_priorities = value.as_ptr();
+        }
         self
     }
     /// Puts `next` at the head of the `pNext` chain of this structure.
@@ -35487,7 +35502,7 @@ pub struct DeviceQueueGlobalPriorityCreateInfo<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `globalPriority` is the system-wide priority associated to these queues as specified by
-    /// [`VkQueueGlobalPriority`](QueueGlobalPriority)
+    /// [`VkQueueGlobalPriority`](QueueGlobalPriority).
     pub global_priority: QueueGlobalPriority,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -35979,10 +35994,10 @@ pub struct DispatchGraphCountInfoAMDX<'a> {
     /// `count` is the number of dispatches to perform.
     pub count: u32,
     /// `infos` is the device or host address of a flat array of
-    /// [`VkDispatchGraphInfoAMDX`](DispatchGraphInfoAMDX) structures
+    /// [`VkDispatchGraphInfoAMDX`](DispatchGraphInfoAMDX) structures.
     pub infos: DeviceOrHostAddressConstAMDX<'a>,
     /// `stride` is the byte stride between successive
-    /// [`VkDispatchGraphInfoAMDX`](DispatchGraphInfoAMDX) structures in `infos`
+    /// [`VkDispatchGraphInfoAMDX`](DispatchGraphInfoAMDX) structures in `infos`.
     pub stride: u64,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -36040,9 +36055,9 @@ pub struct DispatchGraphInfoAMDX<'a> {
     /// `payloadCount` is the number of payloads to dispatch for the specified node.
     pub payload_count: u32,
     /// `payloads` is a device or host address pointer to a flat array of payloads with size equal
-    /// to the product of `payloadCount` and `payloadStride`
+    /// to the product of `payloadCount` and `payloadStride`.
     pub payloads: DeviceOrHostAddressConstAMDX<'a>,
-    /// `payloadStride` is the byte stride between successive payloads in `payloads`
+    /// `payloadStride` is the byte stride between successive payloads in `payloads`.
     pub payload_stride: u64,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -37811,9 +37826,9 @@ pub struct DrawIndirectCountIndirectCommandEXT {
     /// `bufferAddress` specifies a physical address of the [`VkBuffer`](Buffer) used for draw
     /// commands.
     pub buffer_address: DeviceAddress,
-    /// `stride` is the byte size stride for the command arguments
+    /// `stride` is the byte size stride for the command arguments.
     pub stride: u32,
-    /// `commandCount` is the number of commands to execute
+    /// `commandCount` is the number of commands to execute.
     pub command_count: u32,
 }
 
@@ -37902,7 +37917,7 @@ impl DrawMeshTasksIndirectCommandEXT {
 #[cfg_attr(feature = "debug", derive(Debug))]
 pub struct DrawMeshTasksIndirectCommandNV {
     /// `taskCount` is the number of local workgroups to dispatch in the X dimension. Y and Z
-    /// dimension are implicitly set to one.
+    /// dimensions are implicitly set to one.
     pub task_count: u32,
     /// `firstTask` is the X component of the first workgroup ID.
     pub first_task: u32,
@@ -38288,6 +38303,9 @@ unsafe impl TaggedStructure for EventCreateInfo<'_> {
 /// C structure
 /// [`VkExecutionGraphPipelineCreateInfoAMDX`](https://docs.vulkan.org/refpages/latest/refpages/source/VkExecutionGraphPipelineCreateInfoAMDX.html),
 /// provided by [`VK_AMDX_shader_enqueue`](AMDX_SHADER_ENQUEUE_NAME).
+///
+/// Extends [`VkPipelineCreateInfoKHR`](PipelineCreateInfoKHR): their `push_next` accepts this
+/// structure.
 #[doc(alias = "VkExecutionGraphPipelineCreateInfoAMDX")]
 #[cfg(feature = "beta")]
 #[repr(C)]
@@ -38315,10 +38333,10 @@ pub struct ExecutionGraphPipelineCreateInfoAMDX<'a> {
     /// sets used with the pipeline. The implementation must not access this object outside of the
     /// duration of the command this structure is passed to.
     pub layout: PipelineLayout,
-    /// `basePipelineHandle` is a pipeline to derive from
+    /// `basePipelineHandle` is a pipeline to derive from.
     pub base_pipeline_handle: Pipeline,
     /// `basePipelineIndex` is an index into the `pCreateInfos` parameter to use as a pipeline to
-    /// derive from
+    /// derive from.
     pub base_pipeline_index: i32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -39305,7 +39323,7 @@ unsafe impl TaggedStructure for ExportMetalObjectCreateInfoEXT<'_> {
     const STRUCTURE_TYPE: StructureType = StructureType::EXPORT_METAL_OBJECT_CREATE_INFO_EXT;
 }
 
-/// Structure whose pNext chain identifies Vulkan objects and corresponding Metal objects.
+/// Base of structure chain identifying Vulkan objects and corresponding Metal objects.
 ///
 /// C structure
 /// [`VkExportMetalObjectsInfoEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkExportMetalObjectsInfoEXT.html),
@@ -39475,10 +39493,10 @@ pub struct ExportMetalTextureInfoEXT<'a> {
     pub plane: ImageAspectFlagBits,
     /// `mtlTexture` is the Metal `id<MTLTexture>` object underlying the [`VkImage`](Image),
     /// [`VkImageView`](ImageView), or [`VkBufferView`](BufferView) object in `image`, `imageView`,
-    /// or `bufferView`, respectively, at the plane indicated in `aspectMask`. The implementation
-    /// will return the `MTLTexture` in this member, or it will return `NULL` if no `MTLTexture`
-    /// could be found underlying the [`VkImage`](Image), [`VkImageView`](ImageView), or
-    /// [`VkBufferView`](BufferView) object, at the plane indicated in `aspectMask`.
+    /// or `bufferView`, respectively, at the plane indicated in `plane`. The implementation will
+    /// return the `MTLTexture` in this member, or it will return `NULL` if no `MTLTexture` could be
+    /// found underlying the [`VkImage`](Image), [`VkImageView`](ImageView), or
+    /// [`VkBufferView`](BufferView) object, at the plane indicated in `plane`.
     pub mtl_texture: MTLTexture_id,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -40027,7 +40045,7 @@ pub struct ExternalComputeQueueDeviceCreateInfoNV<'a> {
     pub p_next: *const c_void,
     /// `reservedExternalQueues` is the maximum number of external queues an application can create
     /// at once. This must be less than or equal to the `maxExternalQueues` value reported by
-    /// [`VkPhysicalDeviceExternalComputeQueuePropertiesNV`](PhysicalDeviceExternalComputeQueuePropertiesNV)
+    /// [`VkPhysicalDeviceExternalComputeQueuePropertiesNV`](PhysicalDeviceExternalComputeQueuePropertiesNV).
     pub reserved_external_queues: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -40179,7 +40197,7 @@ pub struct ExternalFormatANDROID<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `externalFormat` is an implementation-defined identifier for the external format
+    /// `externalFormat` is an implementation-defined identifier for the external format.
     pub external_format: u64,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -40315,7 +40333,7 @@ pub struct ExternalFormatQNX<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `externalFormat` is an implementation-defined identifier for the external format
+    /// `externalFormat` is an implementation-defined identifier for the external format.
     pub external_format: u64,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -40462,7 +40480,7 @@ pub struct ExternalImageFormatPropertiesNV {
     /// [`vkGetPhysicalDeviceExternalImageFormatPropertiesNV`](crate::Instance::get_physical_device_external_image_format_properties_nv)::`externalHandleType`
     /// when calling [`vkAllocateMemory`](crate::Device::allocate_memory), or 0 if the external
     /// memory handle type is 0. `compatibleHandleTypes` will always contain
-    /// [`vkGetPhysicalDeviceExternalImageFormatPropertiesNV`](crate::Instance::get_physical_device_external_image_format_properties_nv)::`externalHandleType`
+    /// [`vkGetPhysicalDeviceExternalImageFormatPropertiesNV`](crate::Instance::get_physical_device_external_image_format_properties_nv)::`externalHandleType`.
     pub compatible_handle_types: ExternalMemoryHandleTypeFlagsNV,
 }
 
@@ -41672,7 +41690,7 @@ pub struct FrameBoundaryEXT<'a> {
     pub image_count: u32,
     /// `pImages` is a pointer to an array of VkImage objects with imageCount entries.
     pub p_images: *const Image,
-    /// `bufferCount` is the number of buffers the store the frame results.
+    /// `bufferCount` is the number of buffers that store the frame results.
     pub buffer_count: u32,
     /// `pBuffers` is a pointer to an array of VkBuffer objects with bufferCount entries.
     pub p_buffers: *const Buffer,
@@ -42155,7 +42173,7 @@ pub struct FramebufferCreateInfo<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `flags` is a bitmask of [`VkFramebufferCreateFlagBits`](FramebufferCreateFlagBits)
+    /// `flags` is a bitmask of [`VkFramebufferCreateFlagBits`](FramebufferCreateFlagBits).
     pub flags: FramebufferCreateFlags,
     /// `renderPass` is a render pass defining what render passes the framebuffer will be compatible
     /// with. See Render Pass Compatibility for details. The implementation must not access this
@@ -42518,7 +42536,7 @@ pub struct GeneratedCommandsInfoNV<'a> {
     /// `indirectCommandsLayout` is the [`VkIndirectCommandsLayoutNV`](IndirectCommandsLayoutNV)
     /// that provides the command sequence to generate.
     pub indirect_commands_layout: IndirectCommandsLayoutNV,
-    /// `streamCount` defines the number of input streams
+    /// `streamCount` defines the number of input streams.
     pub stream_count: u32,
     /// `pStreams` is a pointer to an array of `streamCount`
     /// [`VkIndirectCommandsStreamNV`](IndirectCommandsStreamNV) structures providing the input data
@@ -43223,7 +43241,7 @@ pub struct GeometryTrianglesNV<'a> {
     pub index_count: u32,
     /// `indexType` is a [`VkIndexType`](IndexType) describing the format of each index.
     pub index_type: IndexType,
-    /// `transformData` is an optional buffer containing an
+    /// `transformData` is an optional buffer containing a
     /// [`VkTransformMatrixNV`](TransformMatrixNV) structure defining a transformation to be applied
     /// to this geometry.
     pub transform_data: Buffer,
@@ -43433,7 +43451,7 @@ pub struct GpaDeviceClockModeInfoAMD<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `clockMode` is a enum:VkGpaDeviceClockModeAMD value specify which clock mode to set, or
+    /// `clockMode` is a enum:VkGpaDeviceClockModeAMD value specifying which clock mode to set, or
     /// whether to query the current clocks.
     pub clock_mode: GpaDeviceClockModeAMD,
     /// `memoryClockRatioToPeak` is the returned ratio of the current memory clock to the maximum
@@ -43737,14 +43755,14 @@ pub struct GpaSampleBeginInfoAMD<'a> {
     /// shader stages to sample. Shader stage bits that are not relevant to the specific device are
     /// ignored.
     pub sq_shader_mask: GpaSqShaderStageFlagsAMD,
-    /// `perfCounterCount` is the number of counters in the `pPerfCounters` array
+    /// `perfCounterCount` is the number of counters in the `pPerfCounters` array.
     pub perf_counter_count: u32,
     /// `pPerfCounters` is a pointer to an array of [`VkGpaPerfCounterAMD`](GpaPerfCounterAMD)
     /// structures specifying the counters to be sampled. If `sampleType` is
     /// [`VK_GPA_SAMPLE_TYPE_CUMULATIVE_AMD`](GpaSampleTypeAMD::CUMULATIVE) `pPerfCounters`
-    /// specifies the counters that are sampled at the beginning and at end of the sample period. If
-    /// `sampleType` is [`VK_GPA_SAMPLE_TYPE_TRACE_AMD`](GpaSampleTypeAMD::TRACE) then the SPM data
-    /// will be added to the samples RGP data blob.
+    /// specifies the counters that are sampled at the beginning and at the end of the sample
+    /// period. If `sampleType` is [`VK_GPA_SAMPLE_TYPE_TRACE_AMD`](GpaSampleTypeAMD::TRACE) then
+    /// the SPM data will be added to the samples RGP data blob.
     pub p_perf_counters: *const GpaPerfCounterAMD,
     /// `streamingPerfTraceSampleInterval` is a value specifying the period for SPM samples in
     /// cycles, and is ignored if `sampleType` is not
@@ -43972,6 +43990,9 @@ unsafe impl TaggedStructure for GpaSessionCreateInfoAMD<'_> {
 /// C structure
 /// [`VkGraphicsPipelineCreateInfo`](https://docs.vulkan.org/refpages/latest/refpages/source/VkGraphicsPipelineCreateInfo.html),
 /// provided by Vulkan 1.0.
+///
+/// Extends [`VkPipelineCreateInfoKHR`](PipelineCreateInfoKHR): their `push_next` accepts this
+/// structure.
 #[doc(alias = "VkGraphicsPipelineCreateInfo")]
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -44463,7 +44484,7 @@ pub struct GraphicsShaderGroupCreateInfoNV<'a> {
     pub p_next: *const c_void,
     /// `stageCount` is the number of entries in the `pStages` array.
     pub stage_count: u32,
-    /// `pStages` is a pointer to an array
+    /// `pStages` is a pointer to an array of
     /// [`VkPipelineShaderStageCreateInfo`](PipelineShaderStageCreateInfo) structures specifying the
     /// set of the shader stages to be included in this shader group.
     pub p_stages: *const PipelineShaderStageCreateInfo<'a>,
@@ -44563,20 +44584,20 @@ pub struct HdrMetadataEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `displayPrimaryRed` is a [`VkXYColorEXT`](XYColorEXT) structure specifying the red primary
-    /// of the display used to optimize the content
+    /// of the display used to optimize the content.
     pub display_primary_red: XYColorEXT,
     /// `displayPrimaryGreen` is a [`VkXYColorEXT`](XYColorEXT) structure specifying the green
-    /// primary of the display used to optimize the content
+    /// primary of the display used to optimize the content.
     pub display_primary_green: XYColorEXT,
     /// `displayPrimaryBlue` is a [`VkXYColorEXT`](XYColorEXT) structure specifying the blue primary
-    /// of the display used to optimize the content
+    /// of the display used to optimize the content.
     pub display_primary_blue: XYColorEXT,
     /// `whitePoint` is a [`VkXYColorEXT`](XYColorEXT) structure specifying the white-point of the
-    /// display used to optimize the content
+    /// display used to optimize the content.
     pub white_point: XYColorEXT,
-    /// `maxLuminance` is the maximum luminance of the display used to optimize the content in nits
+    /// `maxLuminance` is the maximum luminance of the display used to optimize the content in nits.
     pub max_luminance: f32,
-    /// `minLuminance` is the minimum luminance of the display used to optimize the content in nits
+    /// `minLuminance` is the minimum luminance of the display used to optimize the content in nits.
     pub min_luminance: f32,
     /// `maxContentLightLevel` is the value in nits of the desired luminance for the brightest
     /// pixels in the displayed image.
@@ -44664,6 +44685,90 @@ impl<'a> HdrMetadataEXT<'a> {
 
 unsafe impl TaggedStructure for HdrMetadataEXT<'_> {
     const STRUCTURE_TYPE: StructureType = StructureType::HDR_METADATA_EXT;
+}
+
+/// specify SMPTE ST 2094-50 dynamic metadata.
+///
+/// C structure
+/// [`VkHdrSmpteSt209450GOOGLE`](https://docs.vulkan.org/refpages/latest/refpages/source/VkHdrSmpteSt209450GOOGLE.html),
+/// provided by
+/// [`VK_GOOGLE_hdr_smpte_st_209450_metadata`](GOOGLE_HDR_SMPTE_ST_209450_METADATA_NAME).
+///
+/// Extends [`VkHdrMetadataEXT`](HdrMetadataEXT): their `push_next` accepts this structure.
+#[doc(alias = "VkHdrSmpteSt209450GOOGLE")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct HdrSmpteSt209450GOOGLE<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *const c_void,
+    /// `metadataSize` is the size in bytes of the buffer pointed to by `pMetadata`.
+    pub metadata_size: usize,
+    /// `pMetadata` is a pointer to a buffer containing the `smpte_st_2094_50_application_info`()
+    /// bitstream, as defined in Annex C.2.1 of SMPTE ST 2094-50. This data is copied during the
+    /// call to [`vkSetHdrMetadataEXT`](crate::Device::set_hdr_metadata_ext), and the buffer may be
+    /// modified or freed after the call. No validation is performed on the contents of this buffer.
+    pub p_metadata: *const c_void,
+    /// `powerPreference` is a
+    /// [`VkHdrSmpteSt209450PowerPreferenceGOOGLE`](HdrSmpteSt209450PowerPreferenceGOOGLE) value
+    /// allowing an application to suggest a trade-off between color accuracy and power consumption.
+    pub power_preference: HdrSmpteSt209450PowerPreferenceGOOGLE,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for HdrSmpteSt209450GOOGLE<'_> {}
+unsafe impl Sync for HdrSmpteSt209450GOOGLE<'_> {}
+
+impl Default for HdrSmpteSt209450GOOGLE<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::HDR_SMPTE_ST_209450_GOOGLE,
+            p_next: core::ptr::null(),
+            metadata_size: 0,
+            p_metadata: core::ptr::null(),
+            power_preference: Default::default(),
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> HdrSmpteSt209450GOOGLE<'a> {
+    /// Sets [`metadata_size`](Self::metadata_size).
+    pub fn metadata_size(mut self, value: usize) -> Self {
+        self.metadata_size = value;
+        self
+    }
+    /// Sets [`p_metadata`](Self::p_metadata) to the start of a slice of bytes and
+    /// [`metadata_size`](Self::metadata_size) to its length.
+    ///
+    /// An empty slice sets [`p_metadata`](Self::p_metadata) to a null pointer.
+    pub fn metadata(mut self, value: &'a [u8]) -> Self {
+        self.metadata_size = value.len() as _;
+        self.p_metadata = ptr_or_null(value).cast();
+        self
+    }
+    /// Sets [`power_preference`](Self::power_preference).
+    pub fn power_preference(mut self, value: HdrSmpteSt209450PowerPreferenceGOOGLE) -> Self {
+        self.power_preference = value;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for HdrSmpteSt209450GOOGLE<'_> {
+    const STRUCTURE_TYPE: StructureType = StructureType::HDR_SMPTE_ST_209450_GOOGLE;
 }
 
 /// specify HDR Vivid dynamic metadata.
@@ -45855,7 +45960,7 @@ unsafe impl TaggedStructure for ImageCopy2<'_> {
 #[doc(alias = "VkImageCopy2KHR")]
 pub type ImageCopy2KHR<'a> = ImageCopy2<'a>;
 
-/// Extended image usage flags.
+/// Extended image create flags.
 ///
 /// C structure
 /// [`VkImageCreateFlags2CreateInfoKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkImageCreateFlags2CreateInfoKHR.html),
@@ -46700,8 +46805,8 @@ pub struct ImageFormatProperties2<'a> {
     /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure. The `pNext` chain of
-    /// `VkImageFormatProperties2` is used to allow the specification of additional capabilities to
-    /// be returned from `vkGetPhysicalDeviceImageFormatProperties2`.
+    /// `VkImageFormatProperties2` is used to specify additional capabilities to be returned from
+    /// `vkGetPhysicalDeviceImageFormatProperties2`.
     pub p_next: *mut c_void,
     /// `imageFormatProperties` is a [`VkImageFormatProperties`](ImageFormatProperties) structure in
     /// which capabilities are returned.
@@ -47692,7 +47797,7 @@ pub struct ImageSubresourceLayers {
     /// `aspectMask` is a combination of [`VkImageAspectFlagBits`](ImageAspectFlagBits), selecting
     /// the color, depth and/or stencil aspects to be copied.
     pub aspect_mask: ImageAspectFlags,
-    /// `mipLevel` is the mipmap level to copy
+    /// `mipLevel` is the mipmap level to copy.
     pub mip_level: u32,
     /// `baseArrayLayer` and `layerCount` are the starting layer and number of layers to copy.
     pub base_array_layer: u32,
@@ -47874,8 +47979,7 @@ pub struct ImageTilingControlCreateInfoEXT<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `tilingControl`, which the specification describes under the name `imageTiling`:
-    /// `imageTiling` is a [`VkImageTilingControlEXT`](ImageTilingControlEXT) value specifying the
+    /// `tilingControl` is a [`VkImageTilingControlEXT`](ImageTilingControlEXT) value specifying the
     /// optimal tiling arrangement for the image.
     pub tiling_control: ImageTilingControlEXT,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -49252,7 +49356,7 @@ pub struct ImportMemoryMetalHandleInfoEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `handleType` is a [`VkExternalMemoryHandleTypeFlagBits`](ExternalMemoryHandleTypeFlagBits)
-    /// value specifying the type of `handle` or `name`.
+    /// value specifying the type of `handle`.
     pub handle_type: ExternalMemoryHandleTypeFlagBits,
     /// `handle` is `NULL` or the external handle to import.
     pub handle: *mut c_void,
@@ -49758,8 +49862,8 @@ pub struct ImportMetalTextureInfoEXT<'a> {
     /// `plane` specifies the plane of the [`VkImage`](Image) that the `id<MTLTexture>` object
     /// should be attached to.
     pub plane: ImageAspectFlagBits,
-    /// `mtlTexture` is a the Metal `id<MTLTexture>` object that is to underlie the
-    /// [`VkImage`](Image) plane.
+    /// `mtlTexture` is the Metal `id<MTLTexture>` object that is to underlie the [`VkImage`](Image)
+    /// plane.
     pub mtl_texture: MTLTexture_id,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -49830,7 +49934,7 @@ pub struct ImportNativeBufferInfoOHOS<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `buffer` is a pointer to an `OH_NativeBuffer` structure.
+    /// `buffer` is a pointer to a `OH_NativeBuffer` structure.
     pub buffer: *mut OH_NativeBuffer,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -49896,7 +50000,7 @@ pub struct ImportScreenBufferInfoQNX<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `buffer` is a pointer to a `struct` `_screen_buffer`, the QNX Screen buffer to import
+    /// `buffer` is a pointer to a `struct` `_screen_buffer`, the QNX Screen buffer to import.
     pub buffer: *mut _screen_buffer,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -50302,7 +50406,7 @@ pub struct IndirectCommandsLayoutCreateInfoEXT<'a> {
     pub flags: IndirectCommandsLayoutUsageFlagsEXT,
     /// `shaderStages` is the [`VkShaderStageFlags`](ShaderStageFlags) that this layout supports.
     pub shader_stages: ShaderStageFlags,
-    /// `indirectStride` is the distance in bytes between sequences in the indirect buffer
+    /// `indirectStride` is the distance in bytes between sequences in the indirect buffer.
     pub indirect_stride: u32,
     /// `pipelineLayout` is the optional [`VkPipelineLayout`](PipelineLayout) that tokens in this
     /// layout use. If the `dynamicGeneratedPipelineLayout` feature is enabled, `pipelineLayout` can
@@ -50917,7 +51021,7 @@ pub struct IndirectCommandsStreamNV {
     /// `buffer` specifies the [`VkBuffer`](Buffer) storing the functional arguments for each
     /// sequence. These arguments can be written by the device.
     pub buffer: Buffer,
-    /// `offset` specified an offset into `buffer` where the arguments start.
+    /// `offset` specifies an offset into `buffer` where the arguments start.
     pub offset: DeviceSize,
 }
 
@@ -51032,7 +51136,7 @@ impl<'a> IndirectCommandsTokenDataEXT<'a> {
     }
 }
 
-/// Structure specifying layout token info for a single index buffer command token.
+/// Structure specifying layout token info for a single vertex buffer command token.
 ///
 /// C structure
 /// [`VkIndirectCommandsVertexBufferTokenEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkIndirectCommandsVertexBufferTokenEXT.html),
@@ -51272,7 +51376,7 @@ pub struct IndirectExecutionSetShaderInfoEXT<'a> {
     /// for each shader stage that will be used in the set. These shaders will be automatically
     /// added to the set beginning at index `0`.
     pub p_initial_shaders: *const ShaderEXT,
-    /// `pSetLayoutInfos` is NULL or a pointer to an array containing a
+    /// `pSetLayoutInfos` is `NULL` or a pointer to an array containing a
     /// [`VkIndirectExecutionSetShaderLayoutInfoEXT`](IndirectExecutionSetShaderLayoutInfoEXT) used
     /// by each corresponding `pInitialShaders` shader stage in the set.
     pub p_set_layout_infos: *const IndirectExecutionSetShaderLayoutInfoEXT<'a>,
@@ -51442,7 +51546,7 @@ pub struct IndirectExecutionSetShaderLayoutInfoEXT<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `setLayoutCount` is the number of members in the `pSetLayouts` array
+    /// `setLayoutCount` is the number of members in the `pSetLayouts` array.
     pub set_layout_count: u32,
     /// `pSetLayouts` is a pointer to an array containing
     /// [`VkDescriptorSetLayout`](DescriptorSetLayout) objects used by the shader stage. The
@@ -52572,7 +52676,7 @@ pub struct MappedMemoryRange<'a> {
     pub memory: DeviceMemory,
     /// `offset` is the zero-based byte offset from the beginning of the memory object.
     pub offset: DeviceSize,
-    /// `size` is either the size of range, or [`VK_WHOLE_SIZE`](WHOLE_SIZE) to affect the range
+    /// `size` is either the size of the range, or [`VK_WHOLE_SIZE`](WHOLE_SIZE) to affect the range
     /// from `offset` to the end of the current mapping of the allocation.
     pub size: DeviceSize,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -52935,8 +53039,8 @@ pub type MemoryBarrier2KHR<'a> = MemoryBarrier2<'a>;
 /// provided by [`VK_KHR_maintenance8`](KHR_MAINTENANCE_8_NAME).
 ///
 /// Extends [`VkBufferMemoryBarrier2`](BufferMemoryBarrier2),
-/// [`VkImageMemoryBarrier2`](ImageMemoryBarrier2),
-/// [`VkMemoryRangeBarriersInfoKHR`](MemoryRangeBarriersInfoKHR) and
+/// [`VkImageMemoryBarrier2`](ImageMemoryBarrier2), [`VkMemoryBarrier2`](MemoryBarrier2),
+/// [`VkMemoryRangeBarrierKHR`](MemoryRangeBarrierKHR) and
 /// [`VkSubpassDependency2`](SubpassDependency2): their `push_next` accepts this structure.
 #[doc(alias = "VkMemoryBarrierAccessFlags3KHR")]
 #[repr(C)]
@@ -53675,7 +53779,7 @@ pub struct MemoryGetZirconHandleInfoFUCHSIA<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `memory` the [`VkDeviceMemory`](DeviceMemory) being exported.
+    /// `memory` is the [`VkDeviceMemory`](DeviceMemory) being exported.
     pub memory: DeviceMemory,
     /// `handleType` is a [`VkExternalMemoryHandleTypeFlagBits`](ExternalMemoryHandleTypeFlagBits)
     /// value specifying the type of the handle pointed to by
@@ -54379,7 +54483,7 @@ pub struct MemoryRangeBarriersInfoKHR<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `memoryRangeBarrierCount` is the length of the `pMemoryRangeBarriers` array
+    /// `memoryRangeBarrierCount` is the length of the `pMemoryRangeBarriers` array.
     pub memory_range_barrier_count: u32,
     /// `pMemoryRangeBarriers` is a pointer to an array of
     /// [`VkMemoryRangeBarrierKHR`](MemoryRangeBarrierKHR) structures defining memory dependencies
@@ -54722,7 +54826,7 @@ pub struct MemoryUnmapInfo<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `flags` is a bitmask of [`VkMemoryUnmapFlagBits`](MemoryUnmapFlagBits) specifying additional
-    /// parameters of the memory map operation.
+    /// parameters of the memory unmap operation.
     pub flags: MemoryUnmapFlags,
     /// `memory` is the [`VkDeviceMemory`](DeviceMemory) object to be unmapped.
     pub memory: DeviceMemory,
@@ -54792,7 +54896,7 @@ pub struct MemoryWin32HandlePropertiesKHR<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `memoryTypeBits` is a bitmask containing one bit set for every memory type which the
-    /// specified windows handle can be imported as.
+    /// specified Windows handle can be imported as.
     pub memory_type_bits: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -54854,8 +54958,8 @@ pub struct MemoryZirconHandlePropertiesFUCHSIA<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `memoryTypeBits` a bitmask containing one bit set for every memory type which the specified
-    /// handle can be imported as.
+    /// `memoryTypeBits` is a bitmask containing one bit set for every memory type which the
+    /// specified handle can be imported as.
     pub memory_type_bits: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -54920,7 +55024,7 @@ pub struct MetalSurfaceCreateInfoEXT<'a> {
     /// `flags` is reserved for future use.
     pub flags: MetalSurfaceCreateFlagsEXT,
     /// `pLayer` is a reference to a `CAMetalLayer` object representing a renderable surface.
-    pub p_layer: *const CAMetalLayer,
+    pub p_layer: *mut CAMetalLayer,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
 }
@@ -54937,7 +55041,7 @@ impl Default for MetalSurfaceCreateInfoEXT<'_> {
             s_type: StructureType::METAL_SURFACE_CREATE_INFO_EXT,
             p_next: core::ptr::null(),
             flags: Default::default(),
-            p_layer: core::ptr::null(),
+            p_layer: core::ptr::null_mut(),
             _marker: PhantomData,
         }
     }
@@ -54951,7 +55055,7 @@ impl<'a> MetalSurfaceCreateInfoEXT<'a> {
         self
     }
     /// Sets [`p_layer`](Self::p_layer).
-    pub fn layer(mut self, value: *const CAMetalLayer) -> Self {
+    pub fn layer(mut self, value: *mut CAMetalLayer) -> Self {
         self.p_layer = value;
         self
     }
@@ -55012,9 +55116,9 @@ pub struct MicromapBuildInfoEXT<'a> {
     /// for the build.
     pub scratch_data: DeviceOrHostAddressKHR<'a>,
     /// `triangleArray` is the device or host address of memory containing the
-    /// [`VkMicromapTriangleEXT`](MicromapTriangleEXT) data
+    /// [`VkMicromapTriangleEXT`](MicromapTriangleEXT) data.
     pub triangle_array: DeviceOrHostAddressConstKHR<'a>,
-    /// `triangleArrayStride` is the stride in bytes between each element of `triangleArray`
+    /// `triangleArrayStride` is the stride in bytes between each element of `triangleArray`.
     pub triangle_array_stride: DeviceSize,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -55380,9 +55484,9 @@ pub struct MicromapTriangleKHR {
     /// `dataOffset` is the offset in bytes of the start of the data for this triangle. This is a
     /// byte aligned value.
     pub data_offset: u32,
-    /// `subdivisionLevel` is the subdivision level of this triangle
+    /// `subdivisionLevel` is the subdivision level of this triangle.
     pub subdivision_level: u16,
-    /// `format` is the format of this triangle
+    /// `format` is the format of this triangle.
     pub format: u16,
 }
 
@@ -55527,7 +55631,7 @@ pub struct MicromapVersionInfoEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `pVersionData` is a pointer to the version header of a micromap as defined in
-    /// [`vkCmdCopyMicromapToMemoryEXT`](crate::Device::cmd_copy_micromap_to_memory_ext)
+    /// [`vkCmdCopyMicromapToMemoryEXT`](crate::Device::cmd_copy_micromap_to_memory_ext).
     pub p_version_data: *const u8,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -56840,7 +56944,7 @@ pub struct OpticalFlowSessionCreateInfoNV<'a> {
     /// `VkOpticalFlowSessionCreateInfoNV`::`height` divided by
     /// `VkOpticalFlowSessionCreateInfoNV`::`outputGridSize`.
     pub output_grid_size: OpticalFlowGridSizeFlagsNV,
-    /// `hintGridSize` is one exactly bit of
+    /// `hintGridSize` is exactly one bit of
     /// [`VkOpticalFlowGridSizeFlagsNV`](OpticalFlowGridSizeFlagsNV) specifying the grid size of the
     /// hint flow vector maps to be bound to this optical flow session. The size of the hint maps is
     /// determined by `VkOpticalFlowSessionCreateInfoNV`::`width` and
@@ -57165,7 +57269,8 @@ pub struct PartitionedAccelerationStructureInstancesInputNV<'a> {
     pub max_instance_per_partition_count: u32,
     /// `partitionCount` is the number of partitions in the PTLAS.
     pub partition_count: u32,
-    /// `maxInstanceInGlobalPartitionCount` is maximum number of instances in the global partition.
+    /// `maxInstanceInGlobalPartitionCount` is the maximum number of instances in the global
+    /// partition.
     pub max_instance_in_global_partition_count: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -57304,7 +57409,7 @@ pub struct PartitionedAccelerationStructureWriteInstanceDataNV {
     pub explicit_aabb: [f32; 6],
     /// `instanceID` is a user specified constant assigned to an instance in the PTLAS.
     pub instance_id: u32,
-    /// `instanceMask` is a 8-bit mask assigned to the instance that may be used to include or
+    /// `instanceMask` is an 8-bit mask assigned to the instance that may be used to include or
     /// reject group of instances.
     pub instance_mask: u32,
     /// `instanceContributionToHitGroupIndex` is a 24-bit per application specified instance value
@@ -57312,7 +57417,7 @@ pub struct PartitionedAccelerationStructureWriteInstanceDataNV {
     pub instance_contribution_to_hit_group_index: u32,
     /// `instanceFlags` is a bitmask of
     /// [`VkPartitionedAccelerationStructureInstanceFlagsNV`](PartitionedAccelerationStructureInstanceFlagsNV)
-    /// specifying flags an instance in the PTLAS.
+    /// specifying flags for an instance in the PTLAS.
     pub instance_flags: PartitionedAccelerationStructureInstanceFlagsNV,
     /// `instanceIndex` is the index of the instance within the PTLAS.
     pub instance_index: u32,
@@ -57459,7 +57564,7 @@ pub struct PastPresentationTimingEXT<'a> {
     pub target_time: u64,
     /// `presentStageCount` is a count of items contained in `pPresentStages`.
     pub present_stage_count: u32,
-    /// `pPresentStages` a pointer to an array of [`VkPresentStageTimeEXT`](PresentStageTimeEXT)
+    /// `pPresentStages` is a pointer to an array of [`VkPresentStageTimeEXT`](PresentStageTimeEXT)
     /// providing timing information for the presentation request associated with `presentId`.
     pub p_present_stages: *mut PresentStageTimeEXT,
     /// `timeDomain` is the time domain used by the presentation engine to report times in
@@ -59022,7 +59127,7 @@ pub struct PhysicalDevice8BitStorageFeatures<'a> {
     /// `storageBuffer8BitAccess` indicates whether objects in the `StorageBuffer`,
     /// `ShaderRecordBufferKHR`, or `PhysicalStorageBuffer` storage class with the `Block`
     /// decoration can have 8-bit integer members. If this feature is not enabled, 8-bit integer
-    /// members must not be used in such objects unless the `shaderUntypedPointer` feature is
+    /// members must not be used in such objects unless the `shaderUntypedPointers` feature is
     /// enabled and they are accessed in 32-bit multiples or 16-bit multiples if the
     /// `storageBuffer16BitAccess` feature is enabled. This also indicates whether shader modules
     /// can declare the `StorageBuffer8BitAccess` capability.
@@ -59311,8 +59416,8 @@ pub struct PhysicalDeviceAccelerationStructurePropertiesKHR<'a> {
     /// `maxGeometryCount` is the maximum number of geometries in the bottom level acceleration
     /// structure.
     pub max_geometry_count: u64,
-    /// `maxInstanceCount` is the maximum number of instances in the top level acceleration
-    /// structure.
+    /// `maxInstanceCount` is the maximum number of instances in the top level or mid level
+    /// acceleration structure.
     pub max_instance_count: u64,
     /// `maxPrimitiveCount` is the maximum number of triangles or AABBs in all geometries in the
     /// bottom level acceleration structure.
@@ -60464,8 +60569,8 @@ pub struct PhysicalDeviceClusterAccelerationStructurePropertiesNV<'a> {
     /// `clusterTemplateBoundsByteAlignment` indicates the alignment of
     /// [`VkClusterAccelerationStructureBuildTriangleClusterTemplateInfoNV`](ClusterAccelerationStructureBuildTriangleClusterTemplateInfoNV)::`instantiationBoundingBoxLimit`.
     pub cluster_template_bounds_byte_alignment: u32,
-    /// `maxClusterGeometryIndex` indicates the maximum geometry index possible for a triangle in an
-    /// cluster acceleration structures.
+    /// `maxClusterGeometryIndex` indicates the maximum geometry index possible for a triangle in a
+    /// cluster acceleration structure.
     pub max_cluster_geometry_index: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -60639,19 +60744,19 @@ pub struct PhysicalDeviceClusterCullingShaderPropertiesHUAWEI<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `maxWorkGroupCount`\[3\] is the maximum number of local workgroups that can be launched by a
-    /// single command. These three value represent the maximum local workgroup count in the X, Y,
+    /// single command. These three values represent the maximum local workgroup count in the X, Y,
     /// and Z dimensions, respectively. In the current implementation, the values of Y and Z are
     /// both implicitly set as one. groupCountX of DrawCluster command must be less than or equal to
     /// maxWorkGroupCount\[0\].
     pub max_work_group_count: [u32; 3],
-    /// `maxWorkGroupSize`\[3\] is the maximum size of a local workgroup. These three value
+    /// `maxWorkGroupSize`\[3\] is the maximum size of a local workgroup. These three values
     /// represent the maximum local workgroup size in the X, Y, and Z dimensions, respectively. The
     /// x, y, and z sizes, as specified by the `LocalSize` or `LocalSizeId` execution mode or by the
     /// object decorated by the WorkgroupSize decoration in shader modules, must be less than or
     /// equal to the corresponding limit. In the current implementation, the maximum workgroup size
     /// of the X dimension is 32, the others are 1.
     pub max_work_group_size: [u32; 3],
-    /// `maxOutputClusterCount` is the maximum number of output cluster a single cluster culling
+    /// `maxOutputClusterCount` is the maximum number of output clusters a single cluster culling
     /// shader workgroup can emit.
     pub max_output_cluster_count: u32,
     /// `indirectBufferOffsetAlignment` indicates the alignment for cluster drawing command buffer
@@ -60736,7 +60841,7 @@ pub struct PhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `clusterShadingRate` specifies whether per-cluster shading rates is supported.
+    /// `clusterShadingRate` specifies whether per-cluster shading rates are supported.
     pub cluster_shading_rate: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -61857,9 +61962,9 @@ pub struct PhysicalDeviceCooperativeMatrixFeaturesNV<'a> {
     /// `cooperativeMatrix` indicates that the implementation supports the `CooperativeMatrixNV`
     /// SPIR-V capability.
     pub cooperative_matrix: Bool32,
-    /// `cooperativeMatrixRobustBufferAccess` indicates that the implementation supports
-    /// implementation supports robust buffer access for SPIR-V `OpCooperativeMatrixLoadNV` and
-    /// `OpCooperativeMatrixStoreNV` instructions.
+    /// `cooperativeMatrixRobustBufferAccess` indicates that the implementation supports robust
+    /// buffer access for SPIR-V `OpCooperativeMatrixLoadNV` and `OpCooperativeMatrixStoreNV`
+    /// instructions.
     pub cooperative_matrix_robust_buffer_access: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -61992,6 +62097,69 @@ impl<'a> PhysicalDeviceCooperativeMatrixInfo2EXT<'a> {
 unsafe impl TaggedStructure for PhysicalDeviceCooperativeMatrixInfo2EXT<'_> {
     const STRUCTURE_TYPE: StructureType =
         StructureType::PHYSICAL_DEVICE_COOPERATIVE_MATRIX_INFO_2_EXT;
+}
+
+/// Structure describing whether ARM cooperative matrix memory layouts are supported.
+///
+/// C structure
+/// [`VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM.html),
+/// provided by [`VK_ARM_cooperative_matrix_layouts`](ARM_COOPERATIVE_MATRIX_LAYOUTS_NAME).
+///
+/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
+/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceCooperativeMatrixLayoutsFeaturesARM<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `cooperativeMatrixArmLayouts` specifies whether shader modules can declare the
+    /// `CooperativeMatrixLayoutsARM` capability.
+    pub cooperative_matrix_arm_layouts: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for PhysicalDeviceCooperativeMatrixLayoutsFeaturesARM<'_> {}
+unsafe impl Sync for PhysicalDeviceCooperativeMatrixLayoutsFeaturesARM<'_> {}
+
+impl Default for PhysicalDeviceCooperativeMatrixLayoutsFeaturesARM<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM,
+            p_next: core::ptr::null_mut(),
+            cooperative_matrix_arm_layouts: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> PhysicalDeviceCooperativeMatrixLayoutsFeaturesARM<'a> {
+    /// Sets [`cooperative_matrix_arm_layouts`](Self::cooperative_matrix_arm_layouts) to `VK_TRUE`
+    /// or `VK_FALSE`.
+    pub fn cooperative_matrix_arm_layouts(mut self, value: bool) -> Self {
+        self.cooperative_matrix_arm_layouts = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for PhysicalDeviceCooperativeMatrixLayoutsFeaturesARM<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM;
 }
 
 /// Structure describing cooperative matrix features that can be supported by an implementation.
@@ -62235,6 +62403,90 @@ unsafe impl TaggedStructure for PhysicalDeviceCooperativeMatrixPropertiesNV<'_> 
 /// Structure describing cooperative vector features that can be supported by an implementation.
 ///
 /// C structure
+/// [`VkPhysicalDeviceCooperativeVectorFeaturesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceCooperativeVectorFeaturesEXT.html),
+/// provided by [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
+///
+/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
+/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkPhysicalDeviceCooperativeVectorFeaturesEXT")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceCooperativeVectorFeaturesEXT<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `cooperativeVector` indicates that the implementation supports the `CooperativeVectorEXT`
+    /// SPIR-V capability.
+    pub cooperative_vector: Bool32,
+    /// `cooperativeVectorTraining` indicates that the implementation supports the
+    /// `CooperativeVectorTrainingEXT` SPIR-V capability.
+    pub cooperative_vector_training: Bool32,
+    /// `cooperativeVectorRobustBufferAccess` indicates that the implementation supports robust
+    /// buffer access for SPIR-V `OpCooperativeVectorMatrixLoadEXT` and
+    /// `OpCooperativeVectorMatrixAccumulateEXT` instructions.
+    pub cooperative_vector_robust_buffer_access: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for PhysicalDeviceCooperativeVectorFeaturesEXT<'_> {}
+unsafe impl Sync for PhysicalDeviceCooperativeVectorFeaturesEXT<'_> {}
+
+impl Default for PhysicalDeviceCooperativeVectorFeaturesEXT<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT,
+            p_next: core::ptr::null_mut(),
+            cooperative_vector: 0,
+            cooperative_vector_training: 0,
+            cooperative_vector_robust_buffer_access: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> PhysicalDeviceCooperativeVectorFeaturesEXT<'a> {
+    /// Sets [`cooperative_vector`](Self::cooperative_vector) to `VK_TRUE` or `VK_FALSE`.
+    pub fn cooperative_vector(mut self, value: bool) -> Self {
+        self.cooperative_vector = value as Bool32;
+        self
+    }
+    /// Sets [`cooperative_vector_training`](Self::cooperative_vector_training) to `VK_TRUE` or
+    /// `VK_FALSE`.
+    pub fn cooperative_vector_training(mut self, value: bool) -> Self {
+        self.cooperative_vector_training = value as Bool32;
+        self
+    }
+    /// Sets
+    /// [`cooperative_vector_robust_buffer_access`](Self::cooperative_vector_robust_buffer_access)
+    /// to `VK_TRUE` or `VK_FALSE`.
+    pub fn cooperative_vector_robust_buffer_access(mut self, value: bool) -> Self {
+        self.cooperative_vector_robust_buffer_access = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for PhysicalDeviceCooperativeVectorFeaturesEXT<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT;
+}
+
+/// Structure describing cooperative vector features that can be supported by an implementation.
+///
+/// C structure
 /// [`VkPhysicalDeviceCooperativeVectorFeaturesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceCooperativeVectorFeaturesNV.html),
 /// provided by [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
 ///
@@ -62307,16 +62559,17 @@ unsafe impl TaggedStructure for PhysicalDeviceCooperativeVectorFeaturesNV<'_> {
 /// Structure describing cooperative vector properties supported by an implementation.
 ///
 /// C structure
-/// [`VkPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceCooperativeVectorPropertiesNV.html),
-/// provided by [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
+/// [`VkPhysicalDeviceCooperativeVectorPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceCooperativeVectorPropertiesEXT.html),
+/// provided by [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME) or
+/// [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
 ///
 /// Extends [`VkPhysicalDeviceProperties2`](PhysicalDeviceProperties2): their `push_next`
 /// accepts this structure.
-#[doc(alias = "VkPhysicalDeviceCooperativeVectorPropertiesNV")]
+#[doc(alias = "VkPhysicalDeviceCooperativeVectorPropertiesEXT")]
 #[repr(C)]
 #[derive(Copy, Clone)]
 #[cfg_attr(feature = "debug", derive(Debug))]
-pub struct PhysicalDeviceCooperativeVectorPropertiesNV<'a> {
+pub struct PhysicalDeviceCooperativeVectorPropertiesEXT<'a> {
     /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
@@ -62333,20 +62586,20 @@ pub struct PhysicalDeviceCooperativeVectorPropertiesNV<'a> {
     /// `cooperativeVectorTrainingFloat32Accumulation` is [`VK_TRUE`](TRUE) if the implementation
     /// supports cooperative vector training functions accumulating 32-bit floating-point results.
     pub cooperative_vector_training_float32_accumulation: Bool32,
-    /// `maxCooperativeVectorComponents` indicates the maximum number of components that can be in a
-    /// cooperative vector.
+    /// `maxCooperativeVectorComponents` indicates the maximum number of components that can
+    /// participate in a cooperative vector operation.
     pub max_cooperative_vector_components: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
 }
 
-unsafe impl Send for PhysicalDeviceCooperativeVectorPropertiesNV<'_> {}
-unsafe impl Sync for PhysicalDeviceCooperativeVectorPropertiesNV<'_> {}
+unsafe impl Send for PhysicalDeviceCooperativeVectorPropertiesEXT<'_> {}
+unsafe impl Sync for PhysicalDeviceCooperativeVectorPropertiesEXT<'_> {}
 
-impl Default for PhysicalDeviceCooperativeVectorPropertiesNV<'_> {
+impl Default for PhysicalDeviceCooperativeVectorPropertiesEXT<'_> {
     fn default() -> Self {
         Self {
-            s_type: StructureType::PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV,
+            s_type: StructureType::PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT,
             p_next: core::ptr::null_mut(),
             cooperative_vector_supported_stages: Default::default(),
             cooperative_vector_training_float16_accumulation: 0,
@@ -62357,7 +62610,7 @@ impl Default for PhysicalDeviceCooperativeVectorPropertiesNV<'_> {
     }
 }
 
-impl<'a> PhysicalDeviceCooperativeVectorPropertiesNV<'a> {
+impl<'a> PhysicalDeviceCooperativeVectorPropertiesEXT<'a> {
     /// Sets [`cooperative_vector_supported_stages`](Self::cooperative_vector_supported_stages).
     pub fn cooperative_vector_supported_stages(mut self, value: ShaderStageFlags) -> Self {
         self.cooperative_vector_supported_stages = value;
@@ -62394,10 +62647,16 @@ impl<'a> PhysicalDeviceCooperativeVectorPropertiesNV<'a> {
     }
 }
 
-unsafe impl TaggedStructure for PhysicalDeviceCooperativeVectorPropertiesNV<'_> {
+unsafe impl TaggedStructure for PhysicalDeviceCooperativeVectorPropertiesEXT<'_> {
     const STRUCTURE_TYPE: StructureType =
-        StructureType::PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV;
+        StructureType::PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT;
 }
+
+/// Alias of [`PhysicalDeviceCooperativeVectorPropertiesEXT`], the C name
+/// `VkPhysicalDeviceCooperativeVectorPropertiesNV`.
+#[doc(alias = "VkPhysicalDeviceCooperativeVectorPropertiesNV")]
+pub type PhysicalDeviceCooperativeVectorPropertiesNV<'a> =
+    PhysicalDeviceCooperativeVectorPropertiesEXT<'a>;
 
 /// Structure describing indirect copy features supported by an implementation.
 ///
@@ -62487,7 +62746,7 @@ pub struct PhysicalDeviceCopyMemoryIndirectFeaturesNV<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `indirectCopy` indicates whether indirect memory to memory or, memory to image copies are
+    /// `indirectCopy` indicates whether indirect memory to memory or memory to image copies are
     /// supported.
     pub indirect_copy: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -64799,7 +65058,7 @@ pub struct PhysicalDeviceDescriptorBufferTensorFeaturesARM<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `descriptorBufferTensorDescriptors` indicates that the implementation supports putthing
+    /// `descriptorBufferTensorDescriptors` indicates that the implementation supports putting
     /// shader-accessible tensor descriptors directly in memory.
     pub descriptor_buffer_tensor_descriptors: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -64996,7 +65255,7 @@ unsafe impl TaggedStructure for PhysicalDeviceDescriptorHeapFeaturesEXT<'_> {
         StructureType::PHYSICAL_DEVICE_DESCRIPTOR_HEAP_FEATURES_EXT;
 }
 
-/// Structure describing supported image alignments for a physical device.
+/// Structure describing descriptor heap properties supported by an implementation.
 ///
 /// C structure
 /// [`VkPhysicalDeviceDescriptorHeapPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceDescriptorHeapPropertiesEXT.html),
@@ -65066,7 +65325,7 @@ pub struct PhysicalDeviceDescriptorHeapPropertiesEXT<'a> {
     /// value, and less than or equal to `bufferDescriptorSize`.
     pub buffer_descriptor_alignment: DeviceSize,
     /// `maxPushDataSize` specifies the maximum total size of all push data. It must be greater than
-    /// or equal to maxPushConstantsSize
+    /// or equal to maxPushConstantsSize.
     pub max_push_data_size: DeviceSize,
     /// `imageCaptureReplayOpaqueDataSize` specifies the size of the opaque capture/replay data for
     /// an image.
@@ -65261,7 +65520,7 @@ pub struct PhysicalDeviceDescriptorHeapTensorPropertiesARM<'a> {
     /// `tensorDescriptorSize`.
     pub tensor_descriptor_alignment: DeviceSize,
     /// `tensorCaptureReplayOpaqueDataSize` specifies the size of the opaque capture/replay data for
-    /// an tensor.
+    /// a tensor.
     pub tensor_capture_replay_opaque_data_size: usize,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -65857,7 +66116,7 @@ pub struct PhysicalDeviceDescriptorIndexingProperties<'a> {
     /// bit set. While an application can allocate input attachment descriptors from a pool created
     /// with
     /// [`VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT`](DescriptorPoolCreateFlagBits::UPDATE_AFTER_BIND),
-    /// and can include dynamic uniform buffer descriptors in descriptor set layouts created with
+    /// and can include input attachment descriptors in descriptor set layouts created with
     /// [`VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT`](DescriptorSetLayoutCreateFlagBits::UPDATE_AFTER_BIND_POOL),
     /// bindings for these descriptors must not be created with
     /// [`VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT`](DescriptorBindingFlagBits::UPDATE_AFTER_BIND).
@@ -66377,7 +66636,7 @@ unsafe impl TaggedStructure for PhysicalDeviceDeviceGeneratedCommandsComputeFeat
         StructureType::PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_COMPUTE_FEATURES_NV;
 }
 
-/// Structure describing the device-generated compute features that can be supported by an
+/// Structure describing the device-generated commands features that can be supported by an
 /// implementation.
 ///
 /// C structure
@@ -66517,7 +66776,8 @@ unsafe impl TaggedStructure for PhysicalDeviceDeviceGeneratedCommandsFeaturesNV<
         StructureType::PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_FEATURES_NV;
 }
 
-/// Structure describing push descriptor limits that can be supported by an implementation.
+/// Structure describing device-generated commands properties that can be supported by an
+/// implementation.
 ///
 /// C structure
 /// [`VkPhysicalDeviceDeviceGeneratedCommandsPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceDeviceGeneratedCommandsPropertiesEXT.html),
@@ -66700,7 +66960,8 @@ unsafe impl TaggedStructure for PhysicalDeviceDeviceGeneratedCommandsPropertiesE
         StructureType::PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_PROPERTIES_EXT;
 }
 
-/// Structure describing push descriptor limits that can be supported by an implementation.
+/// Structure describing device-generated commands properties that can be supported by an
+/// implementation.
 ///
 /// C structure
 /// [`VkPhysicalDeviceDeviceGeneratedCommandsPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceDeviceGeneratedCommandsPropertiesNV.html),
@@ -69270,6 +69531,72 @@ unsafe impl TaggedStructure for PhysicalDeviceExternalMemoryScreenBufferFeatures
         StructureType::PHYSICAL_DEVICE_EXTERNAL_MEMORY_SCREEN_BUFFER_FEATURES_QNX;
 }
 
+/// Structure describing the external semaphore DRM syncobj features supported by the
+/// implementation.
+///
+/// C structure
+/// [`VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT.html),
+/// provided by
+/// [`VK_EXT_external_semaphore_drm_syncobj`](EXT_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_NAME).
+///
+/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
+/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `externalSemaphoreDrmSyncobj` indicates whether the implementation has support for the
+    /// [`VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT`](ExternalSemaphoreHandleTypeFlagBits::DRM_SYNCOBJ_EXT)
+    /// external semaphore handle type.
+    pub external_semaphore_drm_syncobj: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT<'_> {}
+unsafe impl Sync for PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT<'_> {}
+
+impl Default for PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT,
+            p_next: core::ptr::null_mut(),
+            external_semaphore_drm_syncobj: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT<'a> {
+    /// Sets [`external_semaphore_drm_syncobj`](Self::external_semaphore_drm_syncobj) to `VK_TRUE`
+    /// or `VK_FALSE`.
+    pub fn external_semaphore_drm_syncobj(mut self, value: bool) -> Self {
+        self.external_semaphore_drm_syncobj = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT;
+}
+
 /// Structure specifying semaphore creation parameters.
 ///
 /// C structure
@@ -69508,14 +69835,14 @@ pub struct PhysicalDeviceFaultFeaturesKHR<'a> {
     /// into vendor-specific external tools.
     pub device_fault_vendor_binary: Bool32,
     /// `deviceFaultReportMasked` indicates that the implementation supports masked faults in normal
-    /// operation (ie. automatically recovered by the driver internally without the application
+    /// operation (i.e. automatically recovered by the driver internally without the application
     /// receiving a [`VK_ERROR_DEVICE_LOST`](VkResult::ERROR_DEVICE_LOST) error) which may be
     /// reported via this extension even if they did not result in a
     /// [`VK_ERROR_DEVICE_LOST`](VkResult::ERROR_DEVICE_LOST) condition being returned to the
     /// application.
     pub device_fault_report_masked: Bool32,
     /// `deviceFaultDeviceLostOnMasked` indicates that the implementation supports returning
-    /// [`VK_ERROR_DEVICE_LOST`](VkResult::ERROR_DEVICE_LOST) for faults that would be normally be
+    /// [`VK_ERROR_DEVICE_LOST`](VkResult::ERROR_DEVICE_LOST) for faults that would normally be
     /// masked.
     pub device_fault_device_lost_on_masked: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -71007,19 +71334,19 @@ pub struct PhysicalDeviceFragmentDensityMap2PropertiesEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `subsampledLoads` specifies if performing image data read with load operations on subsampled
-    /// attachments will be resampled to the fragment density of the render pass
+    /// attachments will be resampled to the fragment density of the render pass.
     pub subsampled_loads: Bool32,
     /// `subsampledCoarseReconstructionEarlyAccess` specifies if performing image data read with
     /// samplers created with `flags` containing
     /// [`VK_SAMPLER_CREATE_SUBSAMPLED_COARSE_RECONSTRUCTION_BIT_EXT`](SamplerCreateFlagBits::SUBSAMPLED_COARSE_RECONSTRUCTION_EXT)
     /// in fragment shader will trigger additional reads during
-    /// [`VK_PIPELINE_STAGE_VERTEX_SHADER_BIT`](PipelineStageFlagBits::VERTEX_SHADER)
+    /// [`VK_PIPELINE_STAGE_VERTEX_SHADER_BIT`](PipelineStageFlagBits::VERTEX_SHADER).
     pub subsampled_coarse_reconstruction_early_access: Bool32,
     /// `maxSubsampledArrayLayers` is the maximum number of [`VkImageView`](ImageView) array layers
-    /// for usages supporting subsampled samplers
+    /// for usages supporting subsampled samplers.
     pub max_subsampled_array_layers: u32,
     /// `maxDescriptorSetSubsampledSamplers` is the maximum number of subsampled samplers that can
-    /// be included in a [`VkPipelineLayout`](PipelineLayout)
+    /// be included in a [`VkPipelineLayout`](PipelineLayout).
     pub max_descriptor_set_subsampled_samplers: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -71324,7 +71651,7 @@ pub struct PhysicalDeviceFragmentDensityMapOffsetFeaturesEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `fragmentDensityMapOffset` specifies whether the implementation supports fragment density
-    /// map offsets
+    /// map offsets.
     pub fragment_density_map_offset: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -72973,6 +73300,68 @@ unsafe impl TaggedStructure for PhysicalDeviceGroupProperties<'_> {
 #[doc(alias = "VkPhysicalDeviceGroupPropertiesKHR")]
 pub type PhysicalDeviceGroupPropertiesKHR<'a> = PhysicalDeviceGroupProperties<'a>;
 
+/// Structure describing whether SMPTE ST 2094-50 metadata is supported.
+///
+/// C structure
+/// [`VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE.html),
+/// provided by
+/// [`VK_GOOGLE_hdr_smpte_st_209450_metadata`](GOOGLE_HDR_SMPTE_ST_209450_METADATA_NAME).
+///
+/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
+/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `hdrSmpteSt209450` specifies whether SMPTE ST 2094-50 metadata is supported.
+    pub hdr_smpte_st209450: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE<'_> {}
+unsafe impl Sync for PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE<'_> {}
+
+impl Default for PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE,
+            p_next: core::ptr::null_mut(),
+            hdr_smpte_st209450: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE<'a> {
+    /// Sets [`hdr_smpte_st209450`](Self::hdr_smpte_st209450) to `VK_TRUE` or `VK_FALSE`.
+    pub fn hdr_smpte_st209450(mut self, value: bool) -> Self {
+        self.hdr_smpte_st209450 = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE;
+}
+
 /// Structure describing whether HDR Vivid metadata is supported.
 ///
 /// C structure
@@ -73529,7 +73918,7 @@ pub struct PhysicalDeviceImageAlignmentControlFeaturesMESA<'a> {
     pub p_next: *mut c_void,
     /// `imageAlignmentControl` specifies that
     /// [`VkImageAlignmentControlCreateInfoMESA`](ImageAlignmentControlCreateInfoMESA) can be
-    /// chained in [`VkImageCreateInfo`](ImageCreateInfo)
+    /// chained in [`VkImageCreateInfo`](ImageCreateInfo).
     pub image_alignment_control: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -75417,7 +75806,7 @@ pub struct PhysicalDeviceLayeredApiPropertiesListKHR<'a> {
     pub layered_api_count: u32,
     /// `pLayeredApis` is a pointer to an array of
     /// [`VkPhysicalDeviceLayeredApiPropertiesKHR`](PhysicalDeviceLayeredApiPropertiesKHR) in which
-    /// information regarding the layered implementations underneath the Vulkan physical device are
+    /// information regarding the layered implementations underneath the Vulkan physical device is
     /// returned.
     pub p_layered_apis: *mut PhysicalDeviceLayeredApiPropertiesKHR<'a>,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -75966,10 +76355,11 @@ pub struct PhysicalDeviceLimits {
     /// > objects, or fully arbitrary for dynamic rendering, however some implementations have fixed
     /// > limits for them. Applications already exist that exceed this limit, and they will continue
     /// > to work where they already did, but will fail to render on some platforms. For forward
-    /// > looking applications, this can be worked around by either making careful use of index
-    /// > remapping with [`VkRenderingInputAttachmentIndexInfo`](RenderingInputAttachmentIndexInfo)
-    /// > for dynamic rendering, or splitting a subpass with too many input attachments into
-    /// > multiple subpasses.
+    /// > looking applications, the `maintenance12` feature adds the `maxInputAttachmentIndex`
+    /// > limit, indicating support for a potentially greater number of attachments. Alternatively,
+    /// > this can be worked around by either making careful use of index remapping with
+    /// > [`VkRenderingInputAttachmentIndexInfo`](RenderingInputAttachmentIndexInfo) for dynamic
+    /// > rendering, or splitting a subpass with too many input attachments into multiple subpasses.
     pub max_per_stage_descriptor_input_attachments: u32,
     /// `maxPerStageResources` is the maximum number of resources that can be accessible to a single
     /// shader stage in a pipeline layout. Descriptors with a type of
@@ -76185,7 +76575,7 @@ pub struct PhysicalDeviceLimits {
     /// `maxSamplerLodBias` is the maximum absolute sampler LOD bias. The sum of the `mipLodBias`
     /// member of the [`VkSamplerCreateInfo`](SamplerCreateInfo) structure and the `Bias` operand of
     /// image sampling operations in shader modules (or 0 if no `Bias` operand is provided to an
-    /// image sampling operation) are clamped to the range
+    /// image sampling operation) is clamped to the range
     /// \[-`maxSamplerLodBias`,+`maxSamplerLodBias`\]. See
     /// [\[samplers-mipLodBias\]](https://docs.vulkan.org/spec/latest/chapters/samplers.html#samplers-mipLodBias).
     pub max_sampler_lod_bias: f32,
@@ -76215,7 +76605,7 @@ pub struct PhysicalDeviceLimits {
     /// > arbitrarily shifted relative to the output render target while still partially
     /// > overlapping. However, the minimum range required to achieve this would actually be
     /// > \[-`size` + 1, 2 × `size` - 1\]. As these limits in implementations are typically simple
-    /// > power-of-two values, the specification reflects this convention, rounding the lower bound
+    /// > power-of-two values, the Specification reflects this convention, rounding the lower bound
     /// > accordingly.
     pub viewport_bounds_range: [f32; 2],
     /// `viewportSubPixelBits` is the number of bits of subpixel precision for viewport bounds. The
@@ -77389,7 +77779,7 @@ pub struct PhysicalDeviceLinearColorAttachmentFeaturesNV<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `linearColorAttachment` indicates whether the implementation supports renderable Linear
-    /// Color Attachment
+    /// Color Attachment.
     pub linear_color_attachment: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -77684,6 +78074,134 @@ unsafe impl TaggedStructure for PhysicalDeviceMaintenance11FeaturesKHR<'_> {
         StructureType::PHYSICAL_DEVICE_MAINTENANCE_11_FEATURES_KHR;
 }
 
+/// Structure describing whether the implementation supports maintenance12 functionality.
+///
+/// C structure
+/// [`VkPhysicalDeviceMaintenance12FeaturesKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceMaintenance12FeaturesKHR.html),
+/// provided by [`VK_KHR_maintenance12`](KHR_MAINTENANCE_12_NAME).
+///
+/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
+/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkPhysicalDeviceMaintenance12FeaturesKHR")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceMaintenance12FeaturesKHR<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `maintenance12` indicates that the implementation supports the following:
+    ///
+    /// - Non-uniform indexing of values within a variable with a `PushConstant` storage class.
+    /// - Single-aspected depth/stencil blits and resolves
+    /// - A dedicated limit for input attachment indices
+    /// - `VkDeviceQueueCreateInfo`::`pQueuePriorities` is allowed to be `NULL`
+    pub maintenance12: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for PhysicalDeviceMaintenance12FeaturesKHR<'_> {}
+unsafe impl Sync for PhysicalDeviceMaintenance12FeaturesKHR<'_> {}
+
+impl Default for PhysicalDeviceMaintenance12FeaturesKHR<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR,
+            p_next: core::ptr::null_mut(),
+            maintenance12: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> PhysicalDeviceMaintenance12FeaturesKHR<'a> {
+    /// Sets [`maintenance12`](Self::maintenance12) to `VK_TRUE` or `VK_FALSE`.
+    pub fn maintenance12(mut self, value: bool) -> Self {
+        self.maintenance12 = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for PhysicalDeviceMaintenance12FeaturesKHR<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR;
+}
+
+/// Structure describing various implementation-defined properties introduced with
+/// VK_KHR_maintenance12.
+///
+/// C structure
+/// [`VkPhysicalDeviceMaintenance12PropertiesKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceMaintenance12PropertiesKHR.html),
+/// provided by [`VK_KHR_maintenance12`](KHR_MAINTENANCE_12_NAME).
+///
+/// Extends [`VkPhysicalDeviceProperties2`](PhysicalDeviceProperties2): their `push_next`
+/// accepts this structure.
+#[doc(alias = "VkPhysicalDeviceMaintenance12PropertiesKHR")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceMaintenance12PropertiesKHR<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `maxInputAttachmentIndex` is the maximum input attachment index when the `maintenance12`
+    /// feature is enabled.
+    pub max_input_attachment_index: u32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for PhysicalDeviceMaintenance12PropertiesKHR<'_> {}
+unsafe impl Sync for PhysicalDeviceMaintenance12PropertiesKHR<'_> {}
+
+impl Default for PhysicalDeviceMaintenance12PropertiesKHR<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR,
+            p_next: core::ptr::null_mut(),
+            max_input_attachment_index: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> PhysicalDeviceMaintenance12PropertiesKHR<'a> {
+    /// Sets [`max_input_attachment_index`](Self::max_input_attachment_index).
+    pub fn max_input_attachment_index(mut self, value: u32) -> Self {
+        self.max_input_attachment_index = value;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for PhysicalDeviceMaintenance12PropertiesKHR<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR;
+}
+
 /// Structure describing descriptor set properties.
 ///
 /// C structure
@@ -77858,7 +78376,7 @@ pub struct PhysicalDeviceMaintenance4Properties<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `maxBufferSize` is the maximum size `VkBuffer` that can be created.
+    /// `maxBufferSize` is the maximum size of a `VkBuffer` that can be created.
     pub max_buffer_size: DeviceSize,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -78161,7 +78679,7 @@ pub struct PhysicalDeviceMaintenance6Features<'a> {
     pub p_next: *mut c_void,
     /// `maintenance6` indicates that the implementation supports the following:
     ///
-    /// - `VK_NULL_HANDLE` can be used when binding an index buffer
+    /// - `VK_NULL_HANDLE` can be used when binding an index buffer.
     /// - [`VkBindMemoryStatus`](BindMemoryStatus) can be included in the `pNext` chain of the
     ///   [`VkBindBufferMemoryInfo`](BindBufferMemoryInfo) and
     ///   [`VkBindImageMemoryInfo`](BindImageMemoryInfo) structures, enabling applications to
@@ -78346,11 +78864,11 @@ pub struct PhysicalDeviceMaintenance7FeaturesKHR<'a> {
     ///   to [`VkPhysicalDeviceProperties2`](PhysicalDeviceProperties2).
     /// - New limits which indicate the maximum total count of dynamic uniform buffers and dynamic
     ///   storage buffers that can be included in a pipeline layout.
-    /// - 32-bit timestamp queries must wrap on overflow
+    /// - 32-bit timestamp queries must wrap on overflow.
     /// - A property that indicates whether a fragment shading rate attachment can have a size that
     ///   is too small to cover a specified render area.
     /// - A property that indicates support for writing to one aspect of a depth/stencil attachment
-    ///   without performing a read-modify-write operation on the other aspect
+    ///   without performing a read-modify-write operation on the other aspect.
     pub maintenance7: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -78481,7 +78999,7 @@ pub struct PhysicalDeviceMaintenance7PropertiesKHR<'a> {
     /// with or without the
     /// [`VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT`](DescriptorSetLayoutCreateFlagBits::UPDATE_AFTER_BIND_POOL)
     /// bit set. While an application can allocate dynamic uniform/storage buffer descriptors from a
-    /// pool created with the descriptors from a pool created with
+    /// pool created with
     /// [`VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT`](DescriptorPoolCreateFlagBits::UPDATE_AFTER_BIND),
     /// and can include dynamic uniform/storage buffer descriptors in descriptor set layouts created
     /// with
@@ -78692,13 +79210,14 @@ pub struct PhysicalDeviceMaintenance9FeaturesKHR<'a> {
     ///   way of the `defaultVertexAttributeValue` property.
     /// - A new
     ///   [`VkQueryPoolCreateFlagBits`](QueryPoolCreateFlagBits)::[`VK_QUERY_POOL_CREATE_RESET_BIT_KHR`](QueryPoolCreateFlagBits::RESET_KHR)
-    ///   flag can be used to initialize all queries in query pool to the reset state on creation.
+    ///   flag can be used to initialize all queries in the query pool to the reset state on
+    ///   creation.
     /// - [`vkCmdSetEvent2`](crate::Device::cmd_set_event2) may not provide a dependency other than
     ///   the event src stage mask.
     /// - The effects of image memory barriers and image layout transitions on 3D images created
     ///   with
     ///   [`VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT`](ImageCreateFlagBits::_2D_ARRAY_COMPATIBLE) are
-    ///   limited to only those slices specified in `VkImageSubresourceRange`
+    ///   limited to only those slices specified in `VkImageSubresourceRange`.
     /// - A device can be created with no queues. This can be used for compiling pipelines or
     ///   shaders for the purpose of filling pipeline caches.
     /// - Queue family ownership transfers are no longer required for buffers and linear images. For
@@ -78987,14 +79506,15 @@ pub struct PhysicalDeviceMemoryBudgetPropertiesEXT<'a> {
     pub p_next: *mut c_void,
     /// `heapBudget` is an array of [`VK_MAX_MEMORY_HEAPS`](MAX_MEMORY_HEAPS)
     /// [`VkDeviceSize`](DeviceSize) values in which memory budgets are returned, with one element
-    /// for each memory heap. A heap's budget is a rough estimate of how much memory the process can
-    /// allocate from that heap before allocations may fail or cause performance degradation. The
-    /// budget includes any currently allocated device memory.
+    /// for each memory heap. A heap's budget provides a guideline for how much total memory the
+    /// current process can use at any given time before allocations may start failing or causing
+    /// performance degradation. The values may change based on other activity in the system that is
+    /// outside the scope and control of the Vulkan implementation.
     pub heap_budget: [DeviceSize; MAX_MEMORY_HEAPS],
     /// `heapUsage` is an array of [`VK_MAX_MEMORY_HEAPS`](MAX_MEMORY_HEAPS)
     /// [`VkDeviceSize`](DeviceSize) values in which memory usages are returned, with one element
-    /// for each memory heap. A heap's usage is an estimate of how much memory the process is
-    /// currently using in that heap.
+    /// for each memory heap. A heap's usage is an estimate of how much memory the current process
+    /// has allocated from that heap.
     pub heap_usage: [DeviceSize; MAX_MEMORY_HEAPS],
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -79137,7 +79657,7 @@ pub struct PhysicalDeviceMemoryDecompressionPropertiesEXT<'a> {
     /// either
     /// [`vkCmdDecompressMemoryIndirectCountEXT`](crate::Device::cmd_decompress_memory_indirect_count_ext)::`maxDecompressionCount`
     /// or the value specified in
-    /// [`vkCmdDecompressMemoryIndirectCountEXT`](crate::Device::cmd_decompress_memory_indirect_count_ext)::`indirectCommandsCountAddress`
+    /// [`vkCmdDecompressMemoryIndirectCountEXT`](crate::Device::cmd_decompress_memory_indirect_count_ext)::`indirectCommandsCountAddress`.
     pub max_decompression_indirect_count: u64,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -79431,7 +79951,7 @@ pub struct PhysicalDeviceMeshShaderFeaturesEXT<'a> {
     /// [`VK_QUERY_PIPELINE_STATISTIC_TASK_SHADER_INVOCATIONS_BIT_EXT`](QueryPipelineStatisticFlagBits::TASK_SHADER_INVOCATIONS_EXT)
     /// and
     /// [`VK_QUERY_PIPELINE_STATISTIC_MESH_SHADER_INVOCATIONS_BIT_EXT`](QueryPipelineStatisticFlagBits::MESH_SHADER_INVOCATIONS_EXT)
-    /// flags
+    /// flags.
     pub mesh_shader_queries: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -80224,6 +80744,77 @@ impl<'a> PhysicalDeviceMultiDrawPropertiesEXT<'a> {
 
 unsafe impl TaggedStructure for PhysicalDeviceMultiDrawPropertiesEXT<'_> {
     const STRUCTURE_TYPE: StructureType = StructureType::PHYSICAL_DEVICE_MULTI_DRAW_PROPERTIES_EXT;
+}
+
+/// Structure describing multi level acceleration structure features that can be supported by an
+/// implementation.
+///
+/// C structure
+/// [`VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX.html),
+/// provided by
+/// [`VK_AMDX_multi_level_acceleration_structure`](AMDX_MULTI_LEVEL_ACCELERATION_STRUCTURE_NAME).
+///
+/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
+/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX")]
+#[cfg(feature = "beta")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `multiLevelAccelerationStructure` specifies whether the implementation supports multi level
+    /// acceleration structures.
+    pub multi_level_acceleration_structure: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+#[cfg(feature = "beta")]
+unsafe impl Send for PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX<'_> {}
+#[cfg(feature = "beta")]
+unsafe impl Sync for PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX<'_> {}
+
+#[cfg(feature = "beta")]
+impl Default for PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX,
+            p_next: core::ptr::null_mut(),
+            multi_level_acceleration_structure: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+#[cfg(feature = "beta")]
+impl<'a> PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX<'a> {
+    /// Sets [`multi_level_acceleration_structure`](Self::multi_level_acceleration_structure) to
+    /// `VK_TRUE` or `VK_FALSE`.
+    pub fn multi_level_acceleration_structure(mut self, value: bool) -> Self {
+        self.multi_level_acceleration_structure = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+#[cfg(feature = "beta")]
+unsafe impl TaggedStructure for PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX;
 }
 
 /// Structure describing whether multisampled rendering to single-sampled attachments is
@@ -81178,10 +81769,10 @@ pub struct PhysicalDeviceOpacityMicromapPropertiesEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `maxOpacity2StateSubdivisionLevel` is the maximum allowed `subdivisionLevel` when `format`
-    /// is [`VK_OPACITY_MICROMAP_FORMAT_2_STATE_KHR`](OpacityMicromapFormatKHR::_2_STATE)
+    /// is [`VK_OPACITY_MICROMAP_FORMAT_2_STATE_KHR`](OpacityMicromapFormatKHR::_2_STATE).
     pub max_opacity2_state_subdivision_level: u32,
     /// `maxOpacity4StateSubdivisionLevel` is the maximum allowed `subdivisionLevel` when `format`
-    /// is [`VK_OPACITY_MICROMAP_FORMAT_4_STATE_KHR`](OpacityMicromapFormatKHR::_4_STATE)
+    /// is [`VK_OPACITY_MICROMAP_FORMAT_4_STATE_KHR`](OpacityMicromapFormatKHR::_4_STATE).
     pub max_opacity4_state_subdivision_level: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -81261,7 +81852,7 @@ pub struct PhysicalDeviceOpacityMicromapPropertiesKHR<'a> {
     /// [`VK_BUILD_ACCELERATION_STRUCTURE_MICROMAP_LOSSY_BIT_KHR`](BuildAccelerationStructureFlagBitsKHR::MICROMAP_LOSSY).
     pub max_opacity_lossy4_state_subdivision_level: u32,
     /// `maxMicromapTriangles` limits the number of triangles allowed to be specified when building
-    /// a micromap
+    /// a micromap.
     pub max_micromap_triangles: u64,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -81429,7 +82020,7 @@ pub struct PhysicalDeviceOpticalFlowPropertiesNV<'a> {
     /// `maxHeight` is the maximum height in pixels for images used in an optical flow session.
     pub max_height: u32,
     /// `maxNumRegionsOfInterest` is the maximum number of regions of interest which can be used in
-    /// an optical flow session. If this `maxNumRegionsOfInterest` is 0, regions of interest are not
+    /// an optical flow session. If `maxNumRegionsOfInterest` is 0, regions of interest are not
     /// supported in an optical flow session.
     pub max_num_regions_of_interest: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -82926,16 +83517,16 @@ pub struct PhysicalDevicePipelineRobustnessProperties<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `defaultRobustnessStorageBuffers` describes the behavior of out of bounds accesses made to
-    /// storage buffers when no robustness features are enabled
+    /// storage buffers when no robustness features are enabled.
     pub default_robustness_storage_buffers: PipelineRobustnessBufferBehavior,
     /// `defaultRobustnessUniformBuffers` describes the behavior of out of bounds accesses made to
-    /// uniform buffers when no robustness features are enabled
+    /// uniform buffers when no robustness features are enabled.
     pub default_robustness_uniform_buffers: PipelineRobustnessBufferBehavior,
     /// `defaultRobustnessVertexInputs` describes the behavior of out of bounds accesses made to
-    /// vertex input attributes when no robustness features are enabled
+    /// vertex input attributes when no robustness features are enabled.
     pub default_robustness_vertex_inputs: PipelineRobustnessBufferBehavior,
     /// `defaultRobustnessImages` describes the behavior of out of bounds accesses made to images
-    /// when no robustness features are enabled
+    /// when no robustness features are enabled.
     pub default_robustness_images: PipelineRobustnessImageBehavior,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -83075,287 +83666,6 @@ unsafe impl TaggedStructure for PhysicalDevicePointClippingProperties<'_> {
 /// `VkPhysicalDevicePointClippingPropertiesKHR`.
 #[doc(alias = "VkPhysicalDevicePointClippingPropertiesKHR")]
 pub type PhysicalDevicePointClippingPropertiesKHR<'a> = PhysicalDevicePointClippingProperties<'a>;
-
-/// Structure describing the features that may not be supported by an implementation of the
-/// Vulkan 1.0 Portability Subset.
-///
-/// C structure
-/// [`VkPhysicalDevicePortabilitySubsetFeaturesKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDevicePortabilitySubsetFeaturesKHR.html),
-/// provided by [`VK_KHR_portability_subset`](KHR_PORTABILITY_SUBSET_NAME).
-///
-/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
-/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
-/// structure.
-#[doc(alias = "VkPhysicalDevicePortabilitySubsetFeaturesKHR")]
-#[cfg(feature = "beta")]
-#[repr(C)]
-#[derive(Copy, Clone)]
-#[cfg_attr(feature = "debug", derive(Debug))]
-pub struct PhysicalDevicePortabilitySubsetFeaturesKHR<'a> {
-    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
-    pub s_type: StructureType,
-    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
-    pub p_next: *mut c_void,
-    /// `constantAlphaColorBlendFactors` indicates whether this implementation supports constant
-    /// _alpha_ Blend Factors used as source or destination _color_ Blending.
-    pub constant_alpha_color_blend_factors: Bool32,
-    /// `events` indicates whether this implementation supports synchronization using Events.
-    pub events: Bool32,
-    /// `imageViewFormatReinterpretation` indicates whether this implementation supports a
-    /// `VkImageView` being created with a texel format containing a different number of components,
-    /// or a different number of bits in each component, than the texel format of the underlying
-    /// `VkImage`.
-    pub image_view_format_reinterpretation: Bool32,
-    /// `imageViewFormatSwizzle` indicates whether this implementation supports remapping format
-    /// components using [`VkImageViewCreateInfo`](ImageViewCreateInfo)::`components`.
-    pub image_view_format_swizzle: Bool32,
-    /// `imageView2DOn3DImage` indicates whether this implementation supports a `VkImage` being
-    /// created with the
-    /// [`VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT`](ImageCreateFlagBits::_2D_ARRAY_COMPATIBLE) flag
-    /// set, permitting a 2D or 2D array image view to be created on a 3D `VkImage`.
-    pub image_view2_d_on3_d_image: Bool32,
-    /// `multisampleArrayImage` indicates whether this implementation supports a `VkImage` being
-    /// created as a 2D array with multiple samples per texel.
-    pub multisample_array_image: Bool32,
-    /// `mutableComparisonSamplers` indicates whether this implementation allows descriptors with
-    /// comparison samplers to be updated.
-    pub mutable_comparison_samplers: Bool32,
-    /// `pointPolygons` indicates whether this implementation supports Rasterization using a _point_
-    /// Polygon Mode.
-    pub point_polygons: Bool32,
-    /// `samplerMipLodBias` indicates whether this implementation supports setting a mipmap LOD bias
-    /// value when creating a sampler.
-    pub sampler_mip_lod_bias: Bool32,
-    /// `separateStencilMaskRef` indicates whether this implementation supports separate front and
-    /// back Stencil Test reference values.
-    pub separate_stencil_mask_ref: Bool32,
-    /// `shaderSampleRateInterpolationFunctions` indicates whether this implementation supports
-    /// fragment shaders which use the `InterpolationFunction` capability and the extended
-    /// instructions `InterpolateAtCentroid`, `InterpolateAtOffset`, and `InterpolateAtSample` from
-    /// the `GLSL.std.450` extended instruction set. This member is only meaningful if the
-    /// `sampleRateShading` feature is supported.
-    pub shader_sample_rate_interpolation_functions: Bool32,
-    /// `tessellationIsolines` indicates whether this implementation supports isoline output from
-    /// the Tessellation stage of a graphics pipeline. This member is only meaningful if the
-    /// `tessellationShader` feature is supported.
-    pub tessellation_isolines: Bool32,
-    /// `tessellationPointMode` indicates whether this implementation supports point output from the
-    /// Tessellation stage of a graphics pipeline. This member is only meaningful if the
-    /// `tessellationShader` feature is supported.
-    pub tessellation_point_mode: Bool32,
-    /// `triangleFans` indicates whether this implementation supports Triangle Fans primitive
-    /// topology.
-    pub triangle_fans: Bool32,
-    /// `vertexAttributeAccessBeyondStride` indicates whether this implementation supports accessing
-    /// a vertex input attribute beyond the stride of the corresponding vertex input binding.
-    pub vertex_attribute_access_beyond_stride: Bool32,
-    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
-    pub _marker: PhantomData<&'a ()>,
-}
-
-#[cfg(feature = "beta")]
-unsafe impl Send for PhysicalDevicePortabilitySubsetFeaturesKHR<'_> {}
-#[cfg(feature = "beta")]
-unsafe impl Sync for PhysicalDevicePortabilitySubsetFeaturesKHR<'_> {}
-
-#[cfg(feature = "beta")]
-impl Default for PhysicalDevicePortabilitySubsetFeaturesKHR<'_> {
-    fn default() -> Self {
-        Self {
-            s_type: StructureType::PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR,
-            p_next: core::ptr::null_mut(),
-            constant_alpha_color_blend_factors: 0,
-            events: 0,
-            image_view_format_reinterpretation: 0,
-            image_view_format_swizzle: 0,
-            image_view2_d_on3_d_image: 0,
-            multisample_array_image: 0,
-            mutable_comparison_samplers: 0,
-            point_polygons: 0,
-            sampler_mip_lod_bias: 0,
-            separate_stencil_mask_ref: 0,
-            shader_sample_rate_interpolation_functions: 0,
-            tessellation_isolines: 0,
-            tessellation_point_mode: 0,
-            triangle_fans: 0,
-            vertex_attribute_access_beyond_stride: 0,
-            _marker: PhantomData,
-        }
-    }
-}
-
-#[cfg(feature = "beta")]
-impl<'a> PhysicalDevicePortabilitySubsetFeaturesKHR<'a> {
-    /// Sets [`constant_alpha_color_blend_factors`](Self::constant_alpha_color_blend_factors) to
-    /// `VK_TRUE` or `VK_FALSE`.
-    pub fn constant_alpha_color_blend_factors(mut self, value: bool) -> Self {
-        self.constant_alpha_color_blend_factors = value as Bool32;
-        self
-    }
-    /// Sets [`events`](Self::events) to `VK_TRUE` or `VK_FALSE`.
-    pub fn events(mut self, value: bool) -> Self {
-        self.events = value as Bool32;
-        self
-    }
-    /// Sets [`image_view_format_reinterpretation`](Self::image_view_format_reinterpretation) to
-    /// `VK_TRUE` or `VK_FALSE`.
-    pub fn image_view_format_reinterpretation(mut self, value: bool) -> Self {
-        self.image_view_format_reinterpretation = value as Bool32;
-        self
-    }
-    /// Sets [`image_view_format_swizzle`](Self::image_view_format_swizzle) to `VK_TRUE` or
-    /// `VK_FALSE`.
-    pub fn image_view_format_swizzle(mut self, value: bool) -> Self {
-        self.image_view_format_swizzle = value as Bool32;
-        self
-    }
-    /// Sets [`image_view2_d_on3_d_image`](Self::image_view2_d_on3_d_image) to `VK_TRUE` or
-    /// `VK_FALSE`.
-    pub fn image_view2_d_on3_d_image(mut self, value: bool) -> Self {
-        self.image_view2_d_on3_d_image = value as Bool32;
-        self
-    }
-    /// Sets [`multisample_array_image`](Self::multisample_array_image) to `VK_TRUE` or `VK_FALSE`.
-    pub fn multisample_array_image(mut self, value: bool) -> Self {
-        self.multisample_array_image = value as Bool32;
-        self
-    }
-    /// Sets [`mutable_comparison_samplers`](Self::mutable_comparison_samplers) to `VK_TRUE` or
-    /// `VK_FALSE`.
-    pub fn mutable_comparison_samplers(mut self, value: bool) -> Self {
-        self.mutable_comparison_samplers = value as Bool32;
-        self
-    }
-    /// Sets [`point_polygons`](Self::point_polygons) to `VK_TRUE` or `VK_FALSE`.
-    pub fn point_polygons(mut self, value: bool) -> Self {
-        self.point_polygons = value as Bool32;
-        self
-    }
-    /// Sets [`sampler_mip_lod_bias`](Self::sampler_mip_lod_bias) to `VK_TRUE` or `VK_FALSE`.
-    pub fn sampler_mip_lod_bias(mut self, value: bool) -> Self {
-        self.sampler_mip_lod_bias = value as Bool32;
-        self
-    }
-    /// Sets [`separate_stencil_mask_ref`](Self::separate_stencil_mask_ref) to `VK_TRUE` or
-    /// `VK_FALSE`.
-    pub fn separate_stencil_mask_ref(mut self, value: bool) -> Self {
-        self.separate_stencil_mask_ref = value as Bool32;
-        self
-    }
-    /// Sets
-    /// [`shader_sample_rate_interpolation_functions`](Self::shader_sample_rate_interpolation_functions)
-    /// to `VK_TRUE` or `VK_FALSE`.
-    pub fn shader_sample_rate_interpolation_functions(mut self, value: bool) -> Self {
-        self.shader_sample_rate_interpolation_functions = value as Bool32;
-        self
-    }
-    /// Sets [`tessellation_isolines`](Self::tessellation_isolines) to `VK_TRUE` or `VK_FALSE`.
-    pub fn tessellation_isolines(mut self, value: bool) -> Self {
-        self.tessellation_isolines = value as Bool32;
-        self
-    }
-    /// Sets [`tessellation_point_mode`](Self::tessellation_point_mode) to `VK_TRUE` or `VK_FALSE`.
-    pub fn tessellation_point_mode(mut self, value: bool) -> Self {
-        self.tessellation_point_mode = value as Bool32;
-        self
-    }
-    /// Sets [`triangle_fans`](Self::triangle_fans) to `VK_TRUE` or `VK_FALSE`.
-    pub fn triangle_fans(mut self, value: bool) -> Self {
-        self.triangle_fans = value as Bool32;
-        self
-    }
-    /// Sets [`vertex_attribute_access_beyond_stride`](Self::vertex_attribute_access_beyond_stride)
-    /// to `VK_TRUE` or `VK_FALSE`.
-    pub fn vertex_attribute_access_beyond_stride(mut self, value: bool) -> Self {
-        self.vertex_attribute_access_beyond_stride = value as Bool32;
-        self
-    }
-    /// Puts `next` at the head of the `pNext` chain of this structure.
-    ///
-    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
-    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
-    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
-    /// in the chain behind it.
-    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
-        self.p_next = push_chain(next, self.p_next);
-        self
-    }
-}
-
-#[cfg(feature = "beta")]
-unsafe impl TaggedStructure for PhysicalDevicePortabilitySubsetFeaturesKHR<'_> {
-    const STRUCTURE_TYPE: StructureType =
-        StructureType::PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR;
-}
-
-/// Structure describing additional properties supported by a portable implementation.
-///
-/// C structure
-/// [`VkPhysicalDevicePortabilitySubsetPropertiesKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDevicePortabilitySubsetPropertiesKHR.html),
-/// provided by [`VK_KHR_portability_subset`](KHR_PORTABILITY_SUBSET_NAME).
-///
-/// Extends [`VkPhysicalDeviceProperties2`](PhysicalDeviceProperties2): their `push_next`
-/// accepts this structure.
-#[doc(alias = "VkPhysicalDevicePortabilitySubsetPropertiesKHR")]
-#[cfg(feature = "beta")]
-#[repr(C)]
-#[derive(Copy, Clone)]
-#[cfg_attr(feature = "debug", derive(Debug))]
-pub struct PhysicalDevicePortabilitySubsetPropertiesKHR<'a> {
-    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
-    pub s_type: StructureType,
-    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
-    pub p_next: *mut c_void,
-    /// `minVertexInputBindingStrideAlignment` indicates the minimum alignment for vertex input
-    /// strides. [`VkVertexInputBindingDescription`](VertexInputBindingDescription)::`stride` must
-    /// be a multiple of, and at least as large as, this value. The value must be a power of two.
-    pub min_vertex_input_binding_stride_alignment: u32,
-    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
-    pub _marker: PhantomData<&'a ()>,
-}
-
-#[cfg(feature = "beta")]
-unsafe impl Send for PhysicalDevicePortabilitySubsetPropertiesKHR<'_> {}
-#[cfg(feature = "beta")]
-unsafe impl Sync for PhysicalDevicePortabilitySubsetPropertiesKHR<'_> {}
-
-#[cfg(feature = "beta")]
-impl Default for PhysicalDevicePortabilitySubsetPropertiesKHR<'_> {
-    fn default() -> Self {
-        Self {
-            s_type: StructureType::PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR,
-            p_next: core::ptr::null_mut(),
-            min_vertex_input_binding_stride_alignment: 0,
-            _marker: PhantomData,
-        }
-    }
-}
-
-#[cfg(feature = "beta")]
-impl<'a> PhysicalDevicePortabilitySubsetPropertiesKHR<'a> {
-    /// Sets
-    /// [`min_vertex_input_binding_stride_alignment`](Self::min_vertex_input_binding_stride_alignment).
-    pub fn min_vertex_input_binding_stride_alignment(mut self, value: u32) -> Self {
-        self.min_vertex_input_binding_stride_alignment = value;
-        self
-    }
-    /// Puts `next` at the head of the `pNext` chain of this structure.
-    ///
-    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
-    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
-    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
-    /// in the chain behind it.
-    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
-        self.p_next = push_chain(next, self.p_next);
-        self
-    }
-}
-
-#[cfg(feature = "beta")]
-unsafe impl TaggedStructure for PhysicalDevicePortabilitySubsetPropertiesKHR<'_> {
-    const STRUCTURE_TYPE: StructureType =
-        StructureType::PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR;
-}
 
 /// Structure indicating support for VK_NV_present_barrier extension.
 ///
@@ -83893,7 +84203,7 @@ pub struct PhysicalDevicePrimitiveRestartIndexFeaturesEXT<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `primitiveRestartIndex` specifies whether the index for primitive restart can be set
+    /// `primitiveRestartIndex` specifies whether the index for primitive restart can be set.
     pub primitive_restart_index: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -84491,9 +84801,9 @@ pub struct PhysicalDeviceProtectedMemoryProperties<'a> {
     /// `protectedNoFault` specifies how an implementation behaves when an application attempts to
     /// write to unprotected memory in a protected queue operation, read from protected memory in an
     /// unprotected queue operation, or perform a query in a protected queue operation. If this
-    /// limit is [`VK_TRUE`](TRUE), such writes will be discarded or have undefined values written;
-    /// reads and queries will return poison. If this limit is [`VK_FALSE`](FALSE), applications
-    /// must not perform these operations. See Protected Memory Access Rules for more information.
+    /// limit is [`VK_TRUE`](TRUE), such writes will be discarded or have poison written; reads and
+    /// queries will return poison. If this limit is [`VK_FALSE`](FALSE), applications must not
+    /// perform these operations. See Protected Memory Access Rules for more information.
     pub protected_no_fault: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -85538,7 +85848,7 @@ pub struct PhysicalDeviceRayTracingInvocationReorderPropertiesEXT<'a> {
     /// reorder at the reorder calls.
     pub ray_tracing_invocation_reorder_reordering_hint: RayTracingInvocationReorderModeEXT,
     /// `maxShaderBindingTableRecordIndex` is the maximum shader binding table record index allowed
-    /// to be passed in to `OpHitObjectSetShaderBindingTableRecordIndexEXT`
+    /// to be passed in to `OpHitObjectSetShaderBindingTableRecordIndexEXT`.
     pub max_shader_binding_table_record_index: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -85758,7 +86068,7 @@ pub struct PhysicalDeviceRayTracingMaintenance1FeaturesKHR<'a> {
     /// - A new access flag
     ///   [`VK_ACCESS_2_SHADER_BINDING_TABLE_READ_BIT_KHR`](AccessFlagBits2::SHADER_BINDING_TABLE_READ_KHR).
     /// - A new pipeline stage flag bit
-    ///   [`VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_COPY_BIT_KHR`](PipelineStageFlagBits2::ACCELERATION_STRUCTURE_COPY_KHR)
+    ///   [`VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_COPY_BIT_KHR`](PipelineStageFlagBits2::ACCELERATION_STRUCTURE_COPY_KHR).
     pub ray_tracing_maintenance1: Bool32,
     /// `rayTracingPipelineTraceRaysIndirect2` indicates whether the implementation supports the
     /// extended indirect ray tracing command
@@ -86038,7 +86348,7 @@ pub struct PhysicalDeviceRayTracingPipelinePropertiesKHR<'a> {
     /// `shaderGroupHandleAlignment` is the required alignment in bytes for each entry in a shader
     /// binding table. The value must be a power of two.
     pub shader_group_handle_alignment: u32,
-    /// `maxRayHitAttributeSize` is the maximum size in bytes for a ray attribute structure
+    /// `maxRayHitAttributeSize` is the maximum size in bytes for a ray attribute structure.
     pub max_ray_hit_attribute_size: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -87546,8 +87856,11 @@ pub struct PhysicalDeviceShaderAbortPropertiesKHR<'a> {
     pub s_type: StructureType,
     /// The C member `void* pNext`.
     pub p_next: *mut c_void,
-    /// `maxShaderAbortMessageSize` indicates the maximum size of a shader abort message that the
-    /// application can specify.
+    /// `maxShaderAbortMessageSize` is the maximum size in bytes of a single shader abort message
+    /// that can be reported by `OpAbortKHR`. The size of a message is 8 bytes for the size value,
+    /// plus the size of the payload as described in
+    /// [`VkDeviceFaultShaderAbortMessageInfoKHR`](DeviceFaultShaderAbortMessageInfoKHR), not
+    /// including any padding after the payload.
     pub max_shader_abort_message_size: u64,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -88247,7 +88560,7 @@ pub struct PhysicalDeviceShaderConstantDataFeaturesKHR<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `shaderConstantData` specifies whether the implementation supports SPIR-V modules that use
-    /// the `VK_KHR_shader_constant_data` extension.
+    /// the `SPV_KHR_constant_data` extension.
     pub shader_constant_data: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -88968,7 +89281,73 @@ unsafe impl TaggedStructure for PhysicalDeviceShaderEarlyAndLateFragmentTestsFea
         StructureType::PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_AMD;
 }
 
-/// Structure describing whether shader enqueue within execution graphs are supported by the
+/// Structure describing whether early and late fragment tests can be supported by an
+/// implementation.
+///
+/// C structure
+/// [`VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT.html),
+/// provided by
+/// [`VK_EXT_shader_early_and_late_fragment_tests`](EXT_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_NAME).
+///
+/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
+/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `shaderEarlyAndLateFragmentTests` indicates whether the implementation supports the
+    /// `EarlyAndLateFragmentTestsEXT` `Execution` `Mode`.
+    pub shader_early_and_late_fragment_tests: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT<'_> {}
+unsafe impl Sync for PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT<'_> {}
+
+impl Default for PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT<'_> {
+    fn default() -> Self {
+        Self {
+            s_type:
+                StructureType::PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT,
+            p_next: core::ptr::null_mut(),
+            shader_early_and_late_fragment_tests: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT<'a> {
+    /// Sets [`shader_early_and_late_fragment_tests`](Self::shader_early_and_late_fragment_tests) to
+    /// `VK_TRUE` or `VK_FALSE`.
+    pub fn shader_early_and_late_fragment_tests(mut self, value: bool) -> Self {
+        self.shader_early_and_late_fragment_tests = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT;
+}
+
+/// Structure describing whether shader enqueue within execution graphs is supported by the
 /// implementation.
 ///
 /// C structure
@@ -90587,7 +90966,7 @@ pub struct PhysicalDeviceShaderMaximalReconvergenceFeaturesKHR<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `shaderMaximalReconvergence` specifies whether the implementation supports the shader
-    /// execution mode `MaximallyReconvergesKHR`
+    /// execution mode `MaximallyReconvergesKHR`.
     pub shader_maximal_reconvergence: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -91613,7 +91992,7 @@ pub struct PhysicalDeviceShaderSplitBarrierPropertiesEXT<'a> {
     pub p_next: *mut c_void,
     /// `splitBarrierReservedSharedMemory` is the number of bytes of shared memory reserved for the
     /// implementation when the module executes `OpControlBarrierArriveEXT` or
-    /// `OpControlBarrierWaitEXT` instructions
+    /// `OpControlBarrierWaitEXT` instructions.
     pub split_barrier_reserved_shared_memory: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -91890,7 +92269,7 @@ pub struct PhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `shaderSubgroupUniformControlFlow` specifies whether the implementation supports the shader
-    /// execution mode `SubgroupUniformControlFlowKHR`
+    /// execution mode `SubgroupUniformControlFlowKHR`.
     pub shader_subgroup_uniform_control_flow: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -92106,7 +92485,7 @@ pub struct PhysicalDeviceShaderTileImagePropertiesEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `shaderTileImageCoherentReadAccelerated` is a boolean that will be [`VK_TRUE`](TRUE) if
-    /// coherent reads of tile image data is accelerated.
+    /// coherent reads of tile image data are accelerated.
     pub shader_tile_image_coherent_read_accelerated: Bool32,
     /// `shaderTileImageReadSampleFromPixelRateInvocation` is a boolean that will be
     /// [`VK_TRUE`](TRUE) if reading from samples from a pixel rate fragment invocation is supported
@@ -92241,7 +92620,7 @@ unsafe impl TaggedStructure for PhysicalDeviceShaderUniformBufferUnsizedArrayFea
         StructureType::PHYSICAL_DEVICE_SHADER_UNIFORM_BUFFER_UNSIZED_ARRAY_FEATURES_EXT;
 }
 
-/// Structure describing support for untyped pointers in shader by an implementation.
+/// Structure describing support for untyped pointers in shaders by an implementation.
 ///
 /// C structure
 /// [`VkPhysicalDeviceShaderUntypedPointersFeaturesKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceShaderUntypedPointersFeaturesKHR.html),
@@ -93351,11 +93730,10 @@ pub struct PhysicalDeviceTensorFeaturesARM<'a> {
     /// `shaderTensorAccess` indicates whether shader modules can declare the `TensorsARM`
     /// capability.
     pub shader_tensor_access: Bool32,
-    /// `shaderStorageTensorArrayDynamicIndexing`, which the specification describes under the name
-    /// `shaderStorageBufferArrayDynamicIndexing`: `shaderStorageBufferArrayDynamicIndexing`
-    /// indicates whether arrays of storage tensors can be indexed by dynamically uniform integer
-    /// expressions in shader code. If this feature is not enabled, resources with a descriptor type
-    /// of [`VK_DESCRIPTOR_TYPE_TENSOR_ARM`](DescriptorType::TENSOR_ARM) must be indexed only by
+    /// `shaderStorageTensorArrayDynamicIndexing` indicates whether arrays of storage tensors can be
+    /// indexed by dynamically uniform integer expressions in shader code. If this feature is not
+    /// enabled, resources with a descriptor type of
+    /// [`VK_DESCRIPTOR_TYPE_TENSOR_ARM`](DescriptorType::TENSOR_ARM) must be indexed only by
     /// constant integral expressions when aggregated into arrays in shader code. This also
     /// indicates whether shader modules can declare the `StorageTensorArrayDynamicIndexingARM`
     /// capability.
@@ -93486,7 +93864,7 @@ pub struct PhysicalDeviceTensorPropertiesARM<'a> {
     /// `maxTensorSize` is the maximum size, in bytes, of a tensor.
     pub max_tensor_size: u64,
     /// `maxTensorShaderAccessArrayLength` is the maximum number of elements in an array returned by
-    /// `OpTensoReadARM` or consumed by `OpTensorWriteARM`.
+    /// `OpTensorReadARM` or consumed by `OpTensorWriteARM`.
     pub max_tensor_shader_access_array_length: u32,
     /// `maxTensorShaderAccessSize` is the maximum size in bytes of the data that can be read from a
     /// tensor with `OpTensorReadARM` or written to a tensor with `OpTensorWriteARM`.
@@ -93518,7 +93896,7 @@ pub struct PhysicalDeviceTensorPropertiesARM<'a> {
     /// `shaderStorageTensorArrayNonUniformIndexingNative` is a boolean value indicating whether
     /// storage tensor descriptors natively support nonuniform indexing. If this is
     /// [`VK_FALSE`](FALSE), then a single dynamic instance of an instruction that nonuniformly
-    /// indexes an array of storage buffers may execute multiple times in order to access all the
+    /// indexes an array of storage tensors may execute multiple times in order to access all the
     /// descriptors.
     pub shader_storage_tensor_array_non_uniform_indexing_native: Bool32,
     /// `shaderTensorSupportedStages` is a bitfield of
@@ -94147,7 +94525,7 @@ pub struct PhysicalDeviceTileMemoryHeapPropertiesQCOM<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `queueSubmitBoundary` is a boolean describing if tile memory becomes undefined at a queue
+    /// `queueSubmitBoundary` is a boolean describing if tile memory becomes poison at a queue
     /// submit boundary instead of the default command buffer submission batch boundary.
     pub queue_submit_boundary: Bool32,
     /// `tileBufferTransfers` is a boolean describing if buffers bound to tile memory support
@@ -94466,7 +94844,7 @@ unsafe impl TaggedStructure for PhysicalDeviceTileShadingFeaturesQCOM<'_> {
 #[derive(Copy, Clone)]
 #[cfg_attr(feature = "debug", derive(Debug))]
 pub struct PhysicalDeviceTileShadingPropertiesQCOM<'a> {
-    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
@@ -94913,7 +95291,7 @@ pub struct PhysicalDeviceTransformFeedbackPropertiesEXT<'a> {
     /// [`vkCmdBindTransformFeedbackBuffersEXT`](crate::Device::cmd_bind_transform_feedback_buffers_ext).
     pub max_transform_feedback_buffer_size: DeviceSize,
     /// `maxTransformFeedbackStreamDataSize` is the maximum amount of data in bytes for each vertex
-    /// that captured to one or more transform feedback buffers associated with a specific vertex
+    /// that is captured to one or more transform feedback buffers associated with a specific vertex
     /// stream.
     pub max_transform_feedback_stream_data_size: u32,
     /// `maxTransformFeedbackBufferDataSize` is the maximum amount of data in bytes for each vertex
@@ -95072,7 +95450,7 @@ pub struct PhysicalDeviceUnifiedImageLayoutsFeaturesKHR<'a> {
     pub unified_image_layouts: Bool32,
     /// `unifiedImageLayoutsVideo` specifies whether
     /// [`VK_IMAGE_LAYOUT_GENERAL`](ImageLayout::GENERAL) can be used in place of any of the
-    /// following image layouts with no loss in efficiency.
+    /// following image layouts with no loss in efficiency:
     ///
     /// - [`VK_IMAGE_LAYOUT_VIDEO_DECODE_DST_KHR`](ImageLayout::VIDEO_DECODE_DST_KHR)
     /// - [`VK_IMAGE_LAYOUT_VIDEO_DECODE_SRC_KHR`](ImageLayout::VIDEO_DECODE_SRC_KHR)
@@ -95288,6 +95666,71 @@ pub type PhysicalDeviceVariablePointerFeaturesKHR<'a> = PhysicalDeviceVariablePo
 /// `VkPhysicalDeviceVariablePointersFeaturesKHR`.
 #[doc(alias = "VkPhysicalDeviceVariablePointersFeaturesKHR")]
 pub type PhysicalDeviceVariablePointersFeaturesKHR<'a> = PhysicalDeviceVariablePointersFeatures<'a>;
+
+/// Structure describing support for unrestricted vertex address binding.
+///
+/// C structure
+/// [`VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT.html),
+/// provided by
+/// [`VK_EXT_vertex_address_binding_unrestricted`](EXT_VERTEX_ADDRESS_BINDING_UNRESTRICTED_NAME).
+///
+/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
+/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `vertexAddressBindingUnrestricted` specifies whether the implementation supports using
+    /// [`vkCmdBindVertexBuffers3KHR`](crate::Device::cmd_bind_vertex_buffers3_khr) to bind vertex
+    /// buffer addresses without bounds checking.
+    pub vertex_address_binding_unrestricted: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT<'_> {}
+unsafe impl Sync for PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT<'_> {}
+
+impl Default for PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT,
+            p_next: core::ptr::null_mut(),
+            vertex_address_binding_unrestricted: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT<'a> {
+    /// Sets [`vertex_address_binding_unrestricted`](Self::vertex_address_binding_unrestricted) to
+    /// `VK_TRUE` or `VK_FALSE`.
+    pub fn vertex_address_binding_unrestricted(mut self, value: bool) -> Self {
+        self.vertex_address_binding_unrestricted = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT;
+}
 
 /// Structure describing if fetching of vertex attribute may be repeated for instanced
 /// rendering.
@@ -96600,9 +97043,9 @@ pub struct PhysicalDeviceVulkan11Properties<'a> {
     /// `protectedNoFault` specifies how an implementation behaves when an application attempts to
     /// write to unprotected memory in a protected queue operation, read from protected memory in an
     /// unprotected queue operation, or perform a query in a protected queue operation. If this
-    /// limit is [`VK_TRUE`](TRUE), such writes will be discarded or have undefined values written;
-    /// reads and queries will return poison. If this limit is [`VK_FALSE`](FALSE), applications
-    /// must not perform these operations. See Protected Memory Access Rules for more information.
+    /// limit is [`VK_TRUE`](TRUE), such writes will be discarded or have poison written; reads and
+    /// queries will return poison. If this limit is [`VK_FALSE`](FALSE), applications must not
+    /// perform these operations. See Protected Memory Access Rules for more information.
     pub protected_no_fault: Bool32,
     /// `maxPerSetDescriptors` is a maximum number of descriptors (summed over all descriptor types)
     /// in a single descriptor set that is guaranteed to satisfy any implementation-dependent
@@ -96773,7 +97216,7 @@ pub struct PhysicalDeviceVulkan12Features<'a> {
     /// `storageBuffer8BitAccess` indicates whether objects in the `StorageBuffer`,
     /// `ShaderRecordBufferKHR`, or `PhysicalStorageBuffer` storage class with the `Block`
     /// decoration can have 8-bit integer members. If this feature is not enabled, 8-bit integer
-    /// members must not be used in such objects unless the `shaderUntypedPointer` feature is
+    /// members must not be used in such objects unless the `shaderUntypedPointers` feature is
     /// enabled and they are accessed in 32-bit multiples or 16-bit multiples if the
     /// `storageBuffer16BitAccess` feature is enabled. This also indicates whether shader modules
     /// can declare the `StorageBuffer8BitAccess` capability.
@@ -97677,7 +98120,7 @@ pub struct PhysicalDeviceVulkan12Properties<'a> {
     /// bit set. While an application can allocate input attachment descriptors from a pool created
     /// with
     /// [`VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT`](DescriptorPoolCreateFlagBits::UPDATE_AFTER_BIND),
-    /// and can include dynamic uniform buffer descriptors in descriptor set layouts created with
+    /// and can include input attachment descriptors in descriptor set layouts created with
     /// [`VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT`](DescriptorSetLayoutCreateFlagBits::UPDATE_AFTER_BIND_POOL),
     /// bindings for these descriptors must not be created with
     /// [`VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT`](DescriptorBindingFlagBits::UPDATE_AFTER_BIND).
@@ -98630,7 +99073,7 @@ pub struct PhysicalDeviceVulkan13Properties<'a> {
     /// `uniformTexelBufferOffsetSingleTexelAlignment` indicates whether single texel alignment is
     /// sufficient for a uniform texel buffer of any format.
     pub uniform_texel_buffer_offset_single_texel_alignment: Bool32,
-    /// `maxBufferSize` is the maximum size `VkBuffer` that can be created.
+    /// `maxBufferSize` is the maximum size of a `VkBuffer` that can be created.
     pub max_buffer_size: DeviceSize,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -99186,7 +99629,7 @@ pub struct PhysicalDeviceVulkan14Features<'a> {
     pub maintenance5: Bool32,
     /// `maintenance6` indicates that the implementation supports the following:
     ///
-    /// - `VK_NULL_HANDLE` can be used when binding an index buffer
+    /// - `VK_NULL_HANDLE` can be used when binding an index buffer.
     /// - [`VkBindMemoryStatus`](BindMemoryStatus) can be included in the `pNext` chain of the
     ///   [`VkBindBufferMemoryInfo`](BindBufferMemoryInfo) and
     ///   [`VkBindImageMemoryInfo`](BindImageMemoryInfo) structures, enabling applications to
@@ -99462,16 +99905,16 @@ pub struct PhysicalDeviceVulkan14Properties<'a> {
     /// implementation clamps the inputs to combiner operations.
     pub fragment_shading_rate_clamp_combiner_inputs: Bool32,
     /// `defaultRobustnessStorageBuffers` describes the behavior of out of bounds accesses made to
-    /// storage buffers when no robustness features are enabled
+    /// storage buffers when no robustness features are enabled.
     pub default_robustness_storage_buffers: PipelineRobustnessBufferBehavior,
     /// `defaultRobustnessUniformBuffers` describes the behavior of out of bounds accesses made to
-    /// uniform buffers when no robustness features are enabled
+    /// uniform buffers when no robustness features are enabled.
     pub default_robustness_uniform_buffers: PipelineRobustnessBufferBehavior,
     /// `defaultRobustnessVertexInputs` describes the behavior of out of bounds accesses made to
-    /// vertex input attributes when no robustness features are enabled
+    /// vertex input attributes when no robustness features are enabled.
     pub default_robustness_vertex_inputs: PipelineRobustnessBufferBehavior,
     /// `defaultRobustnessImages` describes the behavior of out of bounds accesses made to images
-    /// when no robustness features are enabled
+    /// when no robustness features are enabled.
     pub default_robustness_images: PipelineRobustnessImageBehavior,
     /// `copySrcLayoutCount` is an integer related to the number of image layouts for host copies
     /// from images available or queried, as described below.
@@ -100144,6 +100587,99 @@ unsafe impl TaggedStructure for PhysicalDeviceYcbcrImageArraysFeaturesEXT<'_> {
         StructureType::PHYSICAL_DEVICE_YCBCR_IMAGE_ARRAYS_FEATURES_EXT;
 }
 
+/// Structure describing mipmapped Y′C<sub>B</sub>C<sub>R</sub> image features that can be
+/// supported by an implementation.
+///
+/// C structure
+/// [`VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV.html),
+/// provided by [`VK_NV_ycbcr_image_mipmaps`](NV_YCBCR_IMAGE_MIPMAPS_NAME).
+///
+/// Extends [`VkDeviceCreateInfo`](DeviceCreateInfo) and
+/// [`VkPhysicalDeviceFeatures2`](PhysicalDeviceFeatures2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct PhysicalDeviceYcbcrImageMipmapsFeaturesNV<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `ycbcrImageMipmaps` indicates that the implementation supports creating images with a format
+    /// that requires Y′C<sub>B</sub>C<sub>R</sub> conversion and has more than one mip level. The
+    /// maximum number of mip levels supported for a particular format, image type, tiling, usage
+    /// and set of creation flags is reported by
+    /// [`VkImageFormatProperties`](ImageFormatProperties)::`maxMipLevels`. That maximum does not
+    /// depend on which transfer, sampled, storage, and color or input attachment usages the usage
+    /// includes, as described for [`VkImageFormatProperties`](ImageFormatProperties), so an image
+    /// with more than one mip level supports each of those usages that an image created with the
+    /// same parameters and one mip level supports. Every mip level and every array layer of such an
+    /// image, level `0` included, is accessible to graphics and compute operations through an image
+    /// view that selects exactly that one mip level and one array layer, as described for
+    /// [`VkImageViewCreateInfo`](ImageViewCreateInfo). An application selects any supported number
+    /// of levels, up to the number of levels in the complete mipmap chain, by specifying
+    /// [`VkImageCreateInfo`](ImageCreateInfo)::`mipLevels`. The dimensions of each level and of
+    /// each of its planes, and the number of levels in the complete mipmap chain, are defined in
+    /// Images With Formats Requiring Y′C<sub>B</sub>C<sub>R</sub> Conversion.
+    ///
+    /// Image views that select more than one mip level or more than one array layer of such an
+    /// image, for usages other than video coding and transfer usages, and sampling such an image
+    /// with sampler Y′C<sub>B</sub>C<sub>R</sub> conversion through one image view that selects
+    /// several mip levels, are optional. Their support depends on the format and on the other
+    /// parameters an image is created with, and is reported by
+    /// [`VkYcbcrImageMipmapsImageFormatPropertiesNV`](YcbcrImageMipmapsImageFormatPropertiesNV), as
+    /// the Y′C<sub>B</sub>C<sub>R</sub> mipmap properties of the image. Without that support, an
+    /// image view of such an image with more than one mip level, unless the usage of the image view
+    /// is limited to video coding and transfer usages, selects exactly one mip level and one array
+    /// layer, which can be any level and layer of the image, as described for
+    /// [`VkImageViewCreateInfo`](ImageViewCreateInfo). Graphics and compute operations then access
+    /// every mip level and array layer of such an image, level `0` included, through image views
+    /// that each select one mip level and one array layer, and copy commands and video coding
+    /// operations access them directly. Image views of images with one mip level are not affected,
+    /// and can select several array layers.
+    pub ycbcr_image_mipmaps: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for PhysicalDeviceYcbcrImageMipmapsFeaturesNV<'_> {}
+unsafe impl Sync for PhysicalDeviceYcbcrImageMipmapsFeaturesNV<'_> {}
+
+impl Default for PhysicalDeviceYcbcrImageMipmapsFeaturesNV<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV,
+            p_next: core::ptr::null_mut(),
+            ycbcr_image_mipmaps: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> PhysicalDeviceYcbcrImageMipmapsFeaturesNV<'a> {
+    /// Sets [`ycbcr_image_mipmaps`](Self::ycbcr_image_mipmaps) to `VK_TRUE` or `VK_FALSE`.
+    pub fn ycbcr_image_mipmaps(mut self, value: bool) -> Self {
+        self.ycbcr_image_mipmaps = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for PhysicalDeviceYcbcrImageMipmapsFeaturesNV<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV;
+}
+
 /// Structure describing whether the implementation supports cleared allocation functionality.
 ///
 /// C structure
@@ -100425,8 +100961,8 @@ unsafe impl TaggedStructure for PipelineBinaryDataInfoKHR<'_> {
 pub struct PipelineBinaryDataKHR<'a> {
     /// `dataSize` is the size of the `pData` buffer in bytes.
     pub data_size: usize,
-    /// `pData` is a pointer to a buffer of `size` bytes that contains pipeline binary data obtained
-    /// from `vkGetPipelineBinaryDataKHR`.
+    /// `pData` is a pointer to a buffer of `dataSize` bytes that contains pipeline binary data
+    /// obtained from `vkGetPipelineBinaryDataKHR`.
     pub p_data: *mut c_void,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -100717,15 +101253,15 @@ unsafe impl TaggedStructure for PipelineBinaryKeyKHR<'_> {
 #[derive(Copy, Clone)]
 #[cfg_attr(feature = "debug", derive(Debug))]
 pub struct PipelineBinaryKeysAndDataKHR<'a> {
-    /// `binaryCount` is the size of the `pPipelineBinaryKeys` and `pPipelineBinaryData` arrays
+    /// `binaryCount` is the size of the `pPipelineBinaryKeys` and `pPipelineBinaryData` arrays.
     pub binary_count: u32,
     /// `pPipelineBinaryKeys` is a pointer to an array of
     /// [`VkPipelineBinaryKeyKHR`](PipelineBinaryKeyKHR) structures containing the pipeline binary
-    /// keys
+    /// keys.
     pub p_pipeline_binary_keys: *const PipelineBinaryKeyKHR<'a>,
     /// `pPipelineBinaryData` is a pointer to an array of
     /// [`VkPipelineBinaryDataKHR`](PipelineBinaryDataKHR) structures containing the pipeline binary
-    /// data
+    /// data.
     pub p_pipeline_binary_data: *const PipelineBinaryDataKHR<'a>,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -101230,7 +101766,8 @@ pub struct PipelineColorBlendStateCreateInfo<'a> {
     /// [`VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT`](DynamicState::COLOR_WRITE_MASK_EXT) dynamic states
     /// set, and either
     /// [`VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT`](DynamicState::COLOR_BLEND_ADVANCED_EXT) set or
-    /// the advancedBlendCoherentOperations feature is not enabled.
+    /// the [`VK_EXT_blend_operation_advanced`](EXT_BLEND_OPERATION_ADVANCED_NAME) extension not
+    /// enabled.
     pub attachment_count: u32,
     /// `pAttachments` is a pointer to an array of
     /// [`VkPipelineColorBlendAttachmentState`](PipelineColorBlendAttachmentState) structures
@@ -101240,7 +101777,8 @@ pub struct PipelineColorBlendStateCreateInfo<'a> {
     /// [`VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT`](DynamicState::COLOR_WRITE_MASK_EXT) dynamic states
     /// set, and either
     /// [`VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT`](DynamicState::COLOR_BLEND_ADVANCED_EXT) set or
-    /// the advancedBlendCoherentOperations feature is not enabled.
+    /// the [`VK_EXT_blend_operation_advanced`](EXT_BLEND_OPERATION_ADVANCED_NAME) extension not
+    /// enabled.
     pub p_attachments: *const PipelineColorBlendAttachmentState,
     /// `blendConstants` is a pointer to an array of four values used as the R, G, B, and A
     /// components of the blend constant that are used in blending, depending on the blend factor.
@@ -104263,7 +104801,7 @@ pub struct PipelineRenderingCreateInfo<'a> {
     /// `viewMask` is a bitfield of view indices describing which views are active during rendering.
     /// It must match [`VkRenderingInfo`](RenderingInfo)::`viewMask` when rendering.
     pub view_mask: u32,
-    /// `colorAttachmentCount` is the number of entries in `pColorAttachmentFormats`
+    /// `colorAttachmentCount` is the number of entries in `pColorAttachmentFormats`.
     pub color_attachment_count: u32,
     /// `pColorAttachmentFormats` is a pointer to an array of [`VkFormat`](Format) values defining
     /// the format of color attachments used in this pipeline.
@@ -104453,7 +104991,7 @@ pub struct PipelineRobustnessCreateInfo<'a> {
     /// - [`VK_DESCRIPTOR_TYPE_INLINE_UNIFORM_BLOCK`](DescriptorType::INLINE_UNIFORM_BLOCK)
     pub uniform_buffers: PipelineRobustnessBufferBehavior,
     /// `vertexInputs` describes the behavior of out of bounds accesses made to vertex input
-    /// attributes
+    /// attributes and index buffers
     pub vertex_inputs: PipelineRobustnessBufferBehavior,
     /// `images` describes the behavior of out of bounds accesses made to resources bound as:
     ///
@@ -105465,7 +106003,7 @@ pub struct PipelineViewportDepthClipControlCreateInfoEXT<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `negativeOneToOne` sets the z<sub>m</sub> in the _view volume_ to -w<sub>c</sub>
+    /// `negativeOneToOne` sets the z<sub>m</sub> in the _view volume_ to -w<sub>c</sub>.
     pub negative_one_to_one: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -106674,7 +107212,7 @@ impl PresentStageTimeEXT {
     }
 }
 
-/// The earliest time image should be presented.
+/// The earliest time an image should be presented.
 ///
 /// C structure
 /// [`VkPresentTimeGOOGLE`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPresentTimeGOOGLE.html),
@@ -107358,7 +107896,7 @@ pub struct PushConstantRange {
     /// `stageFlags` is a set of stage flags describing the shader stages that will access a range
     /// of push constants. If a particular stage is not included in the range, then accessing
     /// members of that range of push constants from the corresponding shader stage will return
-    /// undefined values.
+    /// poison.
     pub stage_flags: ShaderStageFlags,
     /// `offset` and `size` are the start offset and size, respectively, consumed by the range. Both
     /// `offset` and `size` are in units of bytes and must be a multiple of 4. The layout of the
@@ -107414,8 +107952,8 @@ pub struct PushConstantsInfo<'a> {
     pub p_next: *const c_void,
     /// `layout` is the pipeline layout used to program the push constant updates. If the
     /// `dynamicPipelineLayout` feature is enabled, `layout` can be `VK_NULL_HANDLE` and the layout
-    /// must be specified by chaining [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo)
-    /// structure off the `pNext`
+    /// must be specified by chaining a [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo)
+    /// structure off the `pNext`.
     pub layout: PipelineLayout,
     /// `stageFlags` is a bitmask of [`VkShaderStageFlagBits`](ShaderStageFlagBits) specifying the
     /// shader stages that will use the push constants in the updated range.
@@ -107585,8 +108123,8 @@ pub struct PushDescriptorSetInfo<'a> {
     pub stage_flags: ShaderStageFlags,
     /// `layout` is a [`VkPipelineLayout`](PipelineLayout) object used to program the bindings. If
     /// the `dynamicPipelineLayout` feature is enabled, `layout` can be `VK_NULL_HANDLE` and the
-    /// layout must be specified by chaining
-    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`
+    /// layout must be specified by chaining a
+    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`.
     pub layout: PipelineLayout,
     /// `set` is the set number of the descriptor set in the pipeline layout that will be updated.
     pub set: u32,
@@ -107695,8 +108233,8 @@ pub struct PushDescriptorSetWithTemplateInfo<'a> {
     /// `layout` is a [`VkPipelineLayout`](PipelineLayout) object used to program the bindings. It
     /// must be compatible with the layout used to create the `descriptorUpdateTemplate` handle. If
     /// the `dynamicPipelineLayout` feature is enabled, `layout` can be `VK_NULL_HANDLE` and the
-    /// layout must be specified by chaining
-    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`
+    /// layout must be specified by chaining a
+    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`.
     pub layout: PipelineLayout,
     /// `set` is the set number of the descriptor set in the pipeline layout that will be updated.
     /// This must be the same number used to create the `descriptorUpdateTemplate` handle.
@@ -107839,7 +108377,7 @@ pub struct QueryPoolCreateInfo<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `flags` is a bitmask of [`VkQueryPoolCreateFlagBits`](QueryPoolCreateFlagBits)
+    /// `flags` is a bitmask of [`VkQueryPoolCreateFlagBits`](QueryPoolCreateFlagBits).
     pub flags: QueryPoolCreateFlags,
     /// `queryType` is a [`VkQueryType`](QueryType) value specifying the type of queries managed by
     /// the pool.
@@ -108016,7 +108554,7 @@ pub struct QueryPoolPerformanceQueryCreateInfoINTEL<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `performanceCountersSampling` describe how performance queries should be captured.
+    /// `performanceCountersSampling` describes how performance queries should be captured.
     pub performance_counters_sampling: QueryPoolSamplingModeINTEL,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -108880,7 +109418,7 @@ pub struct QueueFamilyOwnershipTransferPropertiesKHR<'a> {
     /// `optimalImageTransferToQueueFamilies` is a bitmask of queue family indices that indicates
     /// which queue families belonging to the same logical device support implicitly acquiring
     /// optimal image resources owned by this queue family, without the resources' contents becoming
-    /// undefined.
+    /// poison.
     pub optimal_image_transfer_to_queue_families: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -109241,6 +109779,9 @@ unsafe impl TaggedStructure for RayTracingPipelineClusterAccelerationStructureCr
 /// C structure
 /// [`VkRayTracingPipelineCreateInfoKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkRayTracingPipelineCreateInfoKHR.html),
 /// provided by [`VK_KHR_ray_tracing_pipeline`](KHR_RAY_TRACING_PIPELINE_NAME).
+///
+/// Extends [`VkPipelineCreateInfoKHR`](PipelineCreateInfoKHR): their `push_next` accepts this
+/// structure.
 #[doc(alias = "VkRayTracingPipelineCreateInfoKHR")]
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -110011,7 +110552,7 @@ pub struct ReleaseCapturedPipelineDataInfoKHR<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
-    /// `pipeline` the handle of the pipeline object to release the data from.
+    /// `pipeline` is the handle of the pipeline object to release the data from.
     pub pipeline: Pipeline,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -110362,7 +110903,7 @@ pub struct RenderPassCreateInfo<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `flags` is a bitmask of [`VkRenderPassCreateFlagBits`](RenderPassCreateFlagBits)
+    /// `flags` is a bitmask of [`VkRenderPassCreateFlagBits`](RenderPassCreateFlagBits).
     pub flags: RenderPassCreateFlags,
     /// `attachmentCount` is the number of attachments used by this render pass.
     pub attachment_count: u32,
@@ -110511,7 +111052,7 @@ pub struct RenderPassCreateInfo2<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `flags` is a bitmask of [`VkRenderPassCreateFlagBits`](RenderPassCreateFlagBits)
+    /// `flags` is a bitmask of [`VkRenderPassCreateFlagBits`](RenderPassCreateFlagBits).
     pub flags: RenderPassCreateFlags,
     /// `attachmentCount` is the number of attachments used by this render pass.
     pub attachment_count: u32,
@@ -111540,7 +112081,7 @@ pub struct RenderPassStripeBeginInfoARM<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `stripeInfoCount` is the number of stripes in this render pass instance
+    /// `stripeInfoCount` is the number of stripes in this render pass instance.
     pub stripe_info_count: u32,
     /// `pStripeInfos` is a pointer to an array of `stripeInfoCount`
     /// [`VkRenderPassStripeInfoARM`](RenderPassStripeInfoARM) structures describing the stripes
@@ -111891,14 +112432,14 @@ impl RenderPassSubpassFeedbackInfoEXT {
 #[derive(Copy, Clone)]
 #[cfg_attr(feature = "debug", derive(Debug))]
 pub struct RenderPassTileShadingCreateInfoQCOM<'a> {
-    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `flags` is a bitmask of
     /// [`VkTileShadingRenderPassFlagBitsQCOM`](TileShadingRenderPassFlagBitsQCOM).
     pub flags: TileShadingRenderPassFlagsQCOM,
-    /// `tileApronSize` is a [`VkExtent2D`](Extent2D) describing the is size of the tiling apron in
+    /// `tileApronSize` is a [`VkExtent2D`](Extent2D) describing the size of the tiling apron in
     /// each dimension.
     pub tile_apron_size: Extent2D,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
@@ -112023,7 +112564,7 @@ pub struct RenderingAreaInfo<'a> {
     pub p_next: *const c_void,
     /// `viewMask` is the viewMask used for rendering.
     pub view_mask: u32,
-    /// `colorAttachmentCount` is the number of entries in `pColorAttachmentFormats`
+    /// `colorAttachmentCount` is the number of entries in `pColorAttachmentFormats`.
     pub color_attachment_count: u32,
     /// `pColorAttachmentFormats` is a pointer to an array of [`VkFormat`](Format) values defining
     /// the format of color attachments used in the render pass instance.
@@ -112133,7 +112674,7 @@ pub struct RenderingAttachmentFlagsInfoKHR<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `flags` is a bitmask of [`VkRenderingAttachmentFlagsKHR`](RenderingAttachmentFlagsKHR)
+    /// `flags` is a bitmask of [`VkRenderingAttachmentFlagsKHR`](RenderingAttachmentFlagsKHR).
     pub flags: RenderingAttachmentFlagsKHR,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -112448,7 +112989,7 @@ unsafe impl TaggedStructure for RenderingEndInfoKHR<'_> {
 #[doc(alias = "VkRenderingEndInfoEXT")]
 pub type RenderingEndInfoEXT<'a> = RenderingEndInfoKHR<'a>;
 
-/// Structure specifying fragment shading rate attachment information.
+/// Structure specifying fragment density map attachment information.
 ///
 /// C structure
 /// [`VkRenderingFragmentDensityMapAttachmentInfoEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkRenderingFragmentDensityMapAttachmentInfoEXT.html),
@@ -113122,7 +113663,7 @@ pub struct ResourceDescriptorInfoEXT<'a> {
     /// `type` is the type of descriptor to get.
     pub ty: DescriptorType,
     /// `data` is a [`VkResourceDescriptorDataEXT`](ResourceDescriptorDataEXT) union defining the
-    /// properties of a resource descriptor according to `type`
+    /// properties of a resource descriptor according to `type`.
     pub data: ResourceDescriptorDataEXT<'a>,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -113470,7 +114011,7 @@ pub struct SamplerBlockMatchWindowCreateInfoQCOM<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `windowExtent` is a [`VkExtent2D`](Extent2D) specifying a the width and height of the block
+    /// `windowExtent` is a [`VkExtent2D`](Extent2D) specifying the width and height of the block
     /// match window.
     pub window_extent: Extent2D,
     /// `windowCompareMode` is a
@@ -114015,7 +114556,7 @@ pub struct SamplerCustomBorderColorIndexCreateInfoEXT<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `index` is the `uint32_t` index value to use with the sampler
+    /// `index` is the `uint32_t` index value to use with the sampler.
     pub index: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -114268,7 +114809,7 @@ pub struct SamplerYcbcrConversionImageFormatProperties<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `combinedImageSamplerDescriptorCount` is the number of descriptors that the implementation
-    /// uses to access a sampled image with Y′C<sub>B</sub>C<sub>R</sub> conversion
+    /// uses to access a sampled image with Y′C<sub>B</sub>C<sub>R</sub> conversion.
     pub combined_image_sampler_descriptor_count: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -115381,12 +115922,12 @@ pub struct SetDescriptorBufferOffsetsInfoEXT<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `stageFlags` is a bitmask of [`VkShaderStageFlagBits`](ShaderStageFlagBits) specifying the
-    /// shader stages the descriptor sets will be bound to
+    /// shader stages the descriptor sets will be bound to.
     pub stage_flags: ShaderStageFlags,
     /// `layout` is a [`VkPipelineLayout`](PipelineLayout) object used to program the bindings. If
     /// the `dynamicPipelineLayout` feature is enabled, `layout` can be `VK_NULL_HANDLE` and the
     /// layout must be specified by chaining
-    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`
+    /// [`VkPipelineLayoutCreateInfo`](PipelineLayoutCreateInfo) structure off the `pNext`.
     pub layout: PipelineLayout,
     /// `firstSet` is the number of the first set to be bound.
     pub first_set: u32,
@@ -115597,9 +116138,9 @@ pub struct SetPresentConfigNV<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `numFramesPerBatch` is the number of frames to batch
+    /// `numFramesPerBatch` is the number of frames to batch.
     pub num_frames_per_batch: u32,
-    /// `presentConfigFeedback` will return the success or error status
+    /// `presentConfigFeedback` will return the success or error status.
     pub present_config_feedback: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -115703,9 +116244,9 @@ pub struct ShaderCreateInfoEXT<'a> {
     /// value of zero indicates this shader stage must be the last one.
     pub next_stage: ShaderStageFlags,
     /// `codeType` is a [`VkShaderCodeTypeEXT`](ShaderCodeTypeEXT) value specifying the type of the
-    /// shader code pointed to be `pCode`.
+    /// shader code pointed to by `pCode`.
     pub code_type: ShaderCodeTypeEXT,
-    /// `codeSize` is the size in bytes of the shader code pointed to be `pCode`.
+    /// `codeSize` is the size in bytes of the shader code pointed to by `pCode`.
     pub code_size: usize,
     /// `pCode` is a pointer to the shader code to use to create the shader.
     pub p_code: *const c_void,
@@ -115808,7 +116349,7 @@ impl<'a> ShaderCreateInfoEXT<'a> {
     /// Sets [`p_set_layouts`](Self::p_set_layouts) to the start of a slice of elements and
     /// [`set_layout_count`](Self::set_layout_count) to its length.
     ///
-    /// An empty slice stands for an array that is absent, which the registry allows for this
+    /// An empty slice stands for an array that is absent, which the specification allows for this
     /// member: it sets [`p_set_layouts`](Self::p_set_layouts) to a null pointer and leaves
     /// [`set_layout_count`](Self::set_layout_count) as it is. The exception is an empty slice that
     /// takes an array away: if [`p_set_layouts`](Self::p_set_layouts) is not null when the setter
@@ -115841,7 +116382,7 @@ impl<'a> ShaderCreateInfoEXT<'a> {
     /// Sets [`p_push_constant_ranges`](Self::p_push_constant_ranges) to the start of a slice of
     /// elements and [`push_constant_range_count`](Self::push_constant_range_count) to its length.
     ///
-    /// An empty slice stands for an array that is absent, which the registry allows for this
+    /// An empty slice stands for an array that is absent, which the specification allows for this
     /// member: it sets [`p_push_constant_ranges`](Self::p_push_constant_ranges) to a null pointer
     /// and leaves [`push_constant_range_count`](Self::push_constant_range_count) as it is. The
     /// exception is an empty slice that takes an array away: if
@@ -115910,7 +116451,7 @@ pub struct ShaderDescriptorSetAndBindingMappingInfoEXT<'a> {
     pub mapping_count: u32,
     /// `pMappings` is a pointer to an array of
     /// [`VkDescriptorSetAndBindingMappingEXT`](DescriptorSetAndBindingMappingEXT) structures
-    /// specifying mappings for a set of descriptors
+    /// specifying mappings for a set of descriptors.
     pub p_mappings: *const DescriptorSetAndBindingMappingEXT<'a>,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -116453,7 +116994,7 @@ impl ShaderResourceUsageAMD {
 #[derive(Copy, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "debug", derive(Debug))]
 pub struct ShaderStatisticsInfoAMD {
-    /// `shaderStageMask` are the combination of logical shader stages contained within this shader.
+    /// `shaderStageMask` is the combination of logical shader stages contained within this shader.
     pub shader_stage_mask: ShaderStageFlags,
     /// `resourceUsage` is a [`VkShaderResourceUsageAMD`](ShaderResourceUsageAMD) structure
     /// describing internal physical device resources used by this shader.
@@ -116795,7 +117336,7 @@ impl<'a> SparseBufferMemoryBindInfo<'a> {
 #[derive(Copy, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "debug", derive(Debug))]
 pub struct SparseImageFormatProperties {
-    /// `aspectMask` is a bitmask [`VkImageAspectFlagBits`](ImageAspectFlagBits) specifying which
+    /// `aspectMask` is a bitmask of [`VkImageAspectFlagBits`](ImageAspectFlagBits) specifying which
     /// aspects of the image the properties apply to.
     pub aspect_mask: ImageAspectFlags,
     /// `imageGranularity` is the width, height, and depth of the sparse image block in texels.
@@ -116919,7 +117460,7 @@ pub struct SparseImageMemoryBind {
     /// `memory` is the [`VkDeviceMemory`](DeviceMemory) object that the sparse image blocks of the
     /// image are bound to. If `memory` is `VK_NULL_HANDLE`, the sparse image blocks are unbound.
     pub memory: DeviceMemory,
-    /// `memoryOffset` is an offset into [`VkDeviceMemory`](DeviceMemory) object. If `memory` is
+    /// `memoryOffset` is an offset into the [`VkDeviceMemory`](DeviceMemory) object. If `memory` is
     /// `VK_NULL_HANDLE`, this value is ignored.
     pub memory_offset: DeviceSize,
     /// `flags` are sparse memory binding flags.
@@ -116982,13 +117523,13 @@ impl SparseImageMemoryBind {
 #[derive(Copy, Clone)]
 #[cfg_attr(feature = "debug", derive(Debug))]
 pub struct SparseImageMemoryBindInfo<'a> {
-    /// `image` is the [`VkImage`](Image) object to be bound
+    /// `image` is the [`VkImage`](Image) object to be bound.
     pub image: Image,
     /// `bindCount` is the number of [`VkSparseImageMemoryBind`](SparseImageMemoryBind) structures
-    /// in `pBinds` array
+    /// in the `pBinds` array.
     pub bind_count: u32,
     /// `pBinds` is a pointer to an array of [`VkSparseImageMemoryBind`](SparseImageMemoryBind)
-    /// structures
+    /// structures.
     pub p_binds: *const SparseImageMemoryBind,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -117068,7 +117609,7 @@ pub struct SparseImageMemoryRequirements {
     /// `imageMipTailStride` is the offset stride between each array-layer's mip tail, if
     /// `formatProperties.flags` does not contain
     /// [`VK_SPARSE_IMAGE_FORMAT_SINGLE_MIPTAIL_BIT`](SparseImageFormatFlagBits::SINGLE_MIPTAIL)
-    /// (otherwise the value is undefined).
+    /// (otherwise the value is poison).
     pub image_mip_tail_stride: DeviceSize,
 }
 
@@ -117587,7 +118128,7 @@ unsafe impl TaggedStructure for StreamDescriptorSurfaceCreateInfoGGP<'_> {
     const STRUCTURE_TYPE: StructureType = StructureType::STREAM_DESCRIPTOR_SURFACE_CREATE_INFO_GGP;
 }
 
-/// Structure specifying a device addresses with a stride.
+/// Structure specifying a device address with a stride.
 ///
 /// C structure
 /// [`VkStridedDeviceAddressNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkStridedDeviceAddressNV.html),
@@ -118160,7 +118701,7 @@ pub struct SubpassDependency {
     /// [`VK_PIPELINE_STAGE_ALL_GRAPHICS_BIT`](PipelineStageFlagBits::ALL_GRAPHICS).
     pub src_stage_mask: PipelineStageFlags,
     /// `dstStageMask` is a bitmask of [`VkPipelineStageFlagBits`](PipelineStageFlagBits) specifying
-    /// the destination stage mask If set to
+    /// the destination stage mask. If set to
     /// [`VK_PIPELINE_STAGE_ALL_COMMANDS_BIT`](PipelineStageFlagBits::ALL_COMMANDS), it is
     /// equivalent to setting it to
     /// [`VK_PIPELINE_STAGE_ALL_GRAPHICS_BIT`](PipelineStageFlagBits::ALL_GRAPHICS).
@@ -118258,7 +118799,7 @@ pub struct SubpassDependency2<'a> {
     /// [`VK_PIPELINE_STAGE_ALL_GRAPHICS_BIT`](PipelineStageFlagBits::ALL_GRAPHICS).
     pub src_stage_mask: PipelineStageFlags,
     /// `dstStageMask` is a bitmask of [`VkPipelineStageFlagBits`](PipelineStageFlagBits) specifying
-    /// the destination stage mask If set to
+    /// the destination stage mask. If set to
     /// [`VK_PIPELINE_STAGE_ALL_COMMANDS_BIT`](PipelineStageFlagBits::ALL_COMMANDS), it is
     /// equivalent to setting it to
     /// [`VK_PIPELINE_STAGE_ALL_GRAPHICS_BIT`](PipelineStageFlagBits::ALL_GRAPHICS).
@@ -119219,7 +119760,7 @@ pub struct SubresourceLayout {
     pub row_pitch: DeviceSize,
     /// `arrayPitch` describes the number of bytes between each array layer of an image.
     pub array_pitch: DeviceSize,
-    /// `depthPitch` describes the number of bytes between each slice of 3D image.
+    /// `depthPitch` describes the number of bytes between each slice of a 3D image.
     pub depth_pitch: DeviceSize,
 }
 
@@ -119433,7 +119974,7 @@ pub struct SurfaceCapabilities2EXT<'a> {
     /// [`VkSurfaceTransformFlagBitsKHR`](SurfaceTransformFlagBitsKHR) indicating the presentation
     /// transforms supported for the surface on the specified device. At least one bit will be set.
     pub supported_transforms: SurfaceTransformFlagsKHR,
-    /// `currentTransform` is [`VkSurfaceTransformFlagBitsKHR`](SurfaceTransformFlagBitsKHR) value
+    /// `currentTransform` is a [`VkSurfaceTransformFlagBitsKHR`](SurfaceTransformFlagBitsKHR) value
     /// indicating the surface's current transform relative to the presentation engine's natural
     /// orientation.
     pub current_transform: SurfaceTransformFlagBitsKHR,
@@ -119460,7 +120001,7 @@ pub struct SurfaceCapabilities2EXT<'a> {
     /// [`VkSurfaceCounterFlagBitsEXT`](SurfaceCounterFlagBitsEXT) indicating the supported surface
     /// counter types. It must not include
     /// [`VK_SURFACE_COUNTER_VBLANK_BIT_EXT`](SurfaceCounterFlagBitsEXT::VBLANK) unless the surface
-    /// queried is a display surface
+    /// queried is a display surface.
     pub supported_surface_counters: SurfaceCounterFlagsEXT,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -119687,6 +120228,69 @@ unsafe impl TaggedStructure for SurfaceCapabilitiesFullScreenExclusiveEXT<'_> {
         StructureType::SURFACE_CAPABILITIES_FULL_SCREEN_EXCLUSIVE_EXT;
 }
 
+/// Structure describing SMPTE ST 2094-50 dynamic metadata capabilities of a surface.
+///
+/// C structure
+/// [`VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE`](https://docs.vulkan.org/refpages/latest/refpages/source/VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE.html),
+/// provided by
+/// [`VK_GOOGLE_hdr_smpte_st_209450_metadata`](GOOGLE_HDR_SMPTE_ST_209450_METADATA_NAME).
+///
+/// Extends [`VkSurfaceCapabilities2KHR`](SurfaceCapabilities2KHR): their `push_next` accepts
+/// this structure.
+#[doc(alias = "VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct SurfaceCapabilitiesHdrSmpteSt209450GOOGLE<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `hdrSmpteSt209450Supported` is a boolean describing whether the surface is able to support
+    /// SMPTE ST 2094-50 dynamic metadata.
+    pub hdr_smpte_st209450_supported: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for SurfaceCapabilitiesHdrSmpteSt209450GOOGLE<'_> {}
+unsafe impl Sync for SurfaceCapabilitiesHdrSmpteSt209450GOOGLE<'_> {}
+
+impl Default for SurfaceCapabilitiesHdrSmpteSt209450GOOGLE<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE,
+            p_next: core::ptr::null_mut(),
+            hdr_smpte_st209450_supported: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> SurfaceCapabilitiesHdrSmpteSt209450GOOGLE<'a> {
+    /// Sets [`hdr_smpte_st209450_supported`](Self::hdr_smpte_st209450_supported) to `VK_TRUE` or
+    /// `VK_FALSE`.
+    pub fn hdr_smpte_st209450_supported(mut self, value: bool) -> Self {
+        self.hdr_smpte_st209450_supported = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for SurfaceCapabilitiesHdrSmpteSt209450GOOGLE<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE;
+}
+
 /// Structure describing capabilities of a surface.
 ///
 /// C structure
@@ -119732,7 +120336,7 @@ pub struct SurfaceCapabilitiesKHR {
     /// [`VkSurfaceTransformFlagBitsKHR`](SurfaceTransformFlagBitsKHR) indicating the presentation
     /// transforms supported for the surface on the specified device. At least one bit will be set.
     pub supported_transforms: SurfaceTransformFlagsKHR,
-    /// `currentTransform` is [`VkSurfaceTransformFlagBitsKHR`](SurfaceTransformFlagBitsKHR) value
+    /// `currentTransform` is a [`VkSurfaceTransformFlagBitsKHR`](SurfaceTransformFlagBitsKHR) value
     /// indicating the surface's current transform relative to the presentation engine's natural
     /// orientation.
     pub current_transform: SurfaceTransformFlagBitsKHR,
@@ -119906,7 +120510,7 @@ pub struct SurfaceCapabilitiesPresentId2KHR<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `presentId2Supported` is a boolean describing whether the surface is able to support the
-    /// present-ID extension
+    /// present-ID extension.
     pub present_id2_supported: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -119966,7 +120570,7 @@ pub struct SurfaceCapabilitiesPresentWait2KHR<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *mut c_void,
     /// `presentWait2Supported` is a boolean describing whether the surface is able to support the
-    /// present-wait extension
+    /// present-wait extension.
     pub present_wait2_supported: Bool32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -120025,7 +120629,7 @@ pub struct SurfaceCreateInfoOHOS<'a> {
     pub p_next: *const c_void,
     /// `flags` is reserved for future use.
     pub flags: SurfaceCreateFlagsOHOS,
-    /// `window`: is a pointer to a `OHNativeWindow` to associate the surface with.
+    /// `window` is a pointer to a `OHNativeWindow` to associate the surface with.
     pub window: *mut OHNativeWindow,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -120246,7 +120850,7 @@ unsafe impl TaggedStructure for SurfaceFullScreenExclusiveInfoEXT<'_> {
     const STRUCTURE_TYPE: StructureType = StructureType::SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT;
 }
 
-/// Structure specifying additional creation parameters specific to Win32 fullscreen exclusive
+/// Structure specifying additional creation parameters specific to Win32 full-screen exclusive
 /// mode.
 ///
 /// C structure
@@ -120514,7 +121118,7 @@ pub struct SurfacePresentScalingCapabilitiesKHR<'a> {
     /// specified device when one of the scaling methods specified in `supportedPresentScaling` is
     /// used, or the special value (0xFFFFFFFF, 0xFFFFFFFF) indicating that the surface size will be
     /// determined by the extent of a swapchain targeting the surface. The `width` and `height` of
-    /// the extent will each be smaller than or equal to the corresponding `width` and `height` of
+    /// the extent will each be less than or equal to the corresponding `width` and `height` of
     /// [`VkSurfaceCapabilitiesKHR`](SurfaceCapabilitiesKHR)::`minImageExtent`.
     pub min_scaled_image_extent: Extent2D,
     /// `maxScaledImageExtent` contains the largest valid swapchain extent for the surface on the
@@ -120850,7 +121454,7 @@ pub struct SwapchainCreateInfoKHR<'a> {
     /// [`VK_SHARING_MODE_CONCURRENT`](SharingMode::CONCURRENT).
     pub queue_family_index_count: u32,
     /// `pQueueFamilyIndices` is a pointer to an array of queue family indices having access to the
-    /// images(s) of the swapchain when `imageSharingMode` is
+    /// image(s) of the swapchain when `imageSharingMode` is
     /// [`VK_SHARING_MODE_CONCURRENT`](SharingMode::CONCURRENT).
     pub p_queue_family_indices: *const u32,
     /// `preTransform` is a [`VkSurfaceTransformFlagBitsKHR`](SurfaceTransformFlagBitsKHR) value
@@ -120872,10 +121476,10 @@ pub struct SwapchainCreateInfoKHR<'a> {
     /// - If `clipped` is [`VK_TRUE`](TRUE), the presentable images associated with the swapchain
     ///   may not own all of their pixels. Pixels in the presentable images that correspond to
     ///   regions of the target surface obscured by another window on the desktop, or subject to
-    ///   some other clipping mechanism will have undefined content when read back. Fragment shaders
-    ///   may not execute for these pixels, and thus any side effects they would have had will not
-    ///   occur. Setting [`VK_TRUE`](TRUE) does not guarantee any clipping will occur, but allows
-    ///   more efficient presentation methods to be used on some platforms.
+    ///   some other clipping mechanism will return poison when read back. Fragment shaders may not
+    ///   execute for these pixels, and thus any side effects they would have had will not occur.
+    ///   Setting [`VK_TRUE`](TRUE) does not guarantee any clipping will occur, but allows more
+    ///   efficient presentation methods to be used on some platforms.
     /// - If `clipped` is [`VK_FALSE`](FALSE), presentable images associated with the swapchain will
     ///   own all of the pixels they contain.
     ///
@@ -121470,7 +122074,7 @@ pub struct SwapchainPresentModesCreateInfoKHR<'a> {
     pub p_next: *const c_void,
     /// `presentModeCount` is the number of presentation modes provided.
     pub present_mode_count: u32,
-    /// `pPresentModes` is a list of presentation modes with `presentModeCount` entries
+    /// `pPresentModes` is a list of presentation modes with `presentModeCount` entries.
     pub p_present_modes: *const PresentModeKHR,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -121845,7 +122449,7 @@ pub struct SysmemColorSpaceFUCHSIA<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure
     pub p_next: *const c_void,
-    /// `colorSpace` value of the Sysmem `ColorSpaceType`
+    /// `colorSpace` is the value of the Sysmem `ColorSpaceType`
     pub color_space: u32,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -121948,7 +122552,7 @@ unsafe impl TaggedStructure for TensorCaptureDescriptorDataInfoARM<'_> {
     const STRUCTURE_TYPE: StructureType = StructureType::TENSOR_CAPTURE_DESCRIPTOR_DATA_INFO_ARM;
 }
 
-/// Structure specifying an tensor copy region.
+/// Structure specifying a tensor copy region.
 ///
 /// C structure
 /// [`VkTensorCopyARM`](https://docs.vulkan.org/refpages/latest/refpages/source/VkTensorCopyARM.html),
@@ -122346,7 +122950,7 @@ pub struct TensorDescriptionARM<'a> {
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
     /// `tiling` is a [`VkTensorTilingARM`](TensorTilingARM) value specifying the tiling of the
-    /// tensor
+    /// tensor.
     pub tiling: TensorTilingARM,
     /// `format` is a one component [`VkFormat`](Format) describing the format and type of the data
     /// elements that will be contained in the tensor.
@@ -123506,9 +124110,9 @@ pub struct TimelineSemaphoreSubmitInfo<'a> {
     /// `signalSemaphoreValueCount` is the number of semaphore signal values specified in
     /// `pSignalSemaphoreValues`.
     pub signal_semaphore_value_count: u32,
-    /// `pSignalSemaphoreValues` is a pointer to an array `signalSemaphoreValueCount` values for the
-    /// corresponding semaphores in [`VkSubmitInfo`](SubmitInfo)::`pSignalSemaphores` to set when
-    /// signaled.
+    /// `pSignalSemaphoreValues` is a pointer to an array of `signalSemaphoreValueCount` values for
+    /// the corresponding semaphores in [`VkSubmitInfo`](SubmitInfo)::`pSignalSemaphores` to set
+    /// when signaled.
     pub p_signal_semaphore_values: *const u64,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -123540,31 +124144,20 @@ impl<'a> TimelineSemaphoreSubmitInfo<'a> {
     /// Sets [`p_wait_semaphore_values`](Self::p_wait_semaphore_values) to the start of a slice of
     /// elements and [`wait_semaphore_value_count`](Self::wait_semaphore_value_count) to its length.
     ///
-    /// An empty slice stands for an array that is absent, which the registry allows for this
-    /// member: it sets [`p_wait_semaphore_values`](Self::p_wait_semaphore_values) to a null pointer
-    /// and leaves [`wait_semaphore_value_count`](Self::wait_semaphore_value_count) as it is. The
-    /// exception is an empty slice that takes an array away: if
-    /// [`p_wait_semaphore_values`](Self::p_wait_semaphore_values) is not null when the setter is
-    /// called, the count is set to 0, whatever stored it.
+    /// An empty slice sets [`p_wait_semaphore_values`](Self::p_wait_semaphore_values) to a null
+    /// pointer.
     ///
     /// # Panics
     ///
     /// Panics if the slice has more elements than `waitSemaphoreValueCount`, a `uint32_t`, can
     /// count.
     pub fn wait_semaphore_values(mut self, value: &'a [u64]) -> Self {
-        if value.is_empty() {
-            if !self.p_wait_semaphore_values.is_null() {
-                self.wait_semaphore_value_count = 0;
-            }
-            self.p_wait_semaphore_values = core::ptr::null();
-        } else {
-            self.wait_semaphore_value_count = len_as_count(
-                value.len(),
-                "VkTimelineSemaphoreSubmitInfo::pWaitSemaphoreValues",
-                "waitSemaphoreValueCount",
-            );
-            self.p_wait_semaphore_values = value.as_ptr();
-        }
+        self.wait_semaphore_value_count = len_as_count(
+            value.len(),
+            "VkTimelineSemaphoreSubmitInfo::pWaitSemaphoreValues",
+            "waitSemaphoreValueCount",
+        );
+        self.p_wait_semaphore_values = ptr_or_null(value);
         self
     }
     /// Sets [`signal_semaphore_value_count`](Self::signal_semaphore_value_count).
@@ -123576,31 +124169,20 @@ impl<'a> TimelineSemaphoreSubmitInfo<'a> {
     /// of elements and [`signal_semaphore_value_count`](Self::signal_semaphore_value_count) to its
     /// length.
     ///
-    /// An empty slice stands for an array that is absent, which the registry allows for this
-    /// member: it sets [`p_signal_semaphore_values`](Self::p_signal_semaphore_values) to a null
-    /// pointer and leaves [`signal_semaphore_value_count`](Self::signal_semaphore_value_count) as
-    /// it is. The exception is an empty slice that takes an array away: if
-    /// [`p_signal_semaphore_values`](Self::p_signal_semaphore_values) is not null when the setter
-    /// is called, the count is set to 0, whatever stored it.
+    /// An empty slice sets [`p_signal_semaphore_values`](Self::p_signal_semaphore_values) to a null
+    /// pointer.
     ///
     /// # Panics
     ///
     /// Panics if the slice has more elements than `signalSemaphoreValueCount`, a `uint32_t`, can
     /// count.
     pub fn signal_semaphore_values(mut self, value: &'a [u64]) -> Self {
-        if value.is_empty() {
-            if !self.p_signal_semaphore_values.is_null() {
-                self.signal_semaphore_value_count = 0;
-            }
-            self.p_signal_semaphore_values = core::ptr::null();
-        } else {
-            self.signal_semaphore_value_count = len_as_count(
-                value.len(),
-                "VkTimelineSemaphoreSubmitInfo::pSignalSemaphoreValues",
-                "signalSemaphoreValueCount",
-            );
-            self.p_signal_semaphore_values = value.as_ptr();
-        }
+        self.signal_semaphore_value_count = len_as_count(
+            value.len(),
+            "VkTimelineSemaphoreSubmitInfo::pSignalSemaphoreValues",
+            "signalSemaphoreValueCount",
+        );
+        self.p_signal_semaphore_values = ptr_or_null(value);
         self
     }
     /// Puts `next` at the head of the `pNext` chain of this structure.
@@ -123672,9 +124254,9 @@ pub struct TraceRaysIndirectCommand2KHR {
     pub callable_shader_binding_table_stride: DeviceSize,
     /// `width` is the width of the ray trace query dimensions.
     pub width: u32,
-    /// `height` is height of the ray trace query dimensions.
+    /// `height` is the height of the ray trace query dimensions.
     pub height: u32,
-    /// `depth` is depth of the ray trace query dimensions.
+    /// `depth` is the depth of the ray trace query dimensions.
     pub depth: u32,
 }
 
@@ -123784,9 +124366,9 @@ impl TraceRaysIndirectCommand2KHR {
 pub struct TraceRaysIndirectCommandKHR {
     /// `width` is the width of the ray trace query dimensions.
     pub width: u32,
-    /// `height` is height of the ray trace query dimensions.
+    /// `height` is the height of the ray trace query dimensions.
     pub height: u32,
-    /// `depth` is depth of the ray trace query dimensions.
+    /// `depth` is the depth of the ray trace query dimensions.
     pub depth: u32,
 }
 
@@ -124753,7 +125335,7 @@ pub struct VideoCapabilitiesKHR<'a> {
     /// `minBitstreamBufferSizeAlignment` is the minimum alignment for bitstream buffer range sizes.
     pub min_bitstream_buffer_size_alignment: DeviceSize,
     /// `pictureAccessGranularity` is the granularity at which image access to video picture
-    /// resources happen.
+    /// resources happens.
     pub picture_access_granularity: Extent2D,
     /// `minCodedExtent` is the minimum width and height of the coded frames.
     pub min_coded_extent: Extent2D,
@@ -127544,7 +128126,7 @@ pub struct VideoEncodeAV1PictureInfoKHR<'a> {
     pub reference_name_slot_indices: [i32; MAX_VIDEO_AV1_REFERENCES_PER_FRAME_KHR],
     /// `primaryReferenceCdfOnly` controls whether the primary reference frame indicated by the
     /// value of `pStdPictureInfo->primary_ref_frame` is used only for CDF data reference, as
-    /// defined in sections 6.8.2 of the AV1 Specification. If set to [`VK_TRUE`](TRUE), then the
+    /// defined in section 6.8.2 of the AV1 Specification. If set to [`VK_TRUE`](TRUE), then the
     /// primary reference frame's picture data will not be used for sample prediction.
     pub primary_reference_cdf_only: Bool32,
     /// `generateObuExtensionHeader` controls whether OBU extension headers are generated into the
@@ -128671,10 +129253,9 @@ pub struct VideoEncodeH264CapabilitiesKHR<'a> {
     /// > **Note**
     /// >
     /// > As implementations may override the reference lists, `maxBPictureL0ReferenceCount` and
-    /// > `maxL1ReferenceCount` does not limit the number of elements that the application can
-    /// > specify in the L0 and L1 reference lists for B pictures. However, if
-    /// > `maxBPictureL0ReferenceCount` and `maxL1ReferenceCount` are both zero, then the use of B
-    /// > pictures is not allowed.
+    /// > `maxL1ReferenceCount` do not limit the number of elements that the application can specify
+    /// > in the L0 and L1 reference lists for B pictures. However, if `maxBPictureL0ReferenceCount`
+    /// > and `maxL1ReferenceCount` are both zero, then the use of B pictures is not allowed.
     pub max_l1_reference_count: u32,
     /// `maxTemporalLayerCount` indicates the maximum number of H.264 temporal layers supported by
     /// the implementation.
@@ -130225,10 +130806,9 @@ pub struct VideoEncodeH265CapabilitiesKHR<'a> {
     /// > **Note**
     /// >
     /// > As implementations may override the reference lists, `maxBPictureL0ReferenceCount` and
-    /// > `maxL1ReferenceCount` does not limit the number of elements that the application can
-    /// > specify in the L0 and L1 reference lists for B pictures. However, if
-    /// > `maxBPictureL0ReferenceCount` and `maxL1ReferenceCount` are both zero, then the use of B
-    /// > pictures is not allowed.
+    /// > `maxL1ReferenceCount` do not limit the number of elements that the application can specify
+    /// > in the L0 and L1 reference lists for B pictures. However, if `maxBPictureL0ReferenceCount`
+    /// > and `maxL1ReferenceCount` are both zero, then the use of B pictures is not allowed.
     pub max_l1_reference_count: u32,
     /// `maxSubLayerCount` indicates the maximum number of H.265 sub-layers supported by the
     /// implementation.
@@ -134434,16 +135014,16 @@ impl Viewport {
 #[cfg_attr(feature = "debug", derive(Debug))]
 pub struct ViewportSwizzleNV {
     /// `x` is a [`VkViewportCoordinateSwizzleNV`](ViewportCoordinateSwizzleNV) value specifying the
-    /// swizzle operation to apply to the x component of the primitive
+    /// swizzle operation to apply to the x component of the primitive.
     pub x: ViewportCoordinateSwizzleNV,
     /// `y` is a [`VkViewportCoordinateSwizzleNV`](ViewportCoordinateSwizzleNV) value specifying the
-    /// swizzle operation to apply to the y component of the primitive
+    /// swizzle operation to apply to the y component of the primitive.
     pub y: ViewportCoordinateSwizzleNV,
     /// `z` is a [`VkViewportCoordinateSwizzleNV`](ViewportCoordinateSwizzleNV) value specifying the
-    /// swizzle operation to apply to the z component of the primitive
+    /// swizzle operation to apply to the z component of the primitive.
     pub z: ViewportCoordinateSwizzleNV,
     /// `w` is a [`VkViewportCoordinateSwizzleNV`](ViewportCoordinateSwizzleNV) value specifying the
-    /// swizzle operation to apply to the w component of the primitive
+    /// swizzle operation to apply to the w component of the primitive.
     pub w: ViewportCoordinateSwizzleNV,
 }
 
@@ -134830,7 +135410,7 @@ unsafe impl TaggedStructure for Win32KeyedMutexAcquireReleaseInfoKHR<'_> {
     const STRUCTURE_TYPE: StructureType = StructureType::WIN32_KEYED_MUTEX_ACQUIRE_RELEASE_INFO_KHR;
 }
 
-/// Use Windows keyex mutex mechanism to synchronize work.
+/// Use Windows keyed mutex mechanism to synchronize work.
 ///
 /// C structure
 /// [`VkWin32KeyedMutexAcquireReleaseInfoNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkWin32KeyedMutexAcquireReleaseInfoNV.html),
@@ -135782,9 +136362,9 @@ pub struct WriteIndirectExecutionSetPipelineEXT<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `index` is the element of the set to update
+    /// `index` is the element of the set to update.
     pub index: u32,
-    /// `pipeline` is the pipeline to store in the indirect execution set
+    /// `pipeline` is the pipeline to store in the indirect execution set.
     pub pipeline: Pipeline,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -135846,9 +136426,9 @@ pub struct WriteIndirectExecutionSetShaderEXT<'a> {
     pub s_type: StructureType,
     /// `pNext` is `NULL` or a pointer to a structure extending this structure.
     pub p_next: *const c_void,
-    /// `index` is the element of the set to update
+    /// `index` is the element of the set to update.
     pub index: u32,
-    /// `shader` is the shader to store in the indirect execution set
+    /// `shader` is the shader to store in the indirect execution set.
     pub shader: ShaderEXT,
     /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
     pub _marker: PhantomData<&'a ()>,
@@ -136087,6 +136667,97 @@ unsafe impl TaggedStructure for XlibSurfaceCreateInfoKHR<'_> {
     const STRUCTURE_TYPE: StructureType = StructureType::XLIB_SURFACE_CREATE_INFO_KHR;
 }
 
+/// Structure specifying how image views can access the mip levels of a
+/// Y′C<sub>B</sub>C<sub>R</sub> image.
+///
+/// C structure
+/// [`VkYcbcrImageMipmapsImageFormatPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkYcbcrImageMipmapsImageFormatPropertiesNV.html),
+/// provided by [`VK_NV_ycbcr_image_mipmaps`](NV_YCBCR_IMAGE_MIPMAPS_NAME).
+///
+/// Extends [`VkImageFormatProperties2`](ImageFormatProperties2): their `push_next` accepts this
+/// structure.
+#[doc(alias = "VkYcbcrImageMipmapsImageFormatPropertiesNV")]
+#[repr(C)]
+#[derive(Copy, Clone)]
+#[cfg_attr(feature = "debug", derive(Debug))]
+pub struct YcbcrImageMipmapsImageFormatPropertiesNV<'a> {
+    /// `sType` is a [`VkStructureType`](StructureType) value identifying this structure.
+    pub s_type: StructureType,
+    /// `pNext` is `NULL` or a pointer to a structure extending this structure.
+    pub p_next: *mut c_void,
+    /// `multiLevelViews` specifies whether an image view of an image created with these parameters
+    /// and more than one mip level can select more than one mip level and more than one array layer
+    /// for any image view usage. This applies to image views with or without a
+    /// [`VkSamplerYcbcrConversionInfo`](SamplerYcbcrConversionInfo) structure in their `pNext`
+    /// chain and to single-plane image views. Such an image view accesses each level with its
+    /// multi-level view dimensions.
+    pub multi_level_views: Bool32,
+    /// `multiLevelYcbcrConversion` specifies whether such an image view with a
+    /// [`VkSamplerYcbcrConversionInfo`](SamplerYcbcrConversionInfo) structure in its `pNext` chain
+    /// can select more than one mip level, which are sampled as described in Image Level(s)
+    /// Selection.
+    pub multi_level_ycbcr_conversion: Bool32,
+    /// `preciseLevelDimensions` specifies whether such an image view accesses each level with the
+    /// dimensions of the level itself, as defined in Images With Formats Requiring
+    /// Y′C<sub>B</sub>C<sub>R</sub> Conversion, rather than with the dimensions the formula for
+    /// conventional images gives, so that no level has an edge extension, as described in
+    /// multi-level view dimensions.
+    pub precise_level_dimensions: Bool32,
+    /// Ties the value to the lifetime `'a` of the data that its pointers borrow.
+    pub _marker: PhantomData<&'a ()>,
+}
+
+unsafe impl Send for YcbcrImageMipmapsImageFormatPropertiesNV<'_> {}
+unsafe impl Sync for YcbcrImageMipmapsImageFormatPropertiesNV<'_> {}
+
+impl Default for YcbcrImageMipmapsImageFormatPropertiesNV<'_> {
+    fn default() -> Self {
+        Self {
+            s_type: StructureType::YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV,
+            p_next: core::ptr::null_mut(),
+            multi_level_views: 0,
+            multi_level_ycbcr_conversion: 0,
+            precise_level_dimensions: 0,
+            _marker: PhantomData,
+        }
+    }
+}
+
+impl<'a> YcbcrImageMipmapsImageFormatPropertiesNV<'a> {
+    /// Sets [`multi_level_views`](Self::multi_level_views) to `VK_TRUE` or `VK_FALSE`.
+    pub fn multi_level_views(mut self, value: bool) -> Self {
+        self.multi_level_views = value as Bool32;
+        self
+    }
+    /// Sets [`multi_level_ycbcr_conversion`](Self::multi_level_ycbcr_conversion) to `VK_TRUE` or
+    /// `VK_FALSE`.
+    pub fn multi_level_ycbcr_conversion(mut self, value: bool) -> Self {
+        self.multi_level_ycbcr_conversion = value as Bool32;
+        self
+    }
+    /// Sets [`precise_level_dimensions`](Self::precise_level_dimensions) to `VK_TRUE` or
+    /// `VK_FALSE`.
+    pub fn precise_level_dimensions(mut self, value: bool) -> Self {
+        self.precise_level_dimensions = value as Bool32;
+        self
+    }
+    /// Puts `next` at the head of the `pNext` chain of this structure.
+    ///
+    /// `next` has to be a structure that the Vulkan registry lists as extending this one,
+    /// and it stays mutably borrowed for as long as this structure is used. Its own `pNext`
+    /// is overwritten with the previous head of the chain, so structures pushed earlier stay
+    /// in the chain behind it.
+    pub fn push_next<T: Extends<Self> + TaggedStructure>(mut self, next: &'a mut T) -> Self {
+        self.p_next = push_chain(next, self.p_next);
+        self
+    }
+}
+
+unsafe impl TaggedStructure for YcbcrImageMipmapsImageFormatPropertiesNV<'_> {
+    const STRUCTURE_TYPE: StructureType =
+        StructureType::YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV;
+}
+
 #[cfg(feature = "beta")]
 unsafe impl Extends<AccelerationStructureGeometryKHR<'_>>
     for AccelerationStructureDenseGeometryFormatTrianglesDataAMDX<'_>
@@ -136197,6 +136868,7 @@ unsafe impl Extends<CommandBufferInheritanceInfo<'_>>
     for CommandBufferInheritanceViewportScissorInfoNV<'_>
 {
 }
+unsafe impl Extends<PipelineCreateInfoKHR<'_>> for ComputePipelineCreateInfo<'_> {}
 unsafe impl Extends<ComputePipelineCreateInfo<'_>> for ComputePipelineIndirectBufferInfoNV<'_> {}
 unsafe impl Extends<BufferImageCopy2<'_>> for CopyCommandTransformInfoQCOM<'_> {}
 unsafe impl Extends<DeviceMemoryImageCopyKHR<'_>> for CopyCommandTransformInfoQCOM<'_> {}
@@ -136324,6 +136996,8 @@ unsafe impl Extends<PresentInfoKHR<'_>> for DisplayPresentInfoKHR<'_> {}
 unsafe impl Extends<DisplaySurfaceCreateInfoKHR<'_>> for DisplaySurfaceStereoCreateInfoNV<'_> {}
 unsafe impl Extends<FormatProperties2<'_>> for DrmFormatModifierPropertiesList2EXT<'_> {}
 unsafe impl Extends<FormatProperties2<'_>> for DrmFormatModifierPropertiesListEXT<'_> {}
+#[cfg(feature = "beta")]
+unsafe impl Extends<PipelineCreateInfoKHR<'_>> for ExecutionGraphPipelineCreateInfoAMDX<'_> {}
 unsafe impl Extends<FenceCreateInfo<'_>> for ExportFenceCreateInfo<'_> {}
 #[cfg(feature = "win32")]
 unsafe impl Extends<FenceCreateInfo<'_>> for ExportFenceWin32HandleInfoKHR<'_> {}
@@ -136422,11 +137096,13 @@ unsafe impl Extends<GeneratedCommandsMemoryRequirementsInfoEXT<'_>>
     for GeneratedCommandsShaderInfoEXT<'_>
 {
 }
+unsafe impl Extends<PipelineCreateInfoKHR<'_>> for GraphicsPipelineCreateInfo<'_> {}
 unsafe impl Extends<GraphicsPipelineCreateInfo<'_>> for GraphicsPipelineLibraryCreateInfoEXT<'_> {}
 unsafe impl Extends<GraphicsPipelineCreateInfo<'_>>
     for GraphicsPipelineShaderGroupsCreateInfoNV<'_>
 {
 }
+unsafe impl Extends<HdrMetadataEXT<'_>> for HdrSmpteSt209450GOOGLE<'_> {}
 unsafe impl Extends<HdrMetadataEXT<'_>> for HdrVividDynamicMetadataHUAWEI<'_> {}
 unsafe impl Extends<ImageFormatProperties2<'_>> for HostImageCopyDevicePerformanceQuery<'_> {}
 unsafe impl Extends<ImageCreateInfo<'_>> for ImageAlignmentControlCreateInfoMESA<'_> {}
@@ -136509,7 +137185,8 @@ unsafe impl Extends<MemoryAllocateInfo<'_>> for MemoryAllocateFlagsInfo<'_> {}
 unsafe impl Extends<SubpassDependency2<'_>> for MemoryBarrier2<'_> {}
 unsafe impl Extends<BufferMemoryBarrier2<'_>> for MemoryBarrierAccessFlags3KHR<'_> {}
 unsafe impl Extends<ImageMemoryBarrier2<'_>> for MemoryBarrierAccessFlags3KHR<'_> {}
-unsafe impl Extends<MemoryRangeBarriersInfoKHR<'_>> for MemoryBarrierAccessFlags3KHR<'_> {}
+unsafe impl Extends<MemoryBarrier2<'_>> for MemoryBarrierAccessFlags3KHR<'_> {}
+unsafe impl Extends<MemoryRangeBarrierKHR<'_>> for MemoryBarrierAccessFlags3KHR<'_> {}
 unsafe impl Extends<SubpassDependency2<'_>> for MemoryBarrierAccessFlags3KHR<'_> {}
 unsafe impl Extends<MemoryAllocateInfo<'_>> for MemoryDedicatedAllocateInfo<'_> {}
 unsafe impl Extends<MemoryAllocateInfo<'_>> for MemoryDedicatedAllocateInfoTensorARM<'_> {}
@@ -136734,6 +137411,14 @@ unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceCooperativeMatrixFeaturesNV<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceCooperativeMatrixFeaturesNV<'_> {}
 unsafe impl Extends<DeviceCreateInfo<'_>>
+    for PhysicalDeviceCooperativeMatrixLayoutsFeaturesARM<'_>
+{
+}
+unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
+    for PhysicalDeviceCooperativeMatrixLayoutsFeaturesARM<'_>
+{
+}
+unsafe impl Extends<DeviceCreateInfo<'_>>
     for PhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT<'_>
 {
 }
@@ -136749,10 +137434,15 @@ unsafe impl Extends<PhysicalDeviceProperties2<'_>>
     for PhysicalDeviceCooperativeMatrixPropertiesNV<'_>
 {
 }
+unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceCooperativeVectorFeaturesEXT<'_> {}
+unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
+    for PhysicalDeviceCooperativeVectorFeaturesEXT<'_>
+{
+}
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceCooperativeVectorFeaturesNV<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceCooperativeVectorFeaturesNV<'_> {}
 unsafe impl Extends<PhysicalDeviceProperties2<'_>>
-    for PhysicalDeviceCooperativeVectorPropertiesNV<'_>
+    for PhysicalDeviceCooperativeVectorPropertiesEXT<'_>
 {
 }
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceCopyMemoryIndirectFeaturesKHR<'_> {}
@@ -137059,6 +137749,14 @@ unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
     for PhysicalDeviceExternalMemoryScreenBufferFeaturesQNX<'_>
 {
 }
+unsafe impl Extends<DeviceCreateInfo<'_>>
+    for PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT<'_>
+{
+}
+unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
+    for PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT<'_>
+{
+}
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceFaultFeaturesEXT<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceFaultFeaturesEXT<'_> {}
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceFaultFeaturesKHR<'_> {}
@@ -137160,6 +137858,11 @@ unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
 }
 unsafe impl Extends<PhysicalDeviceProperties2<'_>>
     for PhysicalDeviceGraphicsPipelineLibraryPropertiesEXT<'_>
+{
+}
+unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE<'_> {}
+unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
+    for PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE<'_>
 {
 }
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceHdrVividFeaturesHUAWEI<'_> {}
@@ -137310,6 +138013,12 @@ unsafe impl Extends<PhysicalDeviceProperties2<'_>>
 }
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceMaintenance11FeaturesKHR<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceMaintenance11FeaturesKHR<'_> {}
+unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceMaintenance12FeaturesKHR<'_> {}
+unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceMaintenance12FeaturesKHR<'_> {}
+unsafe impl Extends<PhysicalDeviceProperties2<'_>>
+    for PhysicalDeviceMaintenance12PropertiesKHR<'_>
+{
+}
 unsafe impl Extends<PhysicalDeviceProperties2<'_>> for PhysicalDeviceMaintenance3Properties<'_> {}
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceMaintenance4Features<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceMaintenance4Features<'_> {}
@@ -137358,6 +138067,16 @@ unsafe impl Extends<PhysicalDeviceProperties2<'_>> for PhysicalDeviceMeshShaderP
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceMultiDrawFeaturesEXT<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceMultiDrawFeaturesEXT<'_> {}
 unsafe impl Extends<PhysicalDeviceProperties2<'_>> for PhysicalDeviceMultiDrawPropertiesEXT<'_> {}
+#[cfg(feature = "beta")]
+unsafe impl Extends<DeviceCreateInfo<'_>>
+    for PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX<'_>
+{
+}
+#[cfg(feature = "beta")]
+unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
+    for PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX<'_>
+{
+}
 unsafe impl Extends<DeviceCreateInfo<'_>>
     for PhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT<'_>
 {
@@ -137535,18 +138254,6 @@ unsafe impl Extends<PhysicalDeviceProperties2<'_>>
 {
 }
 unsafe impl Extends<PhysicalDeviceProperties2<'_>> for PhysicalDevicePointClippingProperties<'_> {}
-#[cfg(feature = "beta")]
-unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDevicePortabilitySubsetFeaturesKHR<'_> {}
-#[cfg(feature = "beta")]
-unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
-    for PhysicalDevicePortabilitySubsetFeaturesKHR<'_>
-{
-}
-#[cfg(feature = "beta")]
-unsafe impl Extends<PhysicalDeviceProperties2<'_>>
-    for PhysicalDevicePortabilitySubsetPropertiesKHR<'_>
-{
-}
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDevicePresentBarrierFeaturesNV<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDevicePresentBarrierFeaturesNV<'_> {}
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDevicePresentId2FeaturesKHR<'_> {}
@@ -137827,6 +138534,14 @@ unsafe impl Extends<DeviceCreateInfo<'_>>
 }
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
     for PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD<'_>
+{
+}
+unsafe impl Extends<DeviceCreateInfo<'_>>
+    for PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT<'_>
+{
+}
+unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
+    for PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT<'_>
 {
 }
 #[cfg(feature = "beta")]
@@ -138132,6 +138847,14 @@ unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
 }
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceVariablePointersFeatures<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceVariablePointersFeatures<'_> {}
+unsafe impl Extends<DeviceCreateInfo<'_>>
+    for PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT<'_>
+{
+}
+unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
+    for PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT<'_>
+{
+}
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceVertexAttributeDivisorFeatures<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>>
     for PhysicalDeviceVertexAttributeDivisorFeatures<'_>
@@ -138229,6 +138952,8 @@ unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceYcbcrDegammaFeatures
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceYcbcrDegammaFeaturesQCOM<'_> {}
 unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceYcbcrImageArraysFeaturesEXT<'_> {}
 unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceYcbcrImageArraysFeaturesEXT<'_> {}
+unsafe impl Extends<DeviceCreateInfo<'_>> for PhysicalDeviceYcbcrImageMipmapsFeaturesNV<'_> {}
+unsafe impl Extends<PhysicalDeviceFeatures2<'_>> for PhysicalDeviceYcbcrImageMipmapsFeaturesNV<'_> {}
 unsafe impl Extends<DeviceCreateInfo<'_>>
     for PhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT<'_>
 {
@@ -138441,6 +139166,7 @@ unsafe impl Extends<RayTracingPipelineCreateInfoKHR<'_>>
     for RayTracingPipelineClusterAccelerationStructureCreateInfoNV<'_>
 {
 }
+unsafe impl Extends<PipelineCreateInfoKHR<'_>> for RayTracingPipelineCreateInfoKHR<'_> {}
 unsafe impl Extends<RenderPassBeginInfo<'_>> for RenderPassAttachmentBeginInfo<'_> {}
 unsafe impl Extends<RenderPassCreateInfo2<'_>> for RenderPassCreationControlEXT<'_> {}
 unsafe impl Extends<SubpassDescription2<'_>> for RenderPassCreationControlEXT<'_> {}
@@ -138518,6 +139244,7 @@ unsafe impl Extends<SubresourceLayout2<'_>> for SubresourceHostMemcpySize<'_> {}
 unsafe impl Extends<ImageFormatProperties2<'_>> for SubsampledImageFormatPropertiesEXT<'_> {}
 #[cfg(feature = "win32")]
 unsafe impl Extends<SurfaceCapabilities2KHR<'_>> for SurfaceCapabilitiesFullScreenExclusiveEXT<'_> {}
+unsafe impl Extends<SurfaceCapabilities2KHR<'_>> for SurfaceCapabilitiesHdrSmpteSt209450GOOGLE<'_> {}
 unsafe impl Extends<SurfaceCapabilities2KHR<'_>> for SurfaceCapabilitiesPresentBarrierNV<'_> {}
 unsafe impl Extends<SurfaceCapabilities2KHR<'_>> for SurfaceCapabilitiesPresentId2KHR<'_> {}
 unsafe impl Extends<SurfaceCapabilities2KHR<'_>> for SurfaceCapabilitiesPresentWait2KHR<'_> {}
@@ -138773,3 +139500,4 @@ unsafe impl Extends<WriteDescriptorSet<'_>>
 {
 }
 unsafe impl Extends<WriteDescriptorSet<'_>> for WriteDescriptorSetTensorARM<'_> {}
+unsafe impl Extends<ImageFormatProperties2<'_>> for YcbcrImageMipmapsImageFormatPropertiesNV<'_> {}

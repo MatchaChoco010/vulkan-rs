@@ -2767,6 +2767,12 @@
      "name": "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_ZIRCON_EVENT_BIT_FUCHSIA",
      "protect": null,
      "value": "128"
+    },
+    {
+     "aliases": [],
+     "name": "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT",
+     "protect": null,
+     "value": "256"
     }
    ],
    "flags_name": "VkExternalSemaphoreHandleTypeFlags",
@@ -5761,6 +5767,12 @@
      "name": "VK_PIPELINE_CREATE_2_64_BIT_INDEXING_BIT_EXT",
      "protect": null,
      "value": "8796093022208"
+    },
+    {
+     "aliases": [],
+     "name": "VK_PIPELINE_CREATE_2_RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_BIT_AMDX",
+     "protect": "VK_ENABLE_BETA_EXTENSIONS",
+     "value": "140737488355328"
     }
    ],
    "flags_name": "VkPipelineCreateFlags2",
@@ -6389,8 +6401,10 @@
      "value": "4398046511104"
     },
     {
-     "aliases": [],
-     "name": "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV",
+     "aliases": [
+      "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV"
+     ],
+     "name": "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT",
      "protect": null,
      "value": "17592186044416"
     },
@@ -13727,6 +13741,52 @@
    "device": true,
    "error_codes": [],
    "extensions": [
+    "VK_EXT_cooperative_vector"
+   ],
+   "instance": false,
+   "name": "vkCmdConvertCooperativeVectorMatrixEXT",
+   "params": [
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkCommandBuffer",
+     "len": null,
+     "name": "commandBuffer",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkCommandBuffer"
+    },
+    {
+     "fixed_size_array": [],
+     "full_ty": "uint32_t",
+     "len": null,
+     "name": "infoCount",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "uint32_t"
+    },
+    {
+     "fixed_size_array": [],
+     "full_ty": "const VkConvertCooperativeVectorMatrixInfoEXT*",
+     "len": "infoCount",
+     "name": "pInfos",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkConvertCooperativeVectorMatrixInfoEXT"
+    }
+   ],
+   "protect": null,
+   "return_ty": "void",
+   "success_codes": [],
+   "version": null
+  },
+  {
+   "alias": "vkCmdConvertCooperativeVectorMatrixEXT",
+   "device": true,
+   "error_codes": [],
+   "extensions": [
     "VK_NV_cooperative_vector"
    ],
    "instance": false,
@@ -13754,13 +13814,13 @@
     },
     {
      "fixed_size_array": [],
-     "full_ty": "const VkConvertCooperativeVectorMatrixInfoNV*",
+     "full_ty": "const VkConvertCooperativeVectorMatrixInfoEXT*",
      "len": "infoCount",
      "name": "pInfos",
      "null_terminated": false,
      "optional": false,
      "optional_pointer": false,
-     "ty": "VkConvertCooperativeVectorMatrixInfoNV"
+     "ty": "VkConvertCooperativeVectorMatrixInfoEXT"
     }
    ],
    "protect": null,
@@ -26408,6 +26468,48 @@
     "VK_ERROR_VALIDATION_FAILED"
    ],
    "extensions": [
+    "VK_EXT_cooperative_vector"
+   ],
+   "instance": false,
+   "name": "vkConvertCooperativeVectorMatrixEXT",
+   "params": [
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkDevice",
+     "len": null,
+     "name": "device",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkDevice"
+    },
+    {
+     "fixed_size_array": [],
+     "full_ty": "const VkConvertCooperativeVectorMatrixInfoEXT*",
+     "len": null,
+     "name": "pInfo",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkConvertCooperativeVectorMatrixInfoEXT"
+    }
+   ],
+   "protect": null,
+   "return_ty": "VkResult",
+   "success_codes": [
+    "VK_SUCCESS"
+   ],
+   "version": null
+  },
+  {
+   "alias": "vkConvertCooperativeVectorMatrixEXT",
+   "device": true,
+   "error_codes": [
+    "VK_ERROR_OUT_OF_HOST_MEMORY",
+    "VK_ERROR_UNKNOWN",
+    "VK_ERROR_VALIDATION_FAILED"
+   ],
+   "extensions": [
     "VK_NV_cooperative_vector"
    ],
    "instance": false,
@@ -26425,20 +26527,19 @@
     },
     {
      "fixed_size_array": [],
-     "full_ty": "const VkConvertCooperativeVectorMatrixInfoNV*",
+     "full_ty": "const VkConvertCooperativeVectorMatrixInfoEXT*",
      "len": null,
      "name": "pInfo",
      "null_terminated": false,
      "optional": false,
      "optional_pointer": false,
-     "ty": "VkConvertCooperativeVectorMatrixInfoNV"
+     "ty": "VkConvertCooperativeVectorMatrixInfoEXT"
     }
    ],
    "protect": null,
    "return_ty": "VkResult",
    "success_codes": [
-    "VK_SUCCESS",
-    "VK_INCOMPLETE"
+    "VK_SUCCESS"
    ],
    "version": null
   },
@@ -36762,6 +36863,42 @@
   {
    "alias": null,
    "device": true,
+   "error_codes": [],
+   "extensions": [
+    "VK_NV_internal_handle"
+   ],
+   "instance": false,
+   "name": "vkGetCommandBufferInternalHandleNV",
+   "params": [
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkCommandBuffer",
+     "len": null,
+     "name": "commandBuffer",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkCommandBuffer"
+    },
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkInternalHandleNV*",
+     "len": null,
+     "name": "pHandle",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkInternalHandleNV"
+    }
+   ],
+   "protect": null,
+   "return_ty": "void",
+   "success_codes": [],
+   "version": null
+  },
+  {
+   "alias": null,
+   "device": true,
    "error_codes": [
     "VK_ERROR_INITIALIZATION_FAILED",
     "VK_ERROR_UNKNOWN",
@@ -37798,7 +37935,7 @@
      "name": "pFaultCounts",
      "null_terminated": false,
      "optional": false,
-     "optional_pointer": false,
+     "optional_pointer": true,
      "ty": "uint32_t"
     },
     {
@@ -38387,6 +38524,42 @@
      "optional": false,
      "optional_pointer": false,
      "ty": "VkSubresourceLayout2"
+    }
+   ],
+   "protect": null,
+   "return_ty": "void",
+   "success_codes": [],
+   "version": null
+  },
+  {
+   "alias": null,
+   "device": true,
+   "error_codes": [],
+   "extensions": [
+    "VK_NV_internal_handle"
+   ],
+   "instance": false,
+   "name": "vkGetDeviceInternalHandleNV",
+   "params": [
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkDevice",
+     "len": null,
+     "name": "device",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkDevice"
+    },
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkInternalHandleNV*",
+     "len": null,
+     "name": "pHandle",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkInternalHandleNV"
     }
    ],
    "protect": null,
@@ -42346,6 +42519,60 @@
     "VK_ERROR_VALIDATION_FAILED"
    ],
    "extensions": [
+    "VK_EXT_cooperative_vector"
+   ],
+   "instance": true,
+   "name": "vkGetPhysicalDeviceCooperativeVectorPropertiesEXT",
+   "params": [
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkPhysicalDevice",
+     "len": null,
+     "name": "physicalDevice",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkPhysicalDevice"
+    },
+    {
+     "fixed_size_array": [],
+     "full_ty": "uint32_t*",
+     "len": null,
+     "name": "pPropertyCount",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": true,
+     "ty": "uint32_t"
+    },
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkCooperativeVectorPropertiesEXT*",
+     "len": "pPropertyCount",
+     "name": "pProperties",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "VkCooperativeVectorPropertiesEXT"
+    }
+   ],
+   "protect": null,
+   "return_ty": "VkResult",
+   "success_codes": [
+    "VK_SUCCESS",
+    "VK_INCOMPLETE"
+   ],
+   "version": null
+  },
+  {
+   "alias": "vkGetPhysicalDeviceCooperativeVectorPropertiesEXT",
+   "device": false,
+   "error_codes": [
+    "VK_ERROR_OUT_OF_HOST_MEMORY",
+    "VK_ERROR_OUT_OF_DEVICE_MEMORY",
+    "VK_ERROR_UNKNOWN",
+    "VK_ERROR_VALIDATION_FAILED"
+   ],
+   "extensions": [
     "VK_NV_cooperative_vector"
    ],
    "instance": true,
@@ -42373,13 +42600,13 @@
     },
     {
      "fixed_size_array": [],
-     "full_ty": "VkCooperativeVectorPropertiesNV*",
+     "full_ty": "VkCooperativeVectorPropertiesEXT*",
      "len": "pPropertyCount",
      "name": "pProperties",
      "null_terminated": false,
      "optional": true,
      "optional_pointer": false,
-     "ty": "VkCooperativeVectorPropertiesNV"
+     "ty": "VkCooperativeVectorPropertiesEXT"
     }
    ],
    "protect": null,
@@ -43605,6 +43832,42 @@
    "success_codes": [
     "VK_SUCCESS"
    ],
+   "version": null
+  },
+  {
+   "alias": null,
+   "device": false,
+   "error_codes": [],
+   "extensions": [
+    "VK_NV_internal_handle"
+   ],
+   "instance": true,
+   "name": "vkGetPhysicalDeviceInternalHandleNV",
+   "params": [
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkPhysicalDevice",
+     "len": null,
+     "name": "physicalDevice",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkPhysicalDevice"
+    },
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkInternalHandleNV*",
+     "len": null,
+     "name": "pHandle",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkInternalHandleNV"
+    }
+   ],
+   "protect": null,
+   "return_ty": "void",
+   "success_codes": [],
    "version": null
   },
   {
@@ -46580,6 +46843,42 @@
      "optional": true,
      "optional_pointer": false,
      "ty": "VkCheckpointDataNV"
+    }
+   ],
+   "protect": null,
+   "return_ty": "void",
+   "success_codes": [],
+   "version": null
+  },
+  {
+   "alias": null,
+   "device": true,
+   "error_codes": [],
+   "extensions": [
+    "VK_NV_internal_handle"
+   ],
+   "instance": false,
+   "name": "vkGetQueueInternalHandleNV",
+   "params": [
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkQueue",
+     "len": null,
+     "name": "queue",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkQueue"
+    },
+    {
+     "fixed_size_array": [],
+     "full_ty": "VkInternalHandleNV*",
+     "len": null,
+     "name": "pHandle",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkInternalHandleNV"
     }
    ],
    "protect": null,
@@ -56006,6 +56305,12 @@
      "name": "VK_ACCELERATION_STRUCTURE_TYPE_OPACITY_MICROMAP_KHR",
      "protect": null,
      "value": "1000623000"
+    },
+    {
+     "aliases": [],
+     "name": "VK_ACCELERATION_STRUCTURE_TYPE_MID_LEVEL_AMDX",
+     "protect": "VK_ENABLE_BETA_EXTENSIONS",
+     "value": "1000648000"
     }
    ],
    "name": "VkAccelerationStructureTypeKHR",
@@ -57204,14 +57509,18 @@
      "value": "1000141000"
     },
     {
-     "aliases": [],
-     "name": "VK_COMPONENT_TYPE_SINT8_PACKED_NV",
+     "aliases": [
+      "VK_COMPONENT_TYPE_SINT8_PACKED_NV"
+     ],
+     "name": "VK_COMPONENT_TYPE_SINT8_PACKED_EXT",
      "protect": null,
      "value": "1000491000"
     },
     {
-     "aliases": [],
-     "name": "VK_COMPONENT_TYPE_UINT8_PACKED_NV",
+     "aliases": [
+      "VK_COMPONENT_TYPE_UINT8_PACKED_NV"
+     ],
+     "name": "VK_COMPONENT_TYPE_UINT8_PACKED_EXT",
      "protect": null,
      "value": "1000491001"
     },
@@ -57309,35 +57618,45 @@
    "video_std_header": null
   },
   {
-   "aliases": [],
+   "aliases": [
+    "VkCooperativeVectorMatrixLayoutNV"
+   ],
    "bit_width": 32,
    "fields": [
     {
-     "aliases": [],
-     "name": "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV",
+     "aliases": [
+      "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV"
+     ],
+     "name": "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_EXT",
      "protect": null,
      "value": "0"
     },
     {
-     "aliases": [],
-     "name": "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV",
+     "aliases": [
+      "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV"
+     ],
+     "name": "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_EXT",
      "protect": null,
      "value": "1"
     },
     {
-     "aliases": [],
-     "name": "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV",
+     "aliases": [
+      "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV"
+     ],
+     "name": "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_EXT",
      "protect": null,
      "value": "2"
     },
     {
-     "aliases": [],
-     "name": "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV",
+     "aliases": [
+      "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV"
+     ],
+     "name": "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_EXT",
      "protect": null,
      "value": "3"
     }
    ],
-   "name": "VkCooperativeVectorMatrixLayoutNV",
+   "name": "VkCooperativeVectorMatrixLayoutEXT",
    "protect": null,
    "video_std_header": null
   },
@@ -58779,6 +59098,30 @@
      "name": "VK_DRIVER_ID_RESERVED_31",
      "protect": null,
      "value": "31"
+    },
+    {
+     "aliases": [],
+     "name": "VK_DRIVER_ID_APEX",
+     "protect": null,
+     "value": "32"
+    },
+    {
+     "aliases": [],
+     "name": "VK_DRIVER_ID_NIKKI",
+     "protect": null,
+     "value": "33"
+    },
+    {
+     "aliases": [],
+     "name": "VK_DRIVER_ID_MOMOTEN",
+     "protect": null,
+     "value": "34"
+    },
+    {
+     "aliases": [],
+     "name": "VK_DRIVER_ID_AURORA_BOREALIS",
+     "protect": null,
+     "value": "35"
     }
    ],
    "name": "VkDriverId",
@@ -61881,6 +62224,27 @@
     }
    ],
    "name": "VkGpaSampleTypeAMD",
+   "protect": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "bit_width": 32,
+   "fields": [
+    {
+     "aliases": [],
+     "name": "VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_COLOR_ACCURACY_GOOGLE",
+     "protect": null,
+     "value": "0"
+    },
+    {
+     "aliases": [],
+     "name": "VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_LOW_POWER_GOOGLE",
+     "protect": null,
+     "value": "1"
+    }
+   ],
+   "name": "VkHdrSmpteSt209450PowerPreferenceGOOGLE",
    "protect": null,
    "video_std_header": null
   },
@@ -68050,18 +68414,6 @@
     },
     {
      "aliases": [],
-     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR",
-     "protect": "VK_ENABLE_BETA_EXTENSIONS",
-     "value": "1000163000"
-    },
-    {
-     "aliases": [],
-     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR",
-     "protect": "VK_ENABLE_BETA_EXTENSIONS",
-     "value": "1000163001"
-    },
-    {
-     "aliases": [],
      "name": "VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_SHADING_RATE_IMAGE_STATE_CREATE_INFO_NV",
      "protect": null,
      "value": "1000164000"
@@ -71778,20 +72130,26 @@
      "value": "1000491000"
     },
     {
-     "aliases": [],
-     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV",
+     "aliases": [
+      "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV"
+     ],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT",
      "protect": null,
      "value": "1000491001"
     },
     {
-     "aliases": [],
-     "name": "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV",
+     "aliases": [
+      "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV"
+     ],
+     "name": "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT",
      "protect": null,
      "value": "1000491002"
     },
     {
-     "aliases": [],
-     "name": "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV",
+     "aliases": [
+      "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV"
+     ],
+     "name": "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT",
      "protect": null,
      "value": "1000491004"
     },
@@ -73363,6 +73721,12 @@
     },
     {
      "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX",
+     "protect": "VK_ENABLE_BETA_EXTENSIONS",
+     "value": "1000648000"
+    },
+    {
+     "aliases": [],
      "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_11_FEATURES_KHR",
      "protect": null,
      "value": "1000657000"
@@ -73447,6 +73811,12 @@
     },
     {
      "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM",
+     "protect": null,
+     "value": "1000670000"
+    },
+    {
+     "aliases": [],
      "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OCP_MICROSCALING_TYPES_FEATURES_EXT",
      "protect": null,
      "value": "1000672000"
@@ -73489,9 +73859,33 @@
     },
     {
      "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT",
+     "protect": null,
+     "value": "1000677000"
+    },
+    {
+     "aliases": [],
      "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT",
      "protect": null,
      "value": "1000678000"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT",
+     "protect": null,
+     "value": "1000679000"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR",
+     "protect": null,
+     "value": "1000680000"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR",
+     "protect": null,
+     "value": "1000680001"
     },
     {
      "aliases": [],
@@ -73516,6 +73910,18 @@
      "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV",
      "protect": null,
      "value": "1000689000"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT",
+     "protect": null,
+     "value": "1000699000"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT",
+     "protect": null,
+     "value": "1000705000"
     },
     {
      "aliases": [],
@@ -73546,6 +73952,36 @@
      "name": "VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE",
      "protect": null,
      "value": "1000709002"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV",
+     "protect": null,
+     "value": "1000714000"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV",
+     "protect": null,
+     "value": "1000714001"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE",
+     "protect": null,
+     "value": "1000718000"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE",
+     "protect": null,
+     "value": "1000718001"
+    },
+    {
+     "aliases": [],
+     "name": "VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE",
+     "protect": null,
+     "value": "1000718002"
     }
    ],
    "name": "VkStructureType",
@@ -74062,6 +74498,12 @@
      "name": "VK_VENDOR_ID_APE",
      "protect": null,
      "value": "65544"
+    },
+    {
+     "aliases": [],
+     "name": "VK_VENDOR_ID_APEX",
+     "protect": null,
+     "value": "65545"
     }
    ],
    "name": "VkVendorId",
@@ -74260,6 +74702,20 @@
    "provisional": true,
    "spec_version": 1,
    "spec_version_macro": "VK_AMDX_DENSE_GEOMETRY_FORMAT_SPEC_VERSION"
+  },
+  {
+   "depends": "VK_KHR_acceleration_structure+(VK_KHR_maintenance5,VK_VERSION_1_4)",
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
+   "name": "VK_AMDX_multi_level_acceleration_structure",
+   "name_macro": "VK_AMDX_MULTI_LEVEL_ACCELERATION_STRUCTURE_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": "VK_ENABLE_BETA_EXTENSIONS",
+   "provisional": true,
+   "spec_version": 1,
+   "spec_version_macro": "VK_AMDX_MULTI_LEVEL_ACCELERATION_STRUCTURE_SPEC_VERSION"
   },
   {
    "depends": "((VK_KHR_synchronization2+VK_KHR_spirv_1_4+VK_EXT_extended_dynamic_state),VK_VERSION_1_3)+VK_KHR_maintenance5+VK_KHR_pipeline_library",
@@ -74638,6 +75094,20 @@
    "provisional": false,
    "spec_version": 5,
    "spec_version_macro": "VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_SPEC_VERSION"
+  },
+  {
+   "depends": null,
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
+   "name": "VK_ARM_cooperative_matrix_layouts",
+   "name_macro": "VK_ARM_COOPERATIVE_MATRIX_LAYOUTS_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": null,
+   "provisional": false,
+   "spec_version": 1,
+   "spec_version_macro": "VK_ARM_COOPERATIVE_MATRIX_LAYOUTS_SPEC_VERSION"
   },
   {
    "depends": "VK_VERSION_1_3+(VK_KHR_extended_flags,VK_KHR_maintenance5)+VK_KHR_deferred_host_operations",
@@ -75046,6 +75516,20 @@
    "spec_version_macro": "VK_EXT_COOPERATIVE_MATRIX_MAINTENANCE_1_SPEC_VERSION"
   },
   {
+   "depends": "((VK_VERSION_1_1+VK_KHR_vulkan_memory_model),VK_VERSION_1_2)",
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
+   "name": "VK_EXT_cooperative_vector",
+   "name_macro": "VK_EXT_COOPERATIVE_VECTOR_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": null,
+   "provisional": false,
+   "spec_version": 1,
+   "spec_version_macro": "VK_EXT_COOPERATIVE_VECTOR_SPEC_VERSION"
+  },
+  {
    "depends": "VK_KHR_get_physical_device_properties2,VK_VERSION_1_1",
    "deprecated_by": null,
    "device": true,
@@ -75214,7 +75698,7 @@
    "spec_version_macro": "VK_EXT_DESCRIPTOR_BUFFER_SPEC_VERSION"
   },
   {
-   "depends": "((VK_KHR_extended_flags,VK_KHR_maintenance5)+(VK_KHR_buffer_device_address,VK_VERSION_1_2),VK_VERSION_1_4)",
+   "depends": "((VK_KHR_extended_flags,VK_KHR_maintenance5)+(VK_KHR_buffer_device_address,VK_VERSION_1_2)),VK_VERSION_1_4",
    "deprecated_by": null,
    "device": true,
    "instance": false,
@@ -75478,6 +75962,20 @@
    "provisional": false,
    "spec_version": 1,
    "spec_version_macro": "VK_EXT_EXTERNAL_MEMORY_METAL_SPEC_VERSION"
+  },
+  {
+   "depends": "(VK_VERSION_1_2,VK_KHR_timeline_semaphore)",
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
+   "name": "VK_EXT_external_semaphore_drm_syncobj",
+   "name_macro": "VK_EXT_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": null,
+   "provisional": false,
+   "spec_version": 1,
+   "spec_version_macro": "VK_EXT_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_SPEC_VERSION"
   },
   {
    "depends": null,
@@ -76506,6 +77004,20 @@
    "deprecated_by": null,
    "device": true,
    "instance": false,
+   "name": "VK_EXT_shader_early_and_late_fragment_tests",
+   "name_macro": "VK_EXT_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": null,
+   "provisional": false,
+   "spec_version": 1,
+   "spec_version_macro": "VK_EXT_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_SPEC_VERSION"
+  },
+  {
+   "depends": "VK_KHR_get_physical_device_properties2,VK_VERSION_1_1",
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
    "name": "VK_EXT_shader_float8",
    "name_macro": "VK_EXT_SHADER_FLOAT8_EXTENSION_NAME",
    "obsoleted_by": null,
@@ -76894,6 +77406,20 @@
    "spec_version_macro": "VK_EXT_VALIDATION_FLAGS_SPEC_VERSION"
   },
   {
+   "depends": "VK_KHR_device_address_commands",
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
+   "name": "VK_EXT_vertex_address_binding_unrestricted",
+   "name_macro": "VK_EXT_VERTEX_ADDRESS_BINDING_UNRESTRICTED_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": null,
+   "provisional": false,
+   "spec_version": 1,
+   "spec_version_macro": "VK_EXT_VERTEX_ADDRESS_BINDING_UNRESTRICTED_SPEC_VERSION"
+  },
+  {
    "depends": "VK_KHR_get_physical_device_properties2,VK_VERSION_1_1",
    "deprecated_by": null,
    "device": true,
@@ -77088,6 +77614,20 @@
    "provisional": false,
    "spec_version": 1,
    "spec_version_macro": "VK_GOOGLE_DISPLAY_TIMING_SPEC_VERSION"
+  },
+  {
+   "depends": "(VK_KHR_get_physical_device_properties2,VK_VERSION_1_1)+VK_KHR_get_surface_capabilities2+VK_KHR_swapchain+VK_EXT_hdr_metadata",
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
+   "name": "VK_GOOGLE_hdr_smpte_st_209450_metadata",
+   "name_macro": "VK_GOOGLE_HDR_SMPTE_ST_209450_METADATA_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": null,
+   "provisional": false,
+   "spec_version": 1,
+   "spec_version_macro": "VK_GOOGLE_HDR_SMPTE_ST_209450_METADATA_SPEC_VERSION"
   },
   {
    "depends": null,
@@ -78098,6 +78638,20 @@
    "spec_version_macro": "VK_KHR_MAINTENANCE_11_SPEC_VERSION"
   },
   {
+   "depends": "VK_KHR_get_physical_device_properties2,VK_VERSION_1_1",
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
+   "name": "VK_KHR_maintenance12",
+   "name_macro": "VK_KHR_MAINTENANCE_12_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": null,
+   "provisional": false,
+   "spec_version": 1,
+   "spec_version_macro": "VK_KHR_MAINTENANCE_12_SPEC_VERSION"
+  },
+  {
    "depends": null,
    "deprecated_by": null,
    "device": true,
@@ -78334,20 +78888,6 @@
    "provisional": false,
    "spec_version": 1,
    "spec_version_macro": "VK_KHR_PORTABILITY_ENUMERATION_SPEC_VERSION"
-  },
-  {
-   "depends": "VK_KHR_get_physical_device_properties2,VK_VERSION_1_1",
-   "deprecated_by": null,
-   "device": true,
-   "instance": false,
-   "name": "VK_KHR_portability_subset",
-   "name_macro": "VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME",
-   "obsoleted_by": null,
-   "promoted_to": null,
-   "protect": "VK_ENABLE_BETA_EXTENSIONS",
-   "provisional": true,
-   "spec_version": 1,
-   "spec_version_macro": "VK_KHR_PORTABILITY_SUBSET_SPEC_VERSION"
   },
   {
    "depends": "VK_KHR_swapchain+(VK_KHR_get_physical_device_properties2,VK_VERSION_1_1)",
@@ -79645,7 +80185,7 @@
    "name": "VK_NV_cooperative_vector",
    "name_macro": "VK_NV_COOPERATIVE_VECTOR_EXTENSION_NAME",
    "obsoleted_by": null,
-   "promoted_to": null,
+   "promoted_to": "VK_EXT_cooperative_vector",
    "protect": null,
    "provisional": false,
    "spec_version": 4,
@@ -80028,6 +80568,20 @@
    "provisional": false,
    "spec_version": 1,
    "spec_version_macro": "VK_NV_INHERITED_VIEWPORT_SCISSOR_SPEC_VERSION"
+  },
+  {
+   "depends": "VK_KHR_get_physical_device_properties2,VK_VERSION_1_1",
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
+   "name": "VK_NV_internal_handle",
+   "name_macro": "VK_NV_INTERNAL_HANDLE_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": null,
+   "provisional": false,
+   "spec_version": 1,
+   "spec_version_macro": "VK_NV_INTERNAL_HANDLE_SPEC_VERSION"
   },
   {
    "depends": "VK_KHR_get_physical_device_properties2,VK_VERSION_1_1",
@@ -80434,6 +80988,20 @@
    "provisional": false,
    "spec_version": 2,
    "spec_version_macro": "VK_NV_WIN32_KEYED_MUTEX_SPEC_VERSION"
+  },
+  {
+   "depends": "VK_KHR_sampler_ycbcr_conversion,VK_VERSION_1_1",
+   "deprecated_by": null,
+   "device": true,
+   "instance": false,
+   "name": "VK_NV_ycbcr_image_mipmaps",
+   "name_macro": "VK_NV_YCBCR_IMAGE_MIPMAPS_EXTENSION_NAME",
+   "obsoleted_by": null,
+   "promoted_to": null,
+   "protect": null,
+   "provisional": false,
+   "spec_version": 1,
+   "spec_version_macro": "VK_NV_YCBCR_IMAGE_MIPMAPS_SPEC_VERSION"
   },
   {
    "depends": "((VK_KHR_sampler_ycbcr_conversion+VK_KHR_external_memory+VK_KHR_dedicated_allocation),VK_VERSION_1_1)+VK_EXT_queue_family_foreign",
@@ -93810,10 +94378,10 @@
    "protect": null
   }
  ],
- "header_version": 363,
- "header_version_complete": "1.4.363",
- "headers_commit": "6802bb4733b6",
- "headers_tag": "vulkan-sdk-1.4.363.0",
+ "header_version": 370,
+ "header_version_complete": "1.4.370",
+ "headers_commit": "ca4ece439712",
+ "headers_tag": "vulkan-sdk-1.4.370.0",
  "legacy": [
   {
    "kind": "command",
@@ -112726,8 +113294,8 @@
      "len": "dynamicOffsetCount",
      "name": "pDynamicOffsets",
      "null_terminated": false,
-     "optional": true,
-     "optional_pointer": true,
+     "optional": false,
+     "optional_pointer": false,
      "ty": "uint32_t"
     }
    ],
@@ -118399,7 +118967,9 @@
   },
   {
    "aliases": [],
-   "extends": [],
+   "extends": [
+    "VkPipelineCreateInfoKHR"
+   ],
    "extensions": [],
    "members": [
     {
@@ -118761,10 +119331,13 @@
    "video_std_header": null
   },
   {
-   "aliases": [],
+   "aliases": [
+    "VkConvertCooperativeVectorMatrixInfoNV"
+   ],
    "extends": [],
    "extensions": [
-    "VK_NV_cooperative_vector"
+    "VK_NV_cooperative_vector",
+    "VK_EXT_cooperative_vector"
    ],
    "members": [
     {
@@ -118880,13 +119453,13 @@
     {
      "bit_field_width": null,
      "fixed_size_array": [],
-     "full_ty": "VkCooperativeVectorMatrixLayoutNV",
+     "full_ty": "VkCooperativeVectorMatrixLayoutEXT",
      "len": null,
      "name": "srcLayout",
      "null_terminated": false,
      "optional": false,
      "optional_pointer": false,
-     "ty": "VkCooperativeVectorMatrixLayoutNV"
+     "ty": "VkCooperativeVectorMatrixLayoutEXT"
     },
     {
      "bit_field_width": null,
@@ -118902,13 +119475,13 @@
     {
      "bit_field_width": null,
      "fixed_size_array": [],
-     "full_ty": "VkCooperativeVectorMatrixLayoutNV",
+     "full_ty": "VkCooperativeVectorMatrixLayoutEXT",
      "len": null,
      "name": "dstLayout",
      "null_terminated": false,
      "optional": false,
      "optional_pointer": false,
-     "ty": "VkCooperativeVectorMatrixLayoutNV"
+     "ty": "VkCooperativeVectorMatrixLayoutEXT"
     },
     {
      "bit_field_width": null,
@@ -118922,9 +119495,9 @@
      "ty": "size_t"
     }
    ],
-   "name": "VkConvertCooperativeVectorMatrixInfoNV",
+   "name": "VkConvertCooperativeVectorMatrixInfoEXT",
    "protect": null,
-   "s_type": "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV",
+   "s_type": "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT",
    "union": false,
    "version": null,
    "video_std_header": null
@@ -119452,10 +120025,13 @@
    "video_std_header": null
   },
   {
-   "aliases": [],
+   "aliases": [
+    "VkCooperativeVectorPropertiesNV"
+   ],
    "extends": [],
    "extensions": [
-    "VK_NV_cooperative_vector"
+    "VK_NV_cooperative_vector",
+    "VK_EXT_cooperative_vector"
    ],
    "members": [
     {
@@ -119547,9 +120123,9 @@
      "ty": "VkBool32"
     }
    ],
-   "name": "VkCooperativeVectorPropertiesNV",
+   "name": "VkCooperativeVectorPropertiesEXT",
    "protect": null,
-   "s_type": "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV",
+   "s_type": "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT",
    "union": false,
    "version": null,
    "video_std_header": null
@@ -130005,7 +130581,7 @@
      "len": "queueCount",
      "name": "pQueuePriorities",
      "null_terminated": false,
-     "optional": false,
+     "optional": true,
      "optional_pointer": false,
      "ty": "float"
     }
@@ -132514,7 +133090,9 @@
   },
   {
    "aliases": [],
-   "extends": [],
+   "extends": [
+    "VkPipelineCreateInfoKHR"
+   ],
    "extensions": [
     "VK_AMDX_shader_enqueue"
    ],
@@ -137398,7 +137976,9 @@
   },
   {
    "aliases": [],
-   "extends": [],
+   "extends": [
+    "VkPipelineCreateInfoKHR"
+   ],
    "extensions": [],
    "members": [
     {
@@ -137953,6 +138533,78 @@
    "name": "VkHdrMetadataEXT",
    "protect": null,
    "s_type": "VK_STRUCTURE_TYPE_HDR_METADATA_EXT",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkHdrMetadataEXT"
+   ],
+   "extensions": [
+    "VK_GOOGLE_hdr_smpte_st_209450_metadata"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "const void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "size_t",
+     "len": null,
+     "name": "metadataSize",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "size_t"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "const void*",
+     "len": "metadataSize",
+     "name": "pMetadata",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkHdrSmpteSt209450PowerPreferenceGOOGLE",
+     "len": null,
+     "name": "powerPreference",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkHdrSmpteSt209450PowerPreferenceGOOGLE"
+    }
+   ],
+   "name": "VkHdrSmpteSt209450GOOGLE",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE",
    "union": false,
    "version": null,
    "video_std_header": null
@@ -139012,7 +139664,7 @@
      "len": null,
      "name": "flags",
      "null_terminated": false,
-     "optional": false,
+     "optional": true,
      "optional_pointer": false,
      "ty": "VkImageCreateFlags2KHR"
     }
@@ -145066,7 +145718,8 @@
    "extends": [
     "VkBufferMemoryBarrier2",
     "VkImageMemoryBarrier2",
-    "VkMemoryRangeBarriersInfoKHR",
+    "VkMemoryBarrier2",
+    "VkMemoryRangeBarrierKHR",
     "VkSubpassDependency2"
    ],
    "extensions": [
@@ -146810,7 +147463,7 @@
     {
      "bit_field_width": null,
      "fixed_size_array": [],
-     "full_ty": "const CAMetalLayer*",
+     "full_ty": "CAMetalLayer*",
      "len": null,
      "name": "pLayer",
      "null_terminated": false,
@@ -152781,6 +153434,57 @@
     "VkPhysicalDeviceFeatures2"
    ],
    "extensions": [
+    "VK_ARM_cooperative_matrix_layouts"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "cooperativeMatrixArmLayouts",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkDeviceCreateInfo",
+    "VkPhysicalDeviceFeatures2"
+   ],
+   "extensions": [
     "VK_EXT_cooperative_matrix_maintenance1"
    ],
    "members": [
@@ -152976,6 +153680,79 @@
     "VkPhysicalDeviceFeatures2"
    ],
    "extensions": [
+    "VK_EXT_cooperative_vector"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "cooperativeVector",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "cooperativeVectorTraining",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "cooperativeVectorRobustBufferAccess",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkPhysicalDeviceCooperativeVectorFeaturesEXT",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkDeviceCreateInfo",
+    "VkPhysicalDeviceFeatures2"
+   ],
+   "extensions": [
     "VK_NV_cooperative_vector"
    ],
    "members": [
@@ -153032,12 +153809,15 @@
    "video_std_header": null
   },
   {
-   "aliases": [],
+   "aliases": [
+    "VkPhysicalDeviceCooperativeVectorPropertiesNV"
+   ],
    "extends": [
     "VkPhysicalDeviceProperties2"
    ],
    "extensions": [
-    "VK_NV_cooperative_vector"
+    "VK_NV_cooperative_vector",
+    "VK_EXT_cooperative_vector"
    ],
    "members": [
     {
@@ -153107,9 +153887,9 @@
      "ty": "uint32_t"
     }
    ],
-   "name": "VkPhysicalDeviceCooperativeVectorPropertiesNV",
+   "name": "VkPhysicalDeviceCooperativeVectorPropertiesEXT",
    "protect": null,
-   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV",
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT",
    "union": false,
    "version": null,
    "video_std_header": null
@@ -158763,6 +159543,57 @@
    "video_std_header": null
   },
   {
+   "aliases": [],
+   "extends": [
+    "VkDeviceCreateInfo",
+    "VkPhysicalDeviceFeatures2"
+   ],
+   "extensions": [
+    "VK_EXT_external_semaphore_drm_syncobj"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "externalSemaphoreDrmSyncobj",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
    "aliases": [
     "VkPhysicalDeviceExternalSemaphoreInfoKHR"
    ],
@@ -161699,6 +162530,57 @@
     "VkPhysicalDeviceFeatures2"
    ],
    "extensions": [
+    "VK_GOOGLE_hdr_smpte_st_209450_metadata"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "hdrSmpteSt209450",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkDeviceCreateInfo",
+    "VkPhysicalDeviceFeatures2"
+   ],
+   "extensions": [
     "VK_HUAWEI_hdr_vivid"
    ],
    "members": [
@@ -163653,7 +164535,7 @@
      "full_ty": "char",
      "len": "VK_MAX_PHYSICAL_DEVICE_NAME_SIZE",
      "name": "deviceName",
-     "null_terminated": false,
+     "null_terminated": true,
      "optional": false,
      "optional_pointer": false,
      "ty": "char"
@@ -165555,6 +166437,107 @@
    "name": "VkPhysicalDeviceMaintenance11FeaturesKHR",
    "protect": null,
    "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_11_FEATURES_KHR",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkDeviceCreateInfo",
+    "VkPhysicalDeviceFeatures2"
+   ],
+   "extensions": [
+    "VK_KHR_maintenance12"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "maintenance12",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkPhysicalDeviceMaintenance12FeaturesKHR",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkPhysicalDeviceProperties2"
+   ],
+   "extensions": [
+    "VK_KHR_maintenance12"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "uint32_t",
+     "len": null,
+     "name": "maxInputAttachmentIndex",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "uint32_t"
+    }
+   ],
+   "name": "VkPhysicalDeviceMaintenance12PropertiesKHR",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR",
    "union": false,
    "version": null,
    "video_std_header": null
@@ -167618,6 +168601,57 @@
    "name": "VkPhysicalDeviceMultiDrawPropertiesEXT",
    "protect": null,
    "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_DRAW_PROPERTIES_EXT",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkDeviceCreateInfo",
+    "VkPhysicalDeviceFeatures2"
+   ],
+   "extensions": [
+    "VK_AMDX_multi_level_acceleration_structure"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "multiLevelAccelerationStructure",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX",
+   "protect": "VK_ENABLE_BETA_EXTENSIONS",
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX",
    "union": false,
    "version": null,
    "video_std_header": null
@@ -169972,261 +171006,6 @@
    "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_POINT_CLIPPING_PROPERTIES",
    "union": false,
    "version": "VK_VERSION_1_1",
-   "video_std_header": null
-  },
-  {
-   "aliases": [],
-   "extends": [
-    "VkDeviceCreateInfo",
-    "VkPhysicalDeviceFeatures2"
-   ],
-   "extensions": [
-    "VK_KHR_portability_subset"
-   ],
-   "members": [
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkStructureType",
-     "len": null,
-     "name": "sType",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkStructureType"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "void*",
-     "len": null,
-     "name": "pNext",
-     "null_terminated": false,
-     "optional": true,
-     "optional_pointer": false,
-     "ty": "void"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "constantAlphaColorBlendFactors",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "events",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "imageViewFormatReinterpretation",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "imageViewFormatSwizzle",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "imageView2DOn3DImage",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "multisampleArrayImage",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "mutableComparisonSamplers",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "pointPolygons",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "samplerMipLodBias",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "separateStencilMaskRef",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "shaderSampleRateInterpolationFunctions",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "tessellationIsolines",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "tessellationPointMode",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "triangleFans",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkBool32",
-     "len": null,
-     "name": "vertexAttributeAccessBeyondStride",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkBool32"
-    }
-   ],
-   "name": "VkPhysicalDevicePortabilitySubsetFeaturesKHR",
-   "protect": "VK_ENABLE_BETA_EXTENSIONS",
-   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR",
-   "union": false,
-   "version": null,
-   "video_std_header": null
-  },
-  {
-   "aliases": [],
-   "extends": [
-    "VkPhysicalDeviceProperties2"
-   ],
-   "extensions": [
-    "VK_KHR_portability_subset"
-   ],
-   "members": [
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "VkStructureType",
-     "len": null,
-     "name": "sType",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "VkStructureType"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "void*",
-     "len": null,
-     "name": "pNext",
-     "null_terminated": false,
-     "optional": true,
-     "optional_pointer": false,
-     "ty": "void"
-    },
-    {
-     "bit_field_width": null,
-     "fixed_size_array": [],
-     "full_ty": "uint32_t",
-     "len": null,
-     "name": "minVertexInputBindingStrideAlignment",
-     "null_terminated": false,
-     "optional": false,
-     "optional_pointer": false,
-     "ty": "uint32_t"
-    }
-   ],
-   "name": "VkPhysicalDevicePortabilitySubsetPropertiesKHR",
-   "protect": "VK_ENABLE_BETA_EXTENSIONS",
-   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR",
-   "union": false,
-   "version": null,
    "video_std_header": null
   },
   {
@@ -175005,6 +175784,57 @@
    "name": "VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD",
    "protect": null,
    "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_AMD",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkDeviceCreateInfo",
+    "VkPhysicalDeviceFeatures2"
+   ],
+   "extensions": [
+    "VK_EXT_shader_early_and_late_fragment_tests"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "shaderEarlyAndLateFragmentTests",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT",
    "union": false,
    "version": null,
    "video_std_header": null
@@ -180170,6 +181000,57 @@
    "video_std_header": null
   },
   {
+   "aliases": [],
+   "extends": [
+    "VkDeviceCreateInfo",
+    "VkPhysicalDeviceFeatures2"
+   ],
+   "extensions": [
+    "VK_EXT_vertex_address_binding_unrestricted"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "vertexAddressBindingUnrestricted",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
    "aliases": [
     "VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT",
     "VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR"
@@ -184148,6 +185029,57 @@
     "VkPhysicalDeviceFeatures2"
    ],
    "extensions": [
+    "VK_NV_ycbcr_image_mipmaps"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "ycbcrImageMipmaps",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkDeviceCreateInfo",
+    "VkPhysicalDeviceFeatures2"
+   ],
+   "extensions": [
     "VK_EXT_zero_initialize_device_memory"
    ],
    "members": [
@@ -185538,7 +186470,7 @@
      "len": null,
      "name": "pNext",
      "null_terminated": false,
-     "optional": true,
+     "optional": false,
      "optional_pointer": false,
      "ty": "void"
     }
@@ -191502,7 +192434,9 @@
   },
   {
    "aliases": [],
-   "extends": [],
+   "extends": [
+    "VkPipelineCreateInfoKHR"
+   ],
    "extensions": [
     "VK_KHR_ray_tracing_pipeline"
    ],
@@ -197039,7 +197973,7 @@
      "len": "setLayoutCount",
      "name": "pSetLayouts",
      "null_terminated": false,
-     "optional": true,
+     "optional": false,
      "optional_pointer": false,
      "ty": "VkDescriptorSetLayout"
     },
@@ -197061,7 +197995,7 @@
      "len": "pushConstantRangeCount",
      "name": "pPushConstantRanges",
      "null_terminated": false,
-     "optional": true,
+     "optional": false,
      "optional_pointer": false,
      "ty": "VkPushConstantRange"
     },
@@ -200195,6 +201129,56 @@
   },
   {
    "aliases": [],
+   "extends": [
+    "VkSurfaceCapabilities2KHR"
+   ],
+   "extensions": [
+    "VK_GOOGLE_hdr_smpte_st_209450_metadata"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "hdrSmpteSt209450Supported",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE",
+   "union": false,
+   "version": null,
+   "video_std_header": null
+  },
+  {
+   "aliases": [],
    "extends": [],
    "extensions": [
     "VK_KHR_surface"
@@ -203279,7 +204263,7 @@
      "len": "waitSemaphoreValueCount",
      "name": "pWaitSemaphoreValues",
      "null_terminated": false,
-     "optional": true,
+     "optional": false,
      "optional_pointer": false,
      "ty": "uint64_t"
     },
@@ -203301,7 +204285,7 @@
      "len": "signalSemaphoreValueCount",
      "name": "pSignalSemaphoreValues",
      "null_terminated": false,
-     "optional": true,
+     "optional": false,
      "optional_pointer": false,
      "ty": "uint64_t"
     }
@@ -214002,15 +214986,89 @@
    "union": false,
    "version": null,
    "video_std_header": null
+  },
+  {
+   "aliases": [],
+   "extends": [
+    "VkImageFormatProperties2"
+   ],
+   "extensions": [
+    "VK_NV_ycbcr_image_mipmaps"
+   ],
+   "members": [
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkStructureType",
+     "len": null,
+     "name": "sType",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkStructureType"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "void*",
+     "len": null,
+     "name": "pNext",
+     "null_terminated": false,
+     "optional": true,
+     "optional_pointer": false,
+     "ty": "void"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "multiLevelViews",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "multiLevelYcbcrConversion",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    },
+    {
+     "bit_field_width": null,
+     "fixed_size_array": [],
+     "full_ty": "VkBool32",
+     "len": null,
+     "name": "preciseLevelDimensions",
+     "null_terminated": false,
+     "optional": false,
+     "optional_pointer": false,
+     "ty": "VkBool32"
+    }
+   ],
+   "name": "VkYcbcrImageMipmapsImageFormatPropertiesNV",
+   "protect": null,
+   "s_type": "VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV",
+   "union": false,
+   "version": null,
+   "video_std_header": null
   }
  ],
  "vendor_tags": [
   "AMD",
   "AMDX",
   "ANDROID",
+  "APEX",
   "ARM",
   "BRCM",
   "CHROMIUM",
+  "COREAVI",
   "EXT",
   "FB",
   "FREDEMMOTT",
@@ -214026,6 +215084,7 @@
   "KHR",
   "KHX",
   "LUNARG",
+  "LYNX",
   "MESA",
   "MSFT",
   "MTK",
@@ -214042,6 +215101,8 @@
   "QNX",
   "RASTERGRID",
   "RENDERDOC",
+  "RENKU",
+  "RFIVE",
   "SAMSUNG",
   "SEC",
   "SHADY",

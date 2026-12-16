@@ -3386,7 +3386,7 @@ impl AccelerationStructureTypeKHR {
         self.0
     }
     /// `VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR` is a top-level acceleration structure
-    /// containing instance data referring to bottom-level acceleration structures.
+    /// containing instance data referring to mid-level or bottom-level acceleration structures.
     #[doc(alias = "VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR")]
     pub const TOP_LEVEL: Self = Self(0);
     /// `VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR` is a bottom-level acceleration structure
@@ -3396,13 +3396,18 @@ impl AccelerationStructureTypeKHR {
     /// `VK_ACCELERATION_STRUCTURE_TYPE_GENERIC_KHR` is an acceleration structure whose type is
     /// determined at build time used for special circumstances. In these cases, the acceleration
     /// structure type is not known at creation time, but must be specified at build time as
-    /// micromap, top, or bottom.
+    /// micromap, top, mid-level, or bottom.
     #[doc(alias = "VK_ACCELERATION_STRUCTURE_TYPE_GENERIC_KHR")]
     pub const GENERIC: Self = Self(2);
     /// `VK_ACCELERATION_STRUCTURE_TYPE_OPACITY_MICROMAP_KHR` is a micromap containing opacity
     /// information, which can be referenced by geometry in bottom-level acceleration structures.
     #[doc(alias = "VK_ACCELERATION_STRUCTURE_TYPE_OPACITY_MICROMAP_KHR")]
     pub const OPACITY_MICROMAP: Self = Self(1000623000);
+    /// `VK_ACCELERATION_STRUCTURE_TYPE_MID_LEVEL_AMDX` is a mid-level acceleration structure
+    /// referring to mid-level or bottom-level acceleration structures.
+    #[doc(alias = "VK_ACCELERATION_STRUCTURE_TYPE_MID_LEVEL_AMDX")]
+    #[cfg(feature = "beta")]
+    pub const MID_LEVEL_AMDX: Self = Self(1000648000);
     /// `VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_NV` is an alias of
     /// [`VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR`](Self::TOP_LEVEL).
     #[doc(alias = "VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_NV")]
@@ -3419,6 +3424,8 @@ impl AccelerationStructureTypeKHR {
             (Self(1), "BOTTOM_LEVEL"),
             (Self(2), "GENERIC"),
             (Self(1000623000), "OPACITY_MICROMAP"),
+            #[cfg(feature = "beta")]
+            (Self(1000648000), "MID_LEVEL_AMDX"),
         ]
     }
     const fn aliases() -> &'static [(Self, &'static str)] {
@@ -3606,15 +3613,15 @@ impl AttachmentLoadOp {
     #[doc(alias = "VK_ATTACHMENT_LOAD_OP_CLEAR")]
     pub const CLEAR: Self = Self(1);
     /// `VK_ATTACHMENT_LOAD_OP_DONT_CARE` specifies that the previous contents within the area need
-    /// not be preserved; the contents of the attachment will be undefined inside the render area.
-    /// For attachments with a depth/stencil format, this uses the access type
+    /// not be preserved; the contents of the attachment will be poison inside the render area. For
+    /// attachments with a depth/stencil format, this uses the access type
     /// [`VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT`](AccessFlagBits::DEPTH_STENCIL_ATTACHMENT_WRITE).
     /// For attachments with a color format, this uses the access type
     /// [`VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT`](AccessFlagBits::COLOR_ATTACHMENT_WRITE).
     #[doc(alias = "VK_ATTACHMENT_LOAD_OP_DONT_CARE")]
     pub const DONT_CARE: Self = Self(2);
     /// `VK_ATTACHMENT_LOAD_OP_NONE` specifies that the previous contents of the image will be
-    /// undefined inside the render pass. No access type is used as the image is not accessed.
+    /// poison inside the render pass. No access type is used as the image is not accessed.
     #[doc(alias = "VK_ATTACHMENT_LOAD_OP_NONE")]
     pub const NONE: Self = Self(1000400000);
     /// `VK_ATTACHMENT_LOAD_OP_NONE_EXT` is an alias of [`VK_ATTACHMENT_LOAD_OP_NONE`](Self::NONE).
@@ -3690,9 +3697,9 @@ impl AttachmentStoreOp {
     #[doc(alias = "VK_ATTACHMENT_STORE_OP_STORE")]
     pub const STORE: Self = Self(0);
     /// `VK_ATTACHMENT_STORE_OP_DONT_CARE` specifies the contents within the render area are not
-    /// needed after rendering, and may be discarded; the contents of the attachment will be
-    /// undefined inside the render area. For attachments with a depth/stencil format, this uses the
-    /// access type
+    /// needed after rendering, and may be discarded; the contents of the attachment will be poison
+    /// inside the render area. For attachments with a depth/stencil format, this uses the access
+    /// type
     /// [`VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT`](AccessFlagBits::DEPTH_STENCIL_ATTACHMENT_WRITE).
     /// For attachments with a color format, this uses the access type
     /// [`VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT`](AccessFlagBits::COLOR_ATTACHMENT_WRITE).
@@ -5499,7 +5506,7 @@ impl core::fmt::Debug for ComponentSwizzle {
     }
 }
 
-/// Specify SPIR-V cooperative matrix component type.
+/// Specify SPIR-V cooperative matrix or vector component type.
 ///
 /// C enumeration
 /// [`VkComponentTypeKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkComponentTypeKHR.html).
@@ -5553,14 +5560,14 @@ impl ComponentTypeKHR {
     /// `VK_COMPONENT_TYPE_BFLOAT16_KHR` corresponds to SPIR-V `OpTypeFloat` 16 BFloat16KHR.
     #[doc(alias = "VK_COMPONENT_TYPE_BFLOAT16_KHR")]
     pub const BFLOAT16: Self = Self(1000141000);
-    /// `VK_COMPONENT_TYPE_SINT8_PACKED_NV` corresponds to four 8-bit signed integers packed in a
+    /// `VK_COMPONENT_TYPE_SINT8_PACKED_EXT` corresponds to four 8-bit signed integers packed in a
     /// 32-bit unsigned integer.
-    #[doc(alias = "VK_COMPONENT_TYPE_SINT8_PACKED_NV")]
-    pub const SINT8_PACKED_NV: Self = Self(1000491000);
-    /// `VK_COMPONENT_TYPE_UINT8_PACKED_NV` corresponds to four 8-bit unsigned integers packed in a
+    #[doc(alias = "VK_COMPONENT_TYPE_SINT8_PACKED_EXT")]
+    pub const SINT8_PACKED_EXT: Self = Self(1000491000);
+    /// `VK_COMPONENT_TYPE_UINT8_PACKED_EXT` corresponds to four 8-bit unsigned integers packed in a
     /// 32-bit unsigned integer.
-    #[doc(alias = "VK_COMPONENT_TYPE_UINT8_PACKED_NV")]
-    pub const UINT8_PACKED_NV: Self = Self(1000491001);
+    #[doc(alias = "VK_COMPONENT_TYPE_UINT8_PACKED_EXT")]
+    pub const UINT8_PACKED_EXT: Self = Self(1000491001);
     /// `VK_COMPONENT_TYPE_FLOAT8_E4M3_EXT` corresponds to SPIR-V `OpTypeFloat` 8 Float8E4M3EXT.
     #[doc(alias = "VK_COMPONENT_TYPE_FLOAT8_E4M3_EXT")]
     pub const FLOAT8_E4M3_EXT: Self = Self(1000491002);
@@ -5619,6 +5626,14 @@ impl ComponentTypeKHR {
     /// `VK_COMPONENT_TYPE_UINT64_NV` is an alias of [`VK_COMPONENT_TYPE_UINT64_KHR`](Self::UINT64).
     #[doc(alias = "VK_COMPONENT_TYPE_UINT64_NV")]
     pub const UINT64_NV: Self = Self(10);
+    /// `VK_COMPONENT_TYPE_SINT8_PACKED_NV` is an alias of
+    /// [`VK_COMPONENT_TYPE_SINT8_PACKED_EXT`](Self::SINT8_PACKED_EXT).
+    #[doc(alias = "VK_COMPONENT_TYPE_SINT8_PACKED_NV")]
+    pub const SINT8_PACKED_NV: Self = Self(1000491000);
+    /// `VK_COMPONENT_TYPE_UINT8_PACKED_NV` is an alias of
+    /// [`VK_COMPONENT_TYPE_UINT8_PACKED_EXT`](Self::UINT8_PACKED_EXT).
+    #[doc(alias = "VK_COMPONENT_TYPE_UINT8_PACKED_NV")]
+    pub const UINT8_PACKED_NV: Self = Self(1000491001);
     /// `VK_COMPONENT_TYPE_FLOAT_E4M3_NV` is an alias of
     /// [`VK_COMPONENT_TYPE_FLOAT8_E4M3_EXT`](Self::FLOAT8_E4M3_EXT).
     #[doc(alias = "VK_COMPONENT_TYPE_FLOAT_E4M3_NV")]
@@ -5643,8 +5658,8 @@ impl ComponentTypeKHR {
             (Self(9), "UINT32"),
             (Self(10), "UINT64"),
             (Self(1000141000), "BFLOAT16"),
-            (Self(1000491000), "SINT8_PACKED_NV"),
-            (Self(1000491001), "UINT8_PACKED_NV"),
+            (Self(1000491000), "SINT8_PACKED_EXT"),
+            (Self(1000491001), "UINT8_PACKED_EXT"),
             (Self(1000491002), "FLOAT8_E4M3_EXT"),
             (Self(1000491003), "FLOAT8_E5M2_EXT"),
             (Self(1000672000), "FLOAT6_E2M3_EXT"),
@@ -5667,6 +5682,8 @@ impl ComponentTypeKHR {
             (Self(8), "UINT16_NV"),
             (Self(9), "UINT32_NV"),
             (Self(10), "UINT64_NV"),
+            (Self(1000491000), "SINT8_PACKED_NV"),
+            (Self(1000491001), "UINT8_PACKED_NV"),
             (Self(1000491002), "FLOAT_E4M3_NV"),
             (Self(1000491003), "FLOAT_E5M2_NV"),
         ]
@@ -5822,13 +5839,13 @@ impl core::fmt::Debug for ConservativeRasterizationModeEXT {
 /// Specify cooperative vector matrix layout.
 ///
 /// C enumeration
-/// [`VkCooperativeVectorMatrixLayoutNV`](https://docs.vulkan.org/refpages/latest/refpages/source/VkCooperativeVectorMatrixLayoutNV.html).
-#[doc(alias = "VkCooperativeVectorMatrixLayoutNV")]
+/// [`VkCooperativeVectorMatrixLayoutEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/VkCooperativeVectorMatrixLayoutEXT.html).
+#[doc(alias = "VkCooperativeVectorMatrixLayoutEXT")]
 #[repr(transparent)]
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
-pub struct CooperativeVectorMatrixLayoutNV(pub i32);
+pub struct CooperativeVectorMatrixLayoutEXT(pub i32);
 
-impl CooperativeVectorMatrixLayoutNV {
+impl CooperativeVectorMatrixLayoutEXT {
     /// Wraps a value of the C enumeration. Values without a constant are allowed.
     pub const fn from_raw(value: i32) -> Self {
         Self(value)
@@ -5837,22 +5854,38 @@ impl CooperativeVectorMatrixLayoutNV {
     pub const fn as_raw(self) -> i32 {
         self.0
     }
-    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV` corresponds to SPIR-V `RowMajorNV`
+    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_EXT` corresponds to SPIR-V `RowMajorEXT`
     /// layout.
-    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV")]
+    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_EXT")]
     pub const ROW_MAJOR: Self = Self(0);
-    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV` corresponds to SPIR-V `ColumnMajorNV`
-    /// layout.
-    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV")]
+    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_EXT` corresponds to SPIR-V
+    /// `ColumnMajorEXT` layout.
+    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_EXT")]
     pub const COLUMN_MAJOR: Self = Self(1);
-    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV` corresponds to SPIR-V
-    /// `InferencingOptimalNV` layout.
-    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV")]
+    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_EXT` corresponds to SPIR-V
+    /// `InferencingOptimalEXT` layout.
+    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_EXT")]
     pub const INFERENCING_OPTIMAL: Self = Self(2);
-    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV` corresponds to SPIR-V
-    /// `TrainingOptimalNV` layout.
-    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV")]
+    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_EXT` corresponds to SPIR-V
+    /// `TrainingOptimalEXT` layout.
+    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_EXT")]
     pub const TRAINING_OPTIMAL: Self = Self(3);
+    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV` is an alias of
+    /// [`VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_EXT`](Self::ROW_MAJOR).
+    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV")]
+    pub const ROW_MAJOR_NV: Self = Self(0);
+    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV` is an alias of
+    /// [`VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_EXT`](Self::COLUMN_MAJOR).
+    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV")]
+    pub const COLUMN_MAJOR_NV: Self = Self(1);
+    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV` is an alias of
+    /// [`VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_EXT`](Self::INFERENCING_OPTIMAL).
+    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV")]
+    pub const INFERENCING_OPTIMAL_NV: Self = Self(2);
+    /// `VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV` is an alias of
+    /// [`VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_EXT`](Self::TRAINING_OPTIMAL).
+    #[doc(alias = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV")]
+    pub const TRAINING_OPTIMAL_NV: Self = Self(3);
     /// The values of this type that have a constant, each with the name of its constant,
     /// sorted by value. A value that several constants share is listed once.
     pub const fn variants() -> &'static [(Self, &'static str)] {
@@ -5864,7 +5897,12 @@ impl CooperativeVectorMatrixLayoutNV {
         ]
     }
     const fn aliases() -> &'static [(Self, &'static str)] {
-        &[]
+        &[
+            (Self(0), "ROW_MAJOR_NV"),
+            (Self(1), "COLUMN_MAJOR_NV"),
+            (Self(2), "INFERENCING_OPTIMAL_NV"),
+            (Self(3), "TRAINING_OPTIMAL_NV"),
+        ]
     }
     /// The name of the constant that has this value, as listed by [`Self::variants`], or
     /// `None` if no constant has it.
@@ -5883,11 +5921,16 @@ impl CooperativeVectorMatrixLayoutNV {
     }
 }
 
-impl core::fmt::Debug for CooperativeVectorMatrixLayoutNV {
+impl core::fmt::Debug for CooperativeVectorMatrixLayoutEXT {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        debug_enum(f, "CooperativeVectorMatrixLayoutNV", self.name(), self.0)
+        debug_enum(f, "CooperativeVectorMatrixLayoutEXT", self.name(), self.0)
     }
 }
+
+/// Alias of [`CooperativeVectorMatrixLayoutEXT`], the C name
+/// `VkCooperativeVectorMatrixLayoutNV`.
+#[doc(alias = "VkCooperativeVectorMatrixLayoutNV")]
+pub type CooperativeVectorMatrixLayoutNV = CooperativeVectorMatrixLayoutEXT;
 
 /// Acceleration structure copy mode.
 ///
@@ -5910,7 +5953,7 @@ impl CopyAccelerationStructureModeKHR {
     /// `VK_COPY_ACCELERATION_STRUCTURE_MODE_CLONE_KHR` creates a direct copy of the acceleration
     /// structure specified in `src` into the one specified by `dst`. The `dst` acceleration
     /// structure must have been created with the same parameters as `src` with the exception of
-    /// `size`, which must at least as large as the queried
+    /// `size`, which must be at least as large as the queried
     /// [`VK_QUERY_TYPE_ACCELERATION_STRUCTURE_SIZE_KHR`](QueryType::ACCELERATION_STRUCTURE_SIZE_KHR)
     /// size. If `src` contains references to other acceleration structures, `dst` will reference
     /// the same acceleration structures.
@@ -8533,6 +8576,22 @@ impl DriverId {
     /// [`VkDriverId`](https://docs.vulkan.org/refpages/latest/refpages/source/VkDriverId.html).
     #[doc(alias = "VK_DRIVER_ID_RESERVED_31")]
     pub const RESERVED_31: Self = Self(31);
+    /// `VK_DRIVER_ID_APEX`, a value of
+    /// [`VkDriverId`](https://docs.vulkan.org/refpages/latest/refpages/source/VkDriverId.html).
+    #[doc(alias = "VK_DRIVER_ID_APEX")]
+    pub const APEX: Self = Self(32);
+    /// `VK_DRIVER_ID_NIKKI`, a value of
+    /// [`VkDriverId`](https://docs.vulkan.org/refpages/latest/refpages/source/VkDriverId.html).
+    #[doc(alias = "VK_DRIVER_ID_NIKKI")]
+    pub const NIKKI: Self = Self(33);
+    /// `VK_DRIVER_ID_MOMOTEN`, a value of
+    /// [`VkDriverId`](https://docs.vulkan.org/refpages/latest/refpages/source/VkDriverId.html).
+    #[doc(alias = "VK_DRIVER_ID_MOMOTEN")]
+    pub const MOMOTEN: Self = Self(34);
+    /// `VK_DRIVER_ID_AURORA_BOREALIS`, a value of
+    /// [`VkDriverId`](https://docs.vulkan.org/refpages/latest/refpages/source/VkDriverId.html).
+    #[doc(alias = "VK_DRIVER_ID_AURORA_BOREALIS")]
+    pub const AURORA_BOREALIS: Self = Self(35);
     /// `VK_DRIVER_ID_AMD_PROPRIETARY_KHR` is an alias of
     /// [`VK_DRIVER_ID_AMD_PROPRIETARY`](Self::AMD_PROPRIETARY).
     #[doc(alias = "VK_DRIVER_ID_AMD_PROPRIETARY_KHR")]
@@ -8615,6 +8674,10 @@ impl DriverId {
             (Self(29), "MESA_GFXSTREAM"),
             (Self(30), "APE_SOFT"),
             (Self(31), "RESERVED_31"),
+            (Self(32), "APEX"),
+            (Self(33), "NIKKI"),
+            (Self(34), "MOMOTEN"),
+            (Self(35), "AURORA_BOREALIS"),
         ]
     }
     const fn aliases() -> &'static [(Self, &'static str)] {
@@ -8736,7 +8799,7 @@ impl DynamicState {
     /// [`vkCmdSetStencilCompareMask`](crate::Device::cmd_set_stencil_compare_mask) before any draws
     /// are performed with a pipeline state with
     /// [`VkPipelineDepthStencilStateCreateInfo`](PipelineDepthStencilStateCreateInfo) member
-    /// `stencilTestEnable` set to [`VK_TRUE`](TRUE)
+    /// `stencilTestEnable` set to [`VK_TRUE`](TRUE).
     #[doc(alias = "VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK")]
     pub const STENCIL_COMPARE_MASK: Self = Self(6);
     /// `VK_DYNAMIC_STATE_STENCIL_WRITE_MASK` specifies that the `writeMask` state in
@@ -8745,7 +8808,7 @@ impl DynamicState {
     /// [`vkCmdSetStencilWriteMask`](crate::Device::cmd_set_stencil_write_mask) before any draws are
     /// performed with a pipeline state with
     /// [`VkPipelineDepthStencilStateCreateInfo`](PipelineDepthStencilStateCreateInfo) member
-    /// `stencilTestEnable` set to [`VK_TRUE`](TRUE)
+    /// `stencilTestEnable` set to [`VK_TRUE`](TRUE).
     #[doc(alias = "VK_DYNAMIC_STATE_STENCIL_WRITE_MASK")]
     pub const STENCIL_WRITE_MASK: Self = Self(7);
     /// `VK_DYNAMIC_STATE_STENCIL_REFERENCE` specifies that the `reference` state in
@@ -8754,7 +8817,7 @@ impl DynamicState {
     /// [`vkCmdSetStencilReference`](crate::Device::cmd_set_stencil_reference) before any draws are
     /// performed with a pipeline state with
     /// [`VkPipelineDepthStencilStateCreateInfo`](PipelineDepthStencilStateCreateInfo) member
-    /// `stencilTestEnable` set to [`VK_TRUE`](TRUE)
+    /// `stencilTestEnable` set to [`VK_TRUE`](TRUE).
     #[doc(alias = "VK_DYNAMIC_STATE_STENCIL_REFERENCE")]
     pub const STENCIL_REFERENCE: Self = Self(8);
     /// `VK_DYNAMIC_STATE_VIEWPORT_W_SCALING_NV` specifies that the `pViewportWScalings` state in
@@ -8763,7 +8826,7 @@ impl DynamicState {
     /// [`vkCmdSetViewportWScalingNV`](crate::Device::cmd_set_viewport_w_scaling_nv) before any
     /// draws are performed with a pipeline state with
     /// [`VkPipelineViewportWScalingStateCreateInfoNV`](PipelineViewportWScalingStateCreateInfoNV)
-    /// member `viewportScalingEnable` set to [`VK_TRUE`](TRUE)
+    /// member `viewportWScalingEnable` set to [`VK_TRUE`](TRUE)
     #[doc(alias = "VK_DYNAMIC_STATE_VIEWPORT_W_SCALING_NV")]
     pub const VIEWPORT_W_SCALING_NV: Self = Self(1000087000);
     /// `VK_DYNAMIC_STATE_DISCARD_RECTANGLE_EXT` specifies that the `pDiscardRectangles` state in
@@ -8932,7 +8995,7 @@ impl DynamicState {
     /// will be ignored and must be set dynamically with
     /// [`vkCmdSetStencilOp`](crate::Device::cmd_set_stencil_op) before any draws are performed with
     /// a pipeline state with `VkPipelineDepthStencilStateCreateInfo` member `stencilTestEnable` set
-    /// to [`VK_TRUE`](TRUE)
+    /// to [`VK_TRUE`](TRUE).
     #[doc(alias = "VK_DYNAMIC_STATE_STENCIL_OP")]
     pub const STENCIL_OP: Self = Self(1000267011);
     /// `VK_DYNAMIC_STATE_RAY_TRACING_PIPELINE_STACK_SIZE_KHR` specifies that the default stack size
@@ -8944,7 +9007,7 @@ impl DynamicState {
     /// `VK_DYNAMIC_STATE_VERTEX_INPUT_EXT` specifies that the `pVertexInputState` state will be
     /// ignored and must be set dynamically with
     /// [`vkCmdSetVertexInputEXT`](crate::Device::cmd_set_vertex_input_ext) before any drawing
-    /// commands
+    /// commands.
     #[doc(alias = "VK_DYNAMIC_STATE_VERTEX_INPUT_EXT")]
     pub const VERTEX_INPUT_EXT: Self = Self(1000352000);
     /// `VK_DYNAMIC_STATE_PATCH_CONTROL_POINTS_EXT` specifies that the `patchControlPoints` state in
@@ -10091,8 +10154,8 @@ impl Format {
     pub const R64G64B64A64_SFLOAT: Self = Self(121);
     /// `VK_FORMAT_B10G11R11_UFLOAT_PACK32` specifies a three-component, 32-bit packed unsigned
     /// floating-point format that has a 10-bit B component in bits 22..31, an 11-bit G component in
-    /// bits 11..21, an 11-bit R component in bits 0..10. See Unsigned 10-Bit Floating-Point Numbers
-    /// and Unsigned 11-Bit Floating-Point Numbers.
+    /// bits 11..21, and an 11-bit R component in bits 0..10. See Unsigned 10-Bit Floating-Point
+    /// Numbers and Unsigned 11-Bit Floating-Point Numbers.
     #[doc(alias = "VK_FORMAT_B10G11R11_UFLOAT_PACK32")]
     pub const B10G11R11_UFLOAT_PACK32: Self = Self(122);
     /// `VK_FORMAT_E5B9G9R9_UFLOAT_PACK32` specifies a three-component, 32-bit packed unsigned
@@ -10467,17 +10530,17 @@ impl Format {
     #[doc(alias = "VK_FORMAT_ASTC_6x6_SFLOAT_BLOCK")]
     pub const ASTC_6x6_SFLOAT_BLOCK: Self = Self(1000066004);
     /// `VK_FORMAT_ASTC_8x5_SFLOAT_BLOCK` specifies a four-component, ASTC compressed format where
-    /// each 128-bit compressed texel block encodes a 8×5 rectangle of signed floating-point RGBA
+    /// each 128-bit compressed texel block encodes an 8×5 rectangle of signed floating-point RGBA
     /// texel data.
     #[doc(alias = "VK_FORMAT_ASTC_8x5_SFLOAT_BLOCK")]
     pub const ASTC_8x5_SFLOAT_BLOCK: Self = Self(1000066005);
     /// `VK_FORMAT_ASTC_8x6_SFLOAT_BLOCK` specifies a four-component, ASTC compressed format where
-    /// each 128-bit compressed texel block encodes a 8×6 rectangle of signed floating-point RGBA
+    /// each 128-bit compressed texel block encodes an 8×6 rectangle of signed floating-point RGBA
     /// texel data.
     #[doc(alias = "VK_FORMAT_ASTC_8x6_SFLOAT_BLOCK")]
     pub const ASTC_8x6_SFLOAT_BLOCK: Self = Self(1000066006);
     /// `VK_FORMAT_ASTC_8x8_SFLOAT_BLOCK` specifies a four-component, ASTC compressed format where
-    /// each 128-bit compressed texel block encodes a 8×8 rectangle of signed floating-point RGBA
+    /// each 128-bit compressed texel block encodes an 8×8 rectangle of signed floating-point RGBA
     /// texel data.
     #[doc(alias = "VK_FORMAT_ASTC_8x8_SFLOAT_BLOCK")]
     pub const ASTC_8x8_SFLOAT_BLOCK: Self = Self(1000066007);
@@ -11089,7 +11152,7 @@ impl Format {
     /// _multi-planar format_ that has a 10-bit G component in the top 10 bits of each 16-bit word
     /// of plane 0, and a two-component, 32-bit BR plane 1 consisting of a 10-bit B component in the
     /// top 10 bits of the word in bytes 0..1, and a 10-bit R component in the top 10 bits of the
-    /// word in bytes 2..3, the bottom 6 bits of each word unused. Both planes have the same
+    /// word in bytes 2..3, with the bottom 6 bits of each word unused. Both planes have the same
     /// dimensions and each R, G, and B component contributes to a single texel. The location of
     /// each plane when this image is in linear layout can be determined via
     /// [`vkGetImageSubresourceLayout`](crate::Device::get_image_subresource_layout), using
@@ -11101,7 +11164,7 @@ impl Format {
     /// _multi-planar format_ that has a 12-bit G component in the top 12 bits of each 16-bit word
     /// of plane 0, and a two-component, 32-bit BR plane 1 consisting of a 12-bit B component in the
     /// top 12 bits of the word in bytes 0..1, and a 12-bit R component in the top 12 bits of the
-    /// word in bytes 2..3, the bottom 4 bits of each word unused. Both planes have the same
+    /// word in bytes 2..3, with the bottom 4 bits of each word unused. Both planes have the same
     /// dimensions and each R, G, and B component contributes to a single texel. The location of
     /// each plane when this image is in linear layout can be determined via
     /// [`vkGetImageSubresourceLayout`](crate::Device::get_image_subresource_layout), using
@@ -12489,8 +12552,9 @@ impl GpaDeviceClockModeAMD {
     /// lowest available level and the memory clock is set to a thermal and power sustainable level.
     #[doc(alias = "VK_GPA_DEVICE_CLOCK_MODE_MIN_ENGINE_AMD")]
     pub const MIN_ENGINE: Self = Self(4);
-    /// `VK_GPA_DEVICE_CLOCK_MODE_PEAK_AMD` specifies that the clocks set to maximum when possible
-    /// and fans set to maximum. Under power and thermal constraints device will clock down.
+    /// `VK_GPA_DEVICE_CLOCK_MODE_PEAK_AMD` specifies that the clocks are set to maximum when
+    /// possible and fans set to maximum. Under power and thermal constraints device will clock
+    /// down.
     #[doc(alias = "VK_GPA_DEVICE_CLOCK_MODE_PEAK_AMD")]
     pub const PEAK: Self = Self(5);
     /// The values of this type that have a constant, each with the name of its constant,
@@ -12940,6 +13004,70 @@ impl core::fmt::Debug for GpaSampleTypeAMD {
     }
 }
 
+/// Power preference for SMPTE ST 2094-50 dynamic metadata tone mapping.
+///
+/// C enumeration
+/// [`VkHdrSmpteSt209450PowerPreferenceGOOGLE`](https://docs.vulkan.org/refpages/latest/refpages/source/VkHdrSmpteSt209450PowerPreferenceGOOGLE.html).
+#[doc(alias = "VkHdrSmpteSt209450PowerPreferenceGOOGLE")]
+#[repr(transparent)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub struct HdrSmpteSt209450PowerPreferenceGOOGLE(pub i32);
+
+impl HdrSmpteSt209450PowerPreferenceGOOGLE {
+    /// Wraps a value of the C enumeration. Values without a constant are allowed.
+    pub const fn from_raw(value: i32) -> Self {
+        Self(value)
+    }
+    /// The value as the C API passes it.
+    pub const fn as_raw(self) -> i32 {
+        self.0
+    }
+    /// `VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_COLOR_ACCURACY_GOOGLE` specifies that the
+    /// implementation must use the tone mapping algorithm specified in Annex A of SMPTE ST 2094-50.
+    #[doc(alias = "VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_COLOR_ACCURACY_GOOGLE")]
+    pub const COLOR_ACCURACY: Self = Self(0);
+    /// `VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_LOW_POWER_GOOGLE` specifies that the implementation
+    /// may use simplified tone mapping algorithms to reduce power consumption, while still
+    /// maintaining accuracy for grayscale content and providing reasonable behavior for color
+    /// content.
+    #[doc(alias = "VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_LOW_POWER_GOOGLE")]
+    pub const LOW_POWER: Self = Self(1);
+    /// The values of this type that have a constant, each with the name of its constant,
+    /// sorted by value. A value that several constants share is listed once.
+    pub const fn variants() -> &'static [(Self, &'static str)] {
+        &[(Self(0), "COLOR_ACCURACY"), (Self(1), "LOW_POWER")]
+    }
+    const fn aliases() -> &'static [(Self, &'static str)] {
+        &[]
+    }
+    /// The name of the constant that has this value, as listed by [`Self::variants`], or
+    /// `None` if no constant has it.
+    pub fn name(self) -> Option<&'static str> {
+        name_of(Self::variants(), self)
+    }
+    /// The value of the constant called `name`, or `None` if this type has no such
+    /// constant. Every constant of this type is found, including the ones that
+    /// [`Self::variants`] leaves out.
+    pub fn from_name(name: &str) -> Option<Self> {
+        value_of(Self::variants(), Self::aliases(), name)
+    }
+    /// Whether a constant of this type has this value.
+    pub fn is_known(self) -> bool {
+        self.name().is_some()
+    }
+}
+
+impl core::fmt::Debug for HdrSmpteSt209450PowerPreferenceGOOGLE {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        debug_enum(
+            f,
+            "HdrSmpteSt209450PowerPreferenceGOOGLE",
+            self.name(),
+            self.0,
+        )
+    }
+}
+
 /// Layout of image and image subresources.
 ///
 /// C enumeration
@@ -12962,7 +13090,7 @@ impl ImageLayout {
     /// transitioned into this layout. This layout can be used as the `initialLayout` member of
     /// [`VkImageCreateInfo`](ImageCreateInfo). This layout can be used in place of the current
     /// image layout in a layout transition, but doing so will cause the contents of the image's
-    /// memory to be undefined.
+    /// memory to be poison.
     #[doc(alias = "VK_IMAGE_LAYOUT_UNDEFINED")]
     pub const UNDEFINED: Self = Self(0);
     /// `VK_IMAGE_LAYOUT_GENERAL` supports all types of device access, unless specified otherwise.
@@ -13137,7 +13265,7 @@ impl ImageLayout {
     /// [`VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT`](ImageUsageFlagBits::DEPTH_STENCIL_ATTACHMENT)
     /// usage flags set, and either the
     /// [`VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT`](ImageUsageFlagBits::INPUT_ATTACHMENT) or
-    /// [`VK_IMAGE_USAGE_SAMPLED_BIT`](ImageUsageFlagBits::SAMPLED) usage flags set
+    /// [`VK_IMAGE_USAGE_SAMPLED_BIT`](ImageUsageFlagBits::SAMPLED) usage flags set.
     #[doc(alias = "VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT")]
     pub const ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT: Self = Self(1000339000);
     /// `VK_IMAGE_LAYOUT_TENSOR_ALIASING_ARM` specifies the layout that an image created with
@@ -14384,14 +14512,14 @@ impl LineRasterizationMode {
     #[doc(alias = "VK_LINE_RASTERIZATION_MODE_DEFAULT")]
     pub const DEFAULT: Self = Self(0);
     /// `VK_LINE_RASTERIZATION_MODE_RECTANGULAR` specifies lines drawn as if they were rectangles
-    /// extruded from the line
+    /// extruded from the line.
     #[doc(alias = "VK_LINE_RASTERIZATION_MODE_RECTANGULAR")]
     pub const RECTANGULAR: Self = Self(1);
     /// `VK_LINE_RASTERIZATION_MODE_BRESENHAM` specifies lines drawn by determining which pixel
     /// diamonds the line intersects and exits, as defined in Bresenham Line Segment Rasterization.
     #[doc(alias = "VK_LINE_RASTERIZATION_MODE_BRESENHAM")]
     pub const BRESENHAM: Self = Self(2);
-    /// `VK_LINE_RASTERIZATION_MODE_RECTANGULAR_SMOOTH` specifies lines drawn if they were
+    /// `VK_LINE_RASTERIZATION_MODE_RECTANGULAR_SMOOTH` specifies lines drawn as if they were
     /// rectangles extruded from the line, with alpha falloff, as defined in Smooth Lines.
     #[doc(alias = "VK_LINE_RASTERIZATION_MODE_RECTANGULAR_SMOOTH")]
     pub const RECTANGULAR_SMOOTH: Self = Self(3);
@@ -16037,7 +16165,8 @@ impl PerformanceOverrideTypeINTEL {
     #[doc(alias = "VK_PERFORMANCE_OVERRIDE_TYPE_NULL_HARDWARE_INTEL")]
     pub const NULL_HARDWARE: Self = Self(0);
     /// `VK_PERFORMANCE_OVERRIDE_TYPE_FLUSH_GPU_CACHES_INTEL` stalls the stream of commands until
-    /// all previously emitted commands have completed and all caches been flushed and invalidated.
+    /// all previously emitted commands have completed and all caches have been flushed and
+    /// invalidated.
     #[doc(alias = "VK_PERFORMANCE_OVERRIDE_TYPE_FLUSH_GPU_CACHES_INTEL")]
     pub const FLUSH_GPU_CACHES: Self = Self(1);
     /// The values of this type that have a constant, each with the name of its constant,
@@ -16093,7 +16222,7 @@ impl PerformanceParameterTypeINTEL {
     /// whether hardware counters can be captured.
     #[doc(alias = "VK_PERFORMANCE_PARAMETER_TYPE_HW_COUNTERS_SUPPORTED_INTEL")]
     pub const HW_COUNTERS_SUPPORTED: Self = Self(0);
-    /// `VK_PERFORMANCE_PARAMETER_TYPE_STREAM_MARKER_VALID_BITS_INTEL` has a 32 bits integer result
+    /// `VK_PERFORMANCE_PARAMETER_TYPE_STREAM_MARKER_VALID_BITS_INTEL` has a 32-bit integer result
     /// which tells how many bits can be written into the `VkPerformanceValueINTEL` value.
     #[doc(alias = "VK_PERFORMANCE_PARAMETER_TYPE_STREAM_MARKER_VALID_BITS_INTEL")]
     pub const STREAM_MARKER_VALID_BITS: Self = Self(1);
@@ -17233,10 +17362,7 @@ impl PrimitiveTopology {
     #[doc(alias = "VK_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP")]
     pub const TRIANGLE_STRIP: Self = Self(4);
     /// `VK_PRIMITIVE_TOPOLOGY_TRIANGLE_FAN` specifies a series of connected triangle primitives
-    /// with all triangles sharing a common vertex. If the `VK_KHR_portability_subset` extension is
-    /// enabled, and `VkPhysicalDevicePortabilitySubsetFeaturesKHR`::`triangleFans` is
-    /// [`VK_FALSE`](FALSE), then triangle fans are not supported by the implementation, and
-    /// `VK_PRIMITIVE_TOPOLOGY_TRIANGLE_FAN` must not be used.
+    /// with all triangles sharing a common vertex.
     #[doc(alias = "VK_PRIMITIVE_TOPOLOGY_TRIANGLE_FAN")]
     pub const TRIANGLE_FAN: Self = Self(5);
     /// `VK_PRIMITIVE_TOPOLOGY_LINE_LIST_WITH_ADJACENCY` specifies a series of separate line
@@ -17517,8 +17643,8 @@ impl QueryType {
     /// `VK_QUERY_TYPE_PERFORMANCE_QUERY_KHR` specifies a performance query.
     #[doc(alias = "VK_QUERY_TYPE_PERFORMANCE_QUERY_KHR")]
     pub const PERFORMANCE_QUERY_KHR: Self = Self(1000116000);
-    /// `VK_QUERY_TYPE_ACCELERATION_STRUCTURE_COMPACTED_SIZE_KHR` specifies a acceleration structure
-    /// size query for use with
+    /// `VK_QUERY_TYPE_ACCELERATION_STRUCTURE_COMPACTED_SIZE_KHR` specifies an acceleration
+    /// structure size query for use with
     /// [`vkCmdWriteAccelerationStructuresPropertiesKHR`](crate::Device::cmd_write_acceleration_structures_properties_khr)
     /// or
     /// [`vkWriteAccelerationStructuresPropertiesKHR`](crate::Device::write_acceleration_structures_properties_khr).
@@ -17889,7 +18015,7 @@ impl RayTracingLssIndexingModeNV {
         self.0
     }
     /// `VK_RAY_TRACING_LSS_INDEXING_MODE_LIST_NV` specifies that a list of indices is provided
-    /// where each consecutive pair of indices define a LSS primitive.
+    /// where each consecutive pair of indices defines an LSS primitive.
     #[doc(alias = "VK_RAY_TRACING_LSS_INDEXING_MODE_LIST_NV")]
     pub const LIST: Self = Self(0);
     /// `VK_RAY_TRACING_LSS_INDEXING_MODE_SUCCESSIVE_NV` specifies a successive implicit indexing
@@ -18012,20 +18138,20 @@ impl RayTracingShaderGroupTypeKHR {
     pub const fn as_raw(self) -> i32 {
         self.0
     }
-    /// `VK_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL_KHR` specifies that a shader group with a single
+    /// `VK_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL_KHR` specifies a shader group with a single
     /// [`VK_SHADER_STAGE_RAYGEN_BIT_KHR`](ShaderStageFlagBits::RAYGEN_KHR),
     /// [`VK_SHADER_STAGE_MISS_BIT_KHR`](ShaderStageFlagBits::MISS_KHR), or
     /// [`VK_SHADER_STAGE_CALLABLE_BIT_KHR`](ShaderStageFlagBits::CALLABLE_KHR) shader in it.
     #[doc(alias = "VK_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL_KHR")]
     pub const GENERAL: Self = Self(0);
-    /// `VK_RAY_TRACING_SHADER_GROUP_TYPE_TRIANGLES_HIT_GROUP_KHR` specifies that a shader group
-    /// that only hits triangles and must not contain an intersection shader, only closest hit and
+    /// `VK_RAY_TRACING_SHADER_GROUP_TYPE_TRIANGLES_HIT_GROUP_KHR` specifies a shader group that
+    /// only hits triangles and must not contain an intersection shader, only closest hit and
     /// any-hit shaders.
     #[doc(alias = "VK_RAY_TRACING_SHADER_GROUP_TYPE_TRIANGLES_HIT_GROUP_KHR")]
     pub const TRIANGLES_HIT_GROUP: Self = Self(1);
-    /// `VK_RAY_TRACING_SHADER_GROUP_TYPE_PROCEDURAL_HIT_GROUP_KHR` specifies that a shader group
-    /// that only intersects with custom geometry and must contain an intersection shader and may
-    /// contain closest hit and any-hit shaders.
+    /// `VK_RAY_TRACING_SHADER_GROUP_TYPE_PROCEDURAL_HIT_GROUP_KHR` specifies a shader group that
+    /// only intersects with custom geometry and must contain an intersection shader and may contain
+    /// closest hit and any-hit shaders.
     #[doc(alias = "VK_RAY_TRACING_SHADER_GROUP_TYPE_PROCEDURAL_HIT_GROUP_KHR")]
     pub const PROCEDURAL_HIT_GROUP: Self = Self(2);
     /// `VK_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL_NV` is an alias of
@@ -18240,7 +18366,7 @@ impl VkResult {
     /// `VK_ERROR_MEMORY_MAP_FAILED` Mapping of a memory object has failed.
     #[doc(alias = "VK_ERROR_MEMORY_MAP_FAILED")]
     pub const ERROR_MEMORY_MAP_FAILED: Self = Self(-5);
-    /// `VK_ERROR_DEVICE_LOST` The logical or physical device has been lost. See Lost Device
+    /// `VK_ERROR_DEVICE_LOST` The logical or physical device has been lost. See Lost Device.
     #[doc(alias = "VK_ERROR_DEVICE_LOST")]
     pub const ERROR_DEVICE_LOST: Self = Self(-4);
     /// `VK_ERROR_INITIALIZATION_FAILED` Initialization of an object could not be completed for
@@ -18639,8 +18765,8 @@ impl SamplerReductionMode {
     /// component-wise maximum of values in the footprint with non-zero weights.
     #[doc(alias = "VK_SAMPLER_REDUCTION_MODE_MAX")]
     pub const MAX: Self = Self(2);
-    /// `VK_SAMPLER_REDUCTION_MODE_WEIGHTED_AVERAGE_RANGECLAMP_QCOM` specifies values are combined
-    /// as described by
+    /// `VK_SAMPLER_REDUCTION_MODE_WEIGHTED_AVERAGE_RANGECLAMP_QCOM` specifies that values are
+    /// combined as described by
     /// [`VK_SAMPLER_REDUCTION_MODE_WEIGHTED_AVERAGE`](SamplerReductionMode::WEIGHTED_AVERAGE),
     /// followed by a texel range clamp.
     #[doc(alias = "VK_SAMPLER_REDUCTION_MODE_WEIGHTED_AVERAGE_RANGECLAMP_QCOM")]
@@ -19276,7 +19402,8 @@ impl ShaderInfoTypeAMD {
     /// queried.
     #[doc(alias = "VK_SHADER_INFO_TYPE_BINARY_AMD")]
     pub const BINARY: Self = Self(1);
-    /// `VK_SHADER_INFO_TYPE_DISASSEMBLY_AMD` specifies that human-readable disassembly of a shader.
+    /// `VK_SHADER_INFO_TYPE_DISASSEMBLY_AMD` specifies that human-readable disassembly of a shader
+    /// will be queried.
     #[doc(alias = "VK_SHADER_INFO_TYPE_DISASSEMBLY_AMD")]
     pub const DISASSEMBLY: Self = Self(2);
     /// The values of this type that have a constant, each with the name of its constant,
@@ -21234,16 +21361,6 @@ impl StructureType {
     /// [`VkDescriptorSetVariableDescriptorCountLayoutSupport`](DescriptorSetVariableDescriptorCountLayoutSupport).
     #[doc(alias = "VK_STRUCTURE_TYPE_DESCRIPTOR_SET_VARIABLE_DESCRIPTOR_COUNT_LAYOUT_SUPPORT")]
     pub const DESCRIPTOR_SET_VARIABLE_DESCRIPTOR_COUNT_LAYOUT_SUPPORT: Self = Self(1000161004);
-    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR`, the structure type of
-    /// [`VkPhysicalDevicePortabilitySubsetFeaturesKHR`](PhysicalDevicePortabilitySubsetFeaturesKHR).
-    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR")]
-    #[cfg(feature = "beta")]
-    pub const PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR: Self = Self(1000163000);
-    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR`, the structure type of
-    /// [`VkPhysicalDevicePortabilitySubsetPropertiesKHR`](PhysicalDevicePortabilitySubsetPropertiesKHR).
-    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR")]
-    #[cfg(feature = "beta")]
-    pub const PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR: Self = Self(1000163001);
     /// `VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_SHADING_RATE_IMAGE_STATE_CREATE_INFO_NV`, the structure
     /// type of
     /// [`VkPipelineViewportShadingRateImageStateCreateInfoNV`](PipelineViewportShadingRateImageStateCreateInfoNV).
@@ -23704,18 +23821,18 @@ impl StructureType {
     /// [`VkPhysicalDeviceCooperativeVectorFeaturesNV`](PhysicalDeviceCooperativeVectorFeaturesNV).
     #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV")]
     pub const PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV: Self = Self(1000491000);
-    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV`, the structure type of
-    /// [`VkPhysicalDeviceCooperativeVectorPropertiesNV`](PhysicalDeviceCooperativeVectorPropertiesNV).
-    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV")]
-    pub const PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV: Self = Self(1000491001);
-    /// `VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV`, the structure type of
-    /// [`VkCooperativeVectorPropertiesNV`](CooperativeVectorPropertiesNV).
-    #[doc(alias = "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV")]
-    pub const COOPERATIVE_VECTOR_PROPERTIES_NV: Self = Self(1000491002);
-    /// `VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV`, the structure type of
-    /// [`VkConvertCooperativeVectorMatrixInfoNV`](ConvertCooperativeVectorMatrixInfoNV).
-    #[doc(alias = "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV")]
-    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV: Self = Self(1000491004);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT`, the structure type of
+    /// [`VkPhysicalDeviceCooperativeVectorPropertiesEXT`](PhysicalDeviceCooperativeVectorPropertiesEXT).
+    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT")]
+    pub const PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT: Self = Self(1000491001);
+    /// `VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT`, the structure type of
+    /// [`VkCooperativeVectorPropertiesEXT`](CooperativeVectorPropertiesEXT).
+    #[doc(alias = "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT")]
+    pub const COOPERATIVE_VECTOR_PROPERTIES_EXT: Self = Self(1000491002);
+    /// `VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT`, the structure type of
+    /// [`VkConvertCooperativeVectorMatrixInfoEXT`](ConvertCooperativeVectorMatrixInfoEXT).
+    #[doc(alias = "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT")]
+    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT: Self = Self(1000491004);
     /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV`, the structure
     /// type of
     /// [`VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV`](PhysicalDeviceExtendedSparseAddressSpaceFeaturesNV).
@@ -24881,6 +24998,15 @@ impl StructureType {
     /// [`VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV`](PhysicalDeviceComputeOccupancyPriorityFeaturesNV).
     #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_OCCUPANCY_PRIORITY_FEATURES_NV")]
     pub const PHYSICAL_DEVICE_COMPUTE_OCCUPANCY_PRIORITY_FEATURES_NV: Self = Self(1000645001);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX`, the
+    /// structure type of
+    /// [`VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX`](PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX).
+    #[doc(
+        alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX"
+    )]
+    #[cfg(feature = "beta")]
+    pub const PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX: Self =
+        Self(1000648000);
     /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_11_FEATURES_KHR`, the structure type of
     /// [`VkPhysicalDeviceMaintenance11FeaturesKHR`](PhysicalDeviceMaintenance11FeaturesKHR).
     #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_11_FEATURES_KHR")]
@@ -24946,6 +25072,11 @@ impl StructureType {
     /// [`VkSharedPresentSurfaceCapabilities2KHR`](SharedPresentSurfaceCapabilities2KHR).
     #[doc(alias = "VK_STRUCTURE_TYPE_SHARED_PRESENT_SURFACE_CAPABILITIES_2_KHR")]
     pub const SHARED_PRESENT_SURFACE_CAPABILITIES_2_KHR: Self = Self(1000668006);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM`, the structure
+    /// type of
+    /// [`VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM`](PhysicalDeviceCooperativeMatrixLayoutsFeaturesARM).
+    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM")]
+    pub const PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM: Self = Self(1000670000);
     /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OCP_MICROSCALING_TYPES_FEATURES_EXT`, the
     /// structure type of
     /// [`VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT`](PhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT).
@@ -24988,11 +25119,32 @@ impl StructureType {
     )]
     pub const PHYSICAL_DEVICE_DATA_GRAPH_NEURAL_ACCELERATOR_STATISTICS_FEATURES_ARM: Self =
         Self(1000676002);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT`, the
+    /// structure type of
+    /// [`VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT`](PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT).
+    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT")]
+    pub const PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT: Self = Self(1000677000);
     /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT`, the structure type
     /// of
     /// [`VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT`](PhysicalDevicePrimitiveRestartIndexFeaturesEXT).
     #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT")]
     pub const PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT: Self = Self(1000678000);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT`, the
+    /// structure type of
+    /// [`VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT`](PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT).
+    #[doc(
+        alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT"
+    )]
+    pub const PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT: Self =
+        Self(1000679000);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR`, the structure type of
+    /// [`VkPhysicalDeviceMaintenance12FeaturesKHR`](PhysicalDeviceMaintenance12FeaturesKHR).
+    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR")]
+    pub const PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR: Self = Self(1000680000);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR`, the structure type of
+    /// [`VkPhysicalDeviceMaintenance12PropertiesKHR`](PhysicalDeviceMaintenance12PropertiesKHR).
+    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR")]
+    pub const PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR: Self = Self(1000680001);
     /// `VK_STRUCTURE_TYPE_SURFACE_CREATE_INFO_OHOS`, the structure type of
     /// `VkSurfaceCreateInfoOHOS`.
     #[doc(alias = "VK_STRUCTURE_TYPE_SURFACE_CREATE_INFO_OHOS")]
@@ -25010,6 +25162,18 @@ impl StructureType {
     /// [`VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV`](PhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV).
     #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV")]
     pub const PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV: Self = Self(1000689000);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT`, the structure type of
+    /// [`VkPhysicalDeviceCooperativeVectorFeaturesEXT`](PhysicalDeviceCooperativeVectorFeaturesEXT).
+    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT")]
+    pub const PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT: Self = Self(1000699000);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT`, the
+    /// structure type of
+    /// [`VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT`](PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT).
+    #[doc(
+        alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT"
+    )]
+    pub const PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT: Self =
+        Self(1000705000);
     /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV`, the structure type
     /// of
     /// [`VkPhysicalDevicePrivateDataBaseHandleFeaturesNV`](PhysicalDevicePrivateDataBaseHandleFeaturesNV).
@@ -25040,6 +25204,27 @@ impl StructureType {
     /// [`VkBufferDeviceAddressAlignmentAllocateInfoVALVE`](BufferDeviceAddressAlignmentAllocateInfoVALVE).
     #[doc(alias = "VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE")]
     pub const BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE: Self = Self(1000709002);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV`, the structure type of
+    /// [`VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV`](PhysicalDeviceYcbcrImageMipmapsFeaturesNV).
+    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV")]
+    pub const PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV: Self = Self(1000714000);
+    /// `VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV`, the structure type of
+    /// [`VkYcbcrImageMipmapsImageFormatPropertiesNV`](YcbcrImageMipmapsImageFormatPropertiesNV).
+    #[doc(alias = "VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV")]
+    pub const YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV: Self = Self(1000714001);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE`, the structure type
+    /// of
+    /// [`VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE`](PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE).
+    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE")]
+    pub const PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE: Self = Self(1000718000);
+    /// `VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE`, the structure type of
+    /// [`VkHdrSmpteSt209450GOOGLE`](HdrSmpteSt209450GOOGLE).
+    #[doc(alias = "VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE")]
+    pub const HDR_SMPTE_ST_209450_GOOGLE: Self = Self(1000718001);
+    /// `VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE`, the structure type of
+    /// [`VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE`](SurfaceCapabilitiesHdrSmpteSt209450GOOGLE).
+    #[doc(alias = "VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE")]
+    pub const SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE: Self = Self(1000718002);
     /// `VK_STRUCTURE_TYPE_DEBUG_REPORT_CREATE_INFO_EXT` is a legacy alias of
     /// [`VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT`](Self::DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT).
     #[doc(alias = "VK_STRUCTURE_TYPE_DEBUG_REPORT_CREATE_INFO_EXT")]
@@ -26025,6 +26210,18 @@ impl StructureType {
     /// [`VK_STRUCTURE_TYPE_BUFFER_USAGE_FLAGS_2_CREATE_INFO`](Self::BUFFER_USAGE_FLAGS_2_CREATE_INFO).
     #[doc(alias = "VK_STRUCTURE_TYPE_BUFFER_USAGE_FLAGS_2_CREATE_INFO_KHR")]
     pub const BUFFER_USAGE_FLAGS_2_CREATE_INFO_KHR: Self = Self(1000470006);
+    /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV` is an alias of
+    /// [`VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT`](Self::PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT).
+    #[doc(alias = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV")]
+    pub const PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV: Self = Self(1000491001);
+    /// `VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV` is an alias of
+    /// [`VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT`](Self::COOPERATIVE_VECTOR_PROPERTIES_EXT).
+    #[doc(alias = "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV")]
+    pub const COOPERATIVE_VECTOR_PROPERTIES_NV: Self = Self(1000491002);
+    /// `VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV` is an alias of
+    /// [`VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT`](Self::CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT).
+    #[doc(alias = "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV")]
+    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV: Self = Self(1000491004);
     /// `VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_LIBRARY_GROUP_HANDLES_FEATURES_EXT` is an alias
     /// of
     /// [`VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_LIBRARY_GROUP_HANDLES_FEATURES_KHR`](Self::PHYSICAL_DEVICE_PIPELINE_LIBRARY_GROUP_HANDLES_FEATURES_KHR).
@@ -26838,16 +27035,6 @@ impl StructureType {
             (
                 Self(1000161004),
                 "DESCRIPTOR_SET_VARIABLE_DESCRIPTOR_COUNT_LAYOUT_SUPPORT",
-            ),
-            #[cfg(feature = "beta")]
-            (
-                Self(1000163000),
-                "PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR",
-            ),
-            #[cfg(feature = "beta")]
-            (
-                Self(1000163001),
-                "PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR",
             ),
             (
                 Self(1000164000),
@@ -28317,12 +28504,12 @@ impl StructureType {
             ),
             (
                 Self(1000491001),
-                "PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV",
+                "PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT",
             ),
-            (Self(1000491002), "COOPERATIVE_VECTOR_PROPERTIES_NV"),
+            (Self(1000491002), "COOPERATIVE_VECTOR_PROPERTIES_EXT"),
             (
                 Self(1000491004),
-                "CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV",
+                "CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT",
             ),
             (
                 Self(1000492000),
@@ -29067,6 +29254,11 @@ impl StructureType {
                 Self(1000645001),
                 "PHYSICAL_DEVICE_COMPUTE_OCCUPANCY_PRIORITY_FEATURES_NV",
             ),
+            #[cfg(feature = "beta")]
+            (
+                Self(1000648000),
+                "PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX",
+            ),
             (
                 Self(1000657000),
                 "PHYSICAL_DEVICE_MAINTENANCE_11_FEATURES_KHR",
@@ -29103,6 +29295,10 @@ impl StructureType {
                 "SHARED_PRESENT_SURFACE_CAPABILITIES_2_KHR",
             ),
             (
+                Self(1000670000),
+                "PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM",
+            ),
+            (
                 Self(1000672000),
                 "PHYSICAL_DEVICE_SHADER_OCP_MICROSCALING_TYPES_FEATURES_EXT",
             ),
@@ -29128,8 +29324,24 @@ impl StructureType {
                 "PHYSICAL_DEVICE_DATA_GRAPH_NEURAL_ACCELERATOR_STATISTICS_FEATURES_ARM",
             ),
             (
+                Self(1000677000),
+                "PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT",
+            ),
+            (
                 Self(1000678000),
                 "PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT",
+            ),
+            (
+                Self(1000679000),
+                "PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT",
+            ),
+            (
+                Self(1000680000),
+                "PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR",
+            ),
+            (
+                Self(1000680001),
+                "PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR",
             ),
             (Self(1000685000), "SURFACE_CREATE_INFO_OHOS"),
             (
@@ -29140,6 +29352,14 @@ impl StructureType {
             (
                 Self(1000689000),
                 "PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV",
+            ),
+            (
+                Self(1000699000),
+                "PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT",
+            ),
+            (
+                Self(1000705000),
+                "PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT",
             ),
             (
                 Self(1000707000),
@@ -29157,6 +29377,23 @@ impl StructureType {
             (
                 Self(1000709002),
                 "BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE",
+            ),
+            (
+                Self(1000714000),
+                "PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV",
+            ),
+            (
+                Self(1000714001),
+                "YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV",
+            ),
+            (
+                Self(1000718000),
+                "PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE",
+            ),
+            (Self(1000718001), "HDR_SMPTE_ST_209450_GOOGLE"),
+            (
+                Self(1000718002),
+                "SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE",
             ),
         ]
     }
@@ -29751,6 +29988,15 @@ impl StructureType {
             (Self(1000470004), "DEVICE_IMAGE_SUBRESOURCE_INFO_KHR"),
             (Self(1000470005), "PIPELINE_CREATE_FLAGS_2_CREATE_INFO_KHR"),
             (Self(1000470006), "BUFFER_USAGE_FLAGS_2_CREATE_INFO_KHR"),
+            (
+                Self(1000491001),
+                "PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV",
+            ),
+            (Self(1000491002), "COOPERATIVE_VECTOR_PROPERTIES_NV"),
+            (
+                Self(1000491004),
+                "CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV",
+            ),
             (
                 Self(1000498000),
                 "PHYSICAL_DEVICE_PIPELINE_LIBRARY_GROUP_HANDLES_FEATURES_EXT",
@@ -30351,12 +30597,12 @@ impl TimeDomainKHR {
     pub const QUERY_PERFORMANCE_COUNTER: Self = Self(3);
     /// `VK_TIME_DOMAIN_PRESENT_STAGE_LOCAL_EXT` specifies a time domain unique to a particular
     /// swapchain and a specific present stage. Timestamp values in this time domain are in units of
-    /// nanosecond and are comparable only with other values from the same swapchain and present
+    /// nanoseconds and are comparable only with other values from the same swapchain and present
     /// stage.
     #[doc(alias = "VK_TIME_DOMAIN_PRESENT_STAGE_LOCAL_EXT")]
     pub const PRESENT_STAGE_LOCAL_EXT: Self = Self(1000208000);
     /// `VK_TIME_DOMAIN_SWAPCHAIN_LOCAL_EXT` specifies a time domain unique to a particular
-    /// swapchain. Timestamp values in this time domain are in units of nanosecond and are
+    /// swapchain. Timestamp values in this time domain are in units of nanoseconds and are
     /// comparable only with other values from the same swapchain.
     #[doc(alias = "VK_TIME_DOMAIN_SWAPCHAIN_LOCAL_EXT")]
     pub const SWAPCHAIN_LOCAL_EXT: Self = Self(1000208001);
@@ -30762,6 +31008,10 @@ impl VendorId {
     /// [`VkVendorId`](https://docs.vulkan.org/refpages/latest/refpages/source/VkVendorId.html).
     #[doc(alias = "VK_VENDOR_ID_APE")]
     pub const APE: Self = Self(65544);
+    /// `VK_VENDOR_ID_APEX`, a value of
+    /// [`VkVendorId`](https://docs.vulkan.org/refpages/latest/refpages/source/VkVendorId.html).
+    #[doc(alias = "VK_VENDOR_ID_APEX")]
+    pub const APEX: Self = Self(65545);
     /// The values of this type that have a constant, each with the name of its constant,
     /// sorted by value. A value that several constants share is listed once.
     pub const fn variants() -> &'static [(Self, &'static str)] {
@@ -30775,6 +31025,7 @@ impl VendorId {
             (Self(65542), "POCL"),
             (Self(65543), "MOBILEYE"),
             (Self(65544), "APE"),
+            (Self(65545), "APEX"),
         ]
     }
     const fn aliases() -> &'static [(Self, &'static str)] {

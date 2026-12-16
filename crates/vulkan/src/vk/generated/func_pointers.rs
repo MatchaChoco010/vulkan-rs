@@ -44,7 +44,7 @@ pub type PFN_vkAllocationFunction = Option<
 ///   specifying the type of object being used or created at the time the event was triggered.
 /// - `object` is the object where the issue was detected. If `objectType` is
 ///   [`VK_DEBUG_REPORT_OBJECT_TYPE_UNKNOWN_EXT`](DebugReportObjectTypeEXT::UNKNOWN), `object`
-///   is undefined.
+///   is poison.
 /// - `location` is a component (layer, driver, loader) defined value specifying the _location_
 ///   of the trigger. This is an optional value.
 /// - `messageCode` is a layer-defined value indicating what test triggered this callback.
@@ -1196,7 +1196,20 @@ pub type PFN_vkCmdControlVideoCodingKHR = Option<
 >;
 
 /// The type of a pointer to the C command
-/// [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixNV.html),
+/// [`vkCmdConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html),
+/// which
+/// [`vkCmdConvertCooperativeVectorMatrixEXT`](crate::Device::cmd_convert_cooperative_vector_matrix_ext)
+/// calls.
+pub type PFN_vkCmdConvertCooperativeVectorMatrixEXT = Option<
+    unsafe extern "system" fn(
+        command_buffer: CommandBuffer,
+        info_count: u32,
+        p_infos: *const ConvertCooperativeVectorMatrixInfoEXT<'_>,
+    ),
+>;
+
+/// The type of a pointer to the C command
+/// [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html),
 /// which
 /// [`vkCmdConvertCooperativeVectorMatrixNV`](crate::Device::cmd_convert_cooperative_vector_matrix_nv)
 /// calls.
@@ -1204,7 +1217,7 @@ pub type PFN_vkCmdConvertCooperativeVectorMatrixNV = Option<
     unsafe extern "system" fn(
         command_buffer: CommandBuffer,
         info_count: u32,
-        p_infos: *const ConvertCooperativeVectorMatrixInfoNV<'_>,
+        p_infos: *const ConvertCooperativeVectorMatrixInfoEXT<'_>,
     ),
 >;
 
@@ -4086,14 +4099,26 @@ pub type PFN_vkCompileDeferredNV =
     Option<unsafe extern "system" fn(device: Device, pipeline: Pipeline, shader: u32) -> VkResult>;
 
 /// The type of a pointer to the C command
-/// [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixNV.html),
+/// [`vkConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html),
+/// which
+/// [`vkConvertCooperativeVectorMatrixEXT`](crate::Device::convert_cooperative_vector_matrix_ext)
+/// calls.
+pub type PFN_vkConvertCooperativeVectorMatrixEXT = Option<
+    unsafe extern "system" fn(
+        device: Device,
+        p_info: *const ConvertCooperativeVectorMatrixInfoEXT<'_>,
+    ) -> VkResult,
+>;
+
+/// The type of a pointer to the C command
+/// [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html),
 /// which
 /// [`vkConvertCooperativeVectorMatrixNV`](crate::Device::convert_cooperative_vector_matrix_nv)
 /// calls.
 pub type PFN_vkConvertCooperativeVectorMatrixNV = Option<
     unsafe extern "system" fn(
         device: Device,
-        p_info: *const ConvertCooperativeVectorMatrixInfoNV<'_>,
+        p_info: *const ConvertCooperativeVectorMatrixInfoEXT<'_>,
     ) -> VkResult,
 >;
 
@@ -6366,6 +6391,15 @@ pub type PFN_vkGetClusterAccelerationStructureBuildSizesNV = Option<
 >;
 
 /// The type of a pointer to the C command
+/// [`vkGetCommandBufferInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetCommandBufferInternalHandleNV.html),
+/// which
+/// [`vkGetCommandBufferInternalHandleNV`](crate::Device::get_command_buffer_internal_handle_nv)
+/// calls.
+pub type PFN_vkGetCommandBufferInternalHandleNV = Option<
+    unsafe extern "system" fn(command_buffer: CommandBuffer, p_handle: *mut InternalHandleNV),
+>;
+
+/// The type of a pointer to the C command
 /// [`vkGetCudaModuleCacheNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetCudaModuleCacheNV.html),
 /// which [`vkGetCudaModuleCacheNV`](crate::Device::get_cuda_module_cache_nv) calls.
 #[cfg(feature = "beta")]
@@ -6767,6 +6801,12 @@ pub type PFN_vkGetDeviceImageSubresourceLayoutKHR = Option<
         p_layout: *mut SubresourceLayout2<'_>,
     ),
 >;
+
+/// The type of a pointer to the C command
+/// [`vkGetDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceInternalHandleNV.html),
+/// which [`vkGetDeviceInternalHandleNV`](crate::Device::get_device_internal_handle_nv) calls.
+pub type PFN_vkGetDeviceInternalHandleNV =
+    Option<unsafe extern "system" fn(device: Device, p_handle: *mut InternalHandleNV)>;
 
 /// The type of a pointer to the C command
 /// [`vkGetDeviceMemoryCommitment`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceMemoryCommitment.html),
@@ -7677,7 +7717,20 @@ pub type PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV = Option<
 >;
 
 /// The type of a pointer to the C command
-/// [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html),
+/// [`vkGetPhysicalDeviceCooperativeVectorPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html),
+/// which
+/// [`vkGetPhysicalDeviceCooperativeVectorPropertiesEXT`](crate::Instance::get_physical_device_cooperative_vector_properties_ext)
+/// calls.
+pub type PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT = Option<
+    unsafe extern "system" fn(
+        physical_device: PhysicalDevice,
+        p_property_count: *mut u32,
+        p_properties: *mut CooperativeVectorPropertiesEXT<'_>,
+    ) -> VkResult,
+>;
+
+/// The type of a pointer to the C command
+/// [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html),
 /// which
 /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](crate::Instance::get_physical_device_cooperative_vector_properties_nv)
 /// calls.
@@ -7685,7 +7738,7 @@ pub type PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV = Option<
     unsafe extern "system" fn(
         physical_device: PhysicalDevice,
         p_property_count: *mut u32,
-        p_properties: *mut CooperativeVectorPropertiesNV<'_>,
+        p_properties: *mut CooperativeVectorPropertiesEXT<'_>,
     ) -> VkResult,
 >;
 
@@ -8002,6 +8055,15 @@ pub type PFN_vkGetPhysicalDeviceImageFormatProperties2KHR = Option<
         p_image_format_info: *const PhysicalDeviceImageFormatInfo2<'_>,
         p_image_format_properties: *mut ImageFormatProperties2<'_>,
     ) -> VkResult,
+>;
+
+/// The type of a pointer to the C command
+/// [`vkGetPhysicalDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceInternalHandleNV.html),
+/// which
+/// [`vkGetPhysicalDeviceInternalHandleNV`](crate::Instance::get_physical_device_internal_handle_nv)
+/// calls.
+pub type PFN_vkGetPhysicalDeviceInternalHandleNV = Option<
+    unsafe extern "system" fn(physical_device: PhysicalDevice, p_handle: *mut InternalHandleNV),
 >;
 
 /// The type of a pointer to the C command
@@ -8712,6 +8774,12 @@ pub type PFN_vkGetQueueCheckpointDataNV = Option<
         p_checkpoint_data: *mut CheckpointDataNV<'_>,
     ),
 >;
+
+/// The type of a pointer to the C command
+/// [`vkGetQueueInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetQueueInternalHandleNV.html),
+/// which [`vkGetQueueInternalHandleNV`](crate::Device::get_queue_internal_handle_nv) calls.
+pub type PFN_vkGetQueueInternalHandleNV =
+    Option<unsafe extern "system" fn(queue: Queue, p_handle: *mut InternalHandleNV)>;
 
 /// The type of a pointer to the C command
 /// [`vkGetRandROutputDisplayEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetRandROutputDisplayEXT.html),

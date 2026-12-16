@@ -10,20 +10,20 @@ use crate::vk::*;
 /// C macro
 /// [`VK_HEADER_VERSION`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_HEADER_VERSION.html).
 #[doc(alias = "VK_HEADER_VERSION")]
-pub const HEADER_VERSION: u32 = 363;
+pub const HEADER_VERSION: u32 = 370;
 /// Vulkan header file complete version number.
 ///
 /// C macro
 /// [`VK_HEADER_VERSION_COMPLETE`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_HEADER_VERSION_COMPLETE.html).
 #[doc(alias = "VK_HEADER_VERSION_COMPLETE")]
-pub const HEADER_VERSION_COMPLETE: u32 = make_api_version(0, 1, 4, 363);
+pub const HEADER_VERSION_COMPLETE: u32 = make_api_version(0, 1, 4, 370);
 /// The tag of Khronos Vulkan-Headers that these bindings were generated from.
-pub const HEADERS_TAG: &str = "vulkan-sdk-1.4.363.0";
+pub const HEADERS_TAG: &str = "vulkan-sdk-1.4.370.0";
 /// The commit of Khronos Vulkan-Headers that these bindings were generated from.
-pub const HEADERS_COMMIT: &str = "6802bb4733b6";
+pub const HEADERS_COMMIT: &str = "ca4ece439712";
 /// The commit of Khronos Vulkan-Docs, the source of the Vulkan Specification, that the
 /// descriptions in this documentation were taken from.
-pub const DOCS_COMMIT: &str = "560d4305e8a6";
+pub const DOCS_COMMIT: &str = "ec77e84a2a1d";
 /// Return API version number for Vulkan 1.0.
 ///
 /// C macro

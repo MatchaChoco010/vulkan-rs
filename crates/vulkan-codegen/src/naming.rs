@@ -108,9 +108,41 @@ pub(crate) fn enum_variant_name(enum_name: &str, value: &str, vendor_tags: &[Str
     let (base, tag) = split_vendor_tag(&rust_type, vendor_tags);
     let prefix = format!("{}_", to_screaming(base));
     let mut name = value.strip_prefix("VK_").unwrap_or(value);
-    name = name.strip_prefix(prefix.as_str()).unwrap_or(name);
+    name = strip_screaming_prefix(name, &prefix).unwrap_or(name);
     name = strip_tag_suffix(name, tag);
     identifier(value, raw_ident(name))
+}
+
+fn strip_screaming_prefix<'a>(name: &'a str, prefix: &str) -> Option<&'a str> {
+    let name_bytes = name.as_bytes();
+    let prefix_bytes = prefix.as_bytes();
+    let at_letter_digit_boundary = |bytes: &[u8], underscore: usize| {
+        let before = underscore.checked_sub(1).and_then(|i| bytes.get(i));
+        let after = bytes.get(underscore + 1);
+        match (before, after) {
+            (Some(b), Some(a)) => {
+                (b.is_ascii_alphabetic() && a.is_ascii_digit())
+                    || (b.is_ascii_digit() && a.is_ascii_alphabetic())
+            }
+            _ => false,
+        }
+    };
+    let (mut n, mut p) = (0, 0);
+    while p < prefix_bytes.len() {
+        let name_byte = name_bytes.get(n).copied();
+        let prefix_byte = prefix_bytes[p];
+        if name_byte == Some(prefix_byte) {
+            n += 1;
+            p += 1;
+        } else if name_byte == Some(b'_') && at_letter_digit_boundary(name_bytes, n) {
+            n += 1;
+        } else if prefix_byte == b'_' && at_letter_digit_boundary(prefix_bytes, p) {
+            p += 1;
+        } else {
+            return None;
+        }
+    }
+    Some(&name[n..])
 }
 
 pub(crate) fn flag_bit_name(bitmask_name: &str, value: &str, vendor_tags: &[String]) -> String {
@@ -123,7 +155,7 @@ pub(crate) fn flag_bit_name(bitmask_name: &str, value: &str, vendor_tags: &[Stri
         None => format!("{screaming}_"),
     };
     let mut name = value.strip_prefix("VK_").unwrap_or(value).to_string();
-    if let Some(rest) = name.strip_prefix(prefix.as_str()) {
+    if let Some(rest) = strip_screaming_prefix(&name, &prefix) {
         name = rest.to_string();
     }
     if let Some(rest) = name.strip_suffix("_BIT") {
@@ -838,6 +870,35 @@ mod tests {
             ),
             "_420"
         );
+        assert_eq!(
+            enum_variant_name(
+                "VkHdrSmpteSt209450PowerPreferenceGOOGLE",
+                "VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_LOW_POWER_GOOGLE",
+                &["GOOGLE".to_string()]
+            ),
+            "LOW_POWER"
+        );
+        assert_eq!(
+            enum_variant_name("VkFooBar", "VK_FOO_BARBAZ_QUX", &tags),
+            "FOO_BARBAZ_QUX"
+        );
+    }
+
+    #[test]
+    fn type_prefixes_match_across_underscores_between_letters_and_digits() {
+        assert_eq!(
+            strip_screaming_prefix("ST_209450_X", "ST209450_"),
+            Some("X")
+        );
+        assert_eq!(strip_screaming_prefix("H264_X", "H_264_"), Some("X"));
+        assert_eq!(strip_screaming_prefix("FOO2_BAR_X", "FOO2BAR_"), Some("X"));
+        assert_eq!(strip_screaming_prefix("FOO2BAR_X", "FOO2_BAR_"), Some("X"));
+        assert_eq!(strip_screaming_prefix("ST", "ST_2_"), None);
+        assert_eq!(strip_screaming_prefix("FOO_12_X", "FOO1_"), None);
+        assert_eq!(strip_screaming_prefix("FOO_BAR_X", "FOO_BAR_"), Some("X"));
+        assert_eq!(strip_screaming_prefix("FOO_BAR_X", "FOOBAR_"), None);
+        assert_eq!(strip_screaming_prefix("FOOBAR_X", "FOO_BAR_"), None);
+        assert_eq!(strip_screaming_prefix("FOO", "FOO_"), None);
     }
 
     #[test]

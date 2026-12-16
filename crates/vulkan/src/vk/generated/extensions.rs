@@ -27,6 +27,25 @@ pub const AMDX_DENSE_GEOMETRY_FORMAT_NAME: &CStr = c"VK_AMDX_dense_geometry_form
 pub const AMDX_DENSE_GEOMETRY_FORMAT_SPEC_VERSION: u32 = 1;
 
 /// The name of the provisional device extension
+/// [`VK_AMDX_multi_level_acceleration_structure`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_AMDX_multi_level_acceleration_structure.html),
+/// the C macro `VK_AMDX_MULTI_LEVEL_ACCELERATION_STRUCTURE_EXTENSION_NAME`.
+///
+/// Requires [`VK_KHR_acceleration_structure`](KHR_ACCELERATION_STRUCTURE_NAME) and
+/// ([`VK_KHR_maintenance5`](KHR_MAINTENANCE_5_NAME) or Vulkan 1.4).
+#[doc(alias = "VK_AMDX_multi_level_acceleration_structure")]
+#[doc(alias = "VK_AMDX_MULTI_LEVEL_ACCELERATION_STRUCTURE_EXTENSION_NAME")]
+#[cfg(feature = "beta")]
+pub const AMDX_MULTI_LEVEL_ACCELERATION_STRUCTURE_NAME: &CStr =
+    c"VK_AMDX_multi_level_acceleration_structure";
+/// The revision of the
+/// [`VK_AMDX_multi_level_acceleration_structure`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_AMDX_multi_level_acceleration_structure.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_AMDX_MULTI_LEVEL_ACCELERATION_STRUCTURE_SPEC_VERSION`.
+#[doc(alias = "VK_AMDX_MULTI_LEVEL_ACCELERATION_STRUCTURE_SPEC_VERSION")]
+#[cfg(feature = "beta")]
+pub const AMDX_MULTI_LEVEL_ACCELERATION_STRUCTURE_SPEC_VERSION: u32 = 1;
+
+/// The name of the provisional device extension
 /// [`VK_AMDX_shader_enqueue`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_AMDX_shader_enqueue.html),
 /// the C macro `VK_AMDX_SHADER_ENQUEUE_EXTENSION_NAME`.
 ///
@@ -438,6 +457,19 @@ pub const ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_NAME: &CStr =
 #[doc(alias = "VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_SPEC_VERSION")]
 #[cfg(feature = "android")]
 pub const ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_SPEC_VERSION: u32 = 5;
+
+/// The name of the device extension
+/// [`VK_ARM_cooperative_matrix_layouts`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_ARM_cooperative_matrix_layouts.html),
+/// the C macro `VK_ARM_COOPERATIVE_MATRIX_LAYOUTS_EXTENSION_NAME`.
+#[doc(alias = "VK_ARM_cooperative_matrix_layouts")]
+#[doc(alias = "VK_ARM_COOPERATIVE_MATRIX_LAYOUTS_EXTENSION_NAME")]
+pub const ARM_COOPERATIVE_MATRIX_LAYOUTS_NAME: &CStr = c"VK_ARM_cooperative_matrix_layouts";
+/// The revision of the
+/// [`VK_ARM_cooperative_matrix_layouts`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_ARM_cooperative_matrix_layouts.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_ARM_COOPERATIVE_MATRIX_LAYOUTS_SPEC_VERSION`.
+#[doc(alias = "VK_ARM_COOPERATIVE_MATRIX_LAYOUTS_SPEC_VERSION")]
+pub const ARM_COOPERATIVE_MATRIX_LAYOUTS_SPEC_VERSION: u32 = 1;
 
 /// The name of the device extension
 /// [`VK_ARM_data_graph`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_ARM_data_graph.html),
@@ -919,6 +951,22 @@ pub const EXT_COOPERATIVE_MATRIX_MAINTENANCE_1_NAME: &CStr =
 /// `VK_EXT_COOPERATIVE_MATRIX_MAINTENANCE_1_SPEC_VERSION`.
 #[doc(alias = "VK_EXT_COOPERATIVE_MATRIX_MAINTENANCE_1_SPEC_VERSION")]
 pub const EXT_COOPERATIVE_MATRIX_MAINTENANCE_1_SPEC_VERSION: u32 = 1;
+
+/// The name of the device extension
+/// [`VK_EXT_cooperative_vector`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_cooperative_vector.html),
+/// the C macro `VK_EXT_COOPERATIVE_VECTOR_EXTENSION_NAME`.
+///
+/// Requires (Vulkan 1.1 and [`VK_KHR_vulkan_memory_model`](KHR_VULKAN_MEMORY_MODEL_NAME)) or
+/// Vulkan 1.2.
+#[doc(alias = "VK_EXT_cooperative_vector")]
+#[doc(alias = "VK_EXT_COOPERATIVE_VECTOR_EXTENSION_NAME")]
+pub const EXT_COOPERATIVE_VECTOR_NAME: &CStr = c"VK_EXT_cooperative_vector";
+/// The revision of the
+/// [`VK_EXT_cooperative_vector`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_cooperative_vector.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_EXT_COOPERATIVE_VECTOR_SPEC_VERSION`.
+#[doc(alias = "VK_EXT_COOPERATIVE_VECTOR_SPEC_VERSION")]
+pub const EXT_COOPERATIVE_VECTOR_SPEC_VERSION: u32 = 1;
 
 /// The name of the device extension
 /// [`VK_EXT_custom_border_color`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_custom_border_color.html),
@@ -1430,6 +1478,21 @@ pub const EXT_EXTERNAL_MEMORY_METAL_NAME: &CStr = c"VK_EXT_external_memory_metal
 #[doc(alias = "VK_EXT_EXTERNAL_MEMORY_METAL_SPEC_VERSION")]
 #[cfg(feature = "metal")]
 pub const EXT_EXTERNAL_MEMORY_METAL_SPEC_VERSION: u32 = 1;
+
+/// The name of the device extension
+/// [`VK_EXT_external_semaphore_drm_syncobj`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_external_semaphore_drm_syncobj.html),
+/// the C macro `VK_EXT_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_EXTENSION_NAME`.
+///
+/// Requires Vulkan 1.2 or [`VK_KHR_timeline_semaphore`](KHR_TIMELINE_SEMAPHORE_NAME).
+#[doc(alias = "VK_EXT_external_semaphore_drm_syncobj")]
+#[doc(alias = "VK_EXT_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_EXTENSION_NAME")]
+pub const EXT_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_NAME: &CStr = c"VK_EXT_external_semaphore_drm_syncobj";
+/// The revision of the
+/// [`VK_EXT_external_semaphore_drm_syncobj`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_external_semaphore_drm_syncobj.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_EXT_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_SPEC_VERSION`.
+#[doc(alias = "VK_EXT_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_SPEC_VERSION")]
+pub const EXT_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_SPEC_VERSION: u32 = 1;
 
 /// The name of the device extension
 /// [`VK_EXT_filter_cubic`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_filter_cubic.html),
@@ -2639,6 +2702,24 @@ pub const EXT_SHADER_DEMOTE_TO_HELPER_INVOCATION_NAME: &CStr =
 pub const EXT_SHADER_DEMOTE_TO_HELPER_INVOCATION_SPEC_VERSION: u32 = 1;
 
 /// The name of the device extension
+/// [`VK_EXT_shader_early_and_late_fragment_tests`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_shader_early_and_late_fragment_tests.html),
+/// the C macro `VK_EXT_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_EXTENSION_NAME`.
+///
+/// Requires
+/// [`VK_KHR_get_physical_device_properties2`](KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_NAME) or
+/// Vulkan 1.1.
+#[doc(alias = "VK_EXT_shader_early_and_late_fragment_tests")]
+#[doc(alias = "VK_EXT_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_EXTENSION_NAME")]
+pub const EXT_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_NAME: &CStr =
+    c"VK_EXT_shader_early_and_late_fragment_tests";
+/// The revision of the
+/// [`VK_EXT_shader_early_and_late_fragment_tests`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_shader_early_and_late_fragment_tests.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_EXT_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_SPEC_VERSION`.
+#[doc(alias = "VK_EXT_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_SPEC_VERSION")]
+pub const EXT_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_SPEC_VERSION: u32 = 1;
+
+/// The name of the device extension
 /// [`VK_EXT_shader_float8`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_shader_float8.html),
 /// the C macro `VK_EXT_SHADER_FLOAT8_EXTENSION_NAME`.
 ///
@@ -3092,6 +3173,22 @@ pub const EXT_VALIDATION_FLAGS_NAME: &CStr = c"VK_EXT_validation_flags";
 pub const EXT_VALIDATION_FLAGS_SPEC_VERSION: u32 = 3;
 
 /// The name of the device extension
+/// [`VK_EXT_vertex_address_binding_unrestricted`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_vertex_address_binding_unrestricted.html),
+/// the C macro `VK_EXT_VERTEX_ADDRESS_BINDING_UNRESTRICTED_EXTENSION_NAME`.
+///
+/// Requires [`VK_KHR_device_address_commands`](KHR_DEVICE_ADDRESS_COMMANDS_NAME).
+#[doc(alias = "VK_EXT_vertex_address_binding_unrestricted")]
+#[doc(alias = "VK_EXT_VERTEX_ADDRESS_BINDING_UNRESTRICTED_EXTENSION_NAME")]
+pub const EXT_VERTEX_ADDRESS_BINDING_UNRESTRICTED_NAME: &CStr =
+    c"VK_EXT_vertex_address_binding_unrestricted";
+/// The revision of the
+/// [`VK_EXT_vertex_address_binding_unrestricted`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_vertex_address_binding_unrestricted.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_EXT_VERTEX_ADDRESS_BINDING_UNRESTRICTED_SPEC_VERSION`.
+#[doc(alias = "VK_EXT_VERTEX_ADDRESS_BINDING_UNRESTRICTED_SPEC_VERSION")]
+pub const EXT_VERTEX_ADDRESS_BINDING_UNRESTRICTED_SPEC_VERSION: u32 = 1;
+
+/// The name of the device extension
 /// [`VK_EXT_vertex_attribute_divisor`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_EXT_vertex_attribute_divisor.html),
 /// the C macro `VK_EXT_VERTEX_ATTRIBUTE_DIVISOR_EXTENSION_NAME`.
 ///
@@ -3326,6 +3423,25 @@ pub const GOOGLE_DISPLAY_TIMING_NAME: &CStr = c"VK_GOOGLE_display_timing";
 /// `VK_GOOGLE_DISPLAY_TIMING_SPEC_VERSION`.
 #[doc(alias = "VK_GOOGLE_DISPLAY_TIMING_SPEC_VERSION")]
 pub const GOOGLE_DISPLAY_TIMING_SPEC_VERSION: u32 = 1;
+
+/// The name of the device extension
+/// [`VK_GOOGLE_hdr_smpte_st_209450_metadata`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_GOOGLE_hdr_smpte_st_209450_metadata.html),
+/// the C macro `VK_GOOGLE_HDR_SMPTE_ST_209450_METADATA_EXTENSION_NAME`.
+///
+/// Requires
+/// ([`VK_KHR_get_physical_device_properties2`](KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_NAME) or
+/// Vulkan 1.1), [`VK_KHR_get_surface_capabilities2`](KHR_GET_SURFACE_CAPABILITIES_2_NAME),
+/// [`VK_KHR_swapchain`](KHR_SWAPCHAIN_NAME) and [`VK_EXT_hdr_metadata`](EXT_HDR_METADATA_NAME).
+#[doc(alias = "VK_GOOGLE_hdr_smpte_st_209450_metadata")]
+#[doc(alias = "VK_GOOGLE_HDR_SMPTE_ST_209450_METADATA_EXTENSION_NAME")]
+pub const GOOGLE_HDR_SMPTE_ST_209450_METADATA_NAME: &CStr =
+    c"VK_GOOGLE_hdr_smpte_st_209450_metadata";
+/// The revision of the
+/// [`VK_GOOGLE_hdr_smpte_st_209450_metadata`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_GOOGLE_hdr_smpte_st_209450_metadata.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_GOOGLE_HDR_SMPTE_ST_209450_METADATA_SPEC_VERSION`.
+#[doc(alias = "VK_GOOGLE_HDR_SMPTE_ST_209450_METADATA_SPEC_VERSION")]
+pub const GOOGLE_HDR_SMPTE_ST_209450_METADATA_SPEC_VERSION: u32 = 1;
 
 /// The name of the device extension
 /// [`VK_GOOGLE_hlsl_functionality1`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_GOOGLE_hlsl_functionality1.html),
@@ -4491,6 +4607,23 @@ pub const KHR_MAINTENANCE_11_NAME: &CStr = c"VK_KHR_maintenance11";
 pub const KHR_MAINTENANCE_11_SPEC_VERSION: u32 = 1;
 
 /// The name of the device extension
+/// [`VK_KHR_maintenance12`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_KHR_maintenance12.html),
+/// the C macro `VK_KHR_MAINTENANCE_12_EXTENSION_NAME`.
+///
+/// Requires
+/// [`VK_KHR_get_physical_device_properties2`](KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_NAME) or
+/// Vulkan 1.1.
+#[doc(alias = "VK_KHR_maintenance12")]
+#[doc(alias = "VK_KHR_MAINTENANCE_12_EXTENSION_NAME")]
+pub const KHR_MAINTENANCE_12_NAME: &CStr = c"VK_KHR_maintenance12";
+/// The revision of the
+/// [`VK_KHR_maintenance12`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_KHR_maintenance12.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_KHR_MAINTENANCE_12_SPEC_VERSION`.
+#[doc(alias = "VK_KHR_MAINTENANCE_12_SPEC_VERSION")]
+pub const KHR_MAINTENANCE_12_SPEC_VERSION: u32 = 1;
+
+/// The name of the device extension
 /// [`VK_KHR_maintenance2`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_KHR_maintenance2.html),
 /// the C macro `VK_KHR_MAINTENANCE_2_EXTENSION_NAME`.
 ///
@@ -4754,25 +4887,6 @@ pub const KHR_PORTABILITY_ENUMERATION_NAME: &CStr = c"VK_KHR_portability_enumera
 /// `VK_KHR_PORTABILITY_ENUMERATION_SPEC_VERSION`.
 #[doc(alias = "VK_KHR_PORTABILITY_ENUMERATION_SPEC_VERSION")]
 pub const KHR_PORTABILITY_ENUMERATION_SPEC_VERSION: u32 = 1;
-
-/// The name of the provisional device extension
-/// [`VK_KHR_portability_subset`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_KHR_portability_subset.html),
-/// the C macro `VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME`.
-///
-/// Requires
-/// [`VK_KHR_get_physical_device_properties2`](KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_NAME) or
-/// Vulkan 1.1.
-#[doc(alias = "VK_KHR_portability_subset")]
-#[doc(alias = "VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME")]
-#[cfg(feature = "beta")]
-pub const KHR_PORTABILITY_SUBSET_NAME: &CStr = c"VK_KHR_portability_subset";
-/// The revision of the
-/// [`VK_KHR_portability_subset`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_KHR_portability_subset.html)
-/// extension that these bindings were generated from, the C macro
-/// `VK_KHR_PORTABILITY_SUBSET_SPEC_VERSION`.
-#[doc(alias = "VK_KHR_PORTABILITY_SUBSET_SPEC_VERSION")]
-#[cfg(feature = "beta")]
-pub const KHR_PORTABILITY_SUBSET_SPEC_VERSION: u32 = 1;
 
 /// The name of the device extension
 /// [`VK_KHR_present_id`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_KHR_present_id.html),
@@ -6268,7 +6382,7 @@ pub const NV_COOPERATIVE_MATRIX_DECODE_VECTOR_SPEC_VERSION: u32 = 1;
 ///
 /// Requires
 /// [`VK_KHR_get_physical_device_properties2`](KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_NAME) or
-/// Vulkan 1.1.
+/// Vulkan 1.1. Promoted to [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
 #[doc(alias = "VK_NV_cooperative_vector")]
 #[doc(alias = "VK_NV_COOPERATIVE_VECTOR_EXTENSION_NAME")]
 pub const NV_COOPERATIVE_VECTOR_NAME: &CStr = c"VK_NV_cooperative_vector";
@@ -6709,6 +6823,23 @@ pub const NV_INHERITED_VIEWPORT_SCISSOR_NAME: &CStr = c"VK_NV_inherited_viewport
 /// `VK_NV_INHERITED_VIEWPORT_SCISSOR_SPEC_VERSION`.
 #[doc(alias = "VK_NV_INHERITED_VIEWPORT_SCISSOR_SPEC_VERSION")]
 pub const NV_INHERITED_VIEWPORT_SCISSOR_SPEC_VERSION: u32 = 1;
+
+/// The name of the device extension
+/// [`VK_NV_internal_handle`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_NV_internal_handle.html),
+/// the C macro `VK_NV_INTERNAL_HANDLE_EXTENSION_NAME`.
+///
+/// Requires
+/// [`VK_KHR_get_physical_device_properties2`](KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_NAME) or
+/// Vulkan 1.1.
+#[doc(alias = "VK_NV_internal_handle")]
+#[doc(alias = "VK_NV_INTERNAL_HANDLE_EXTENSION_NAME")]
+pub const NV_INTERNAL_HANDLE_NAME: &CStr = c"VK_NV_internal_handle";
+/// The revision of the
+/// [`VK_NV_internal_handle`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_NV_internal_handle.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_NV_INTERNAL_HANDLE_SPEC_VERSION`.
+#[doc(alias = "VK_NV_INTERNAL_HANDLE_SPEC_VERSION")]
+pub const NV_INTERNAL_HANDLE_SPEC_VERSION: u32 = 1;
 
 /// The name of the device extension
 /// [`VK_NV_linear_color_attachment`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_NV_linear_color_attachment.html),
@@ -7179,6 +7310,22 @@ pub const NV_WIN32_KEYED_MUTEX_NAME: &CStr = c"VK_NV_win32_keyed_mutex";
 #[doc(alias = "VK_NV_WIN32_KEYED_MUTEX_SPEC_VERSION")]
 #[cfg(feature = "win32")]
 pub const NV_WIN32_KEYED_MUTEX_SPEC_VERSION: u32 = 2;
+
+/// The name of the device extension
+/// [`VK_NV_ycbcr_image_mipmaps`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_NV_ycbcr_image_mipmaps.html),
+/// the C macro `VK_NV_YCBCR_IMAGE_MIPMAPS_EXTENSION_NAME`.
+///
+/// Requires [`VK_KHR_sampler_ycbcr_conversion`](KHR_SAMPLER_YCBCR_CONVERSION_NAME) or Vulkan
+/// 1.1.
+#[doc(alias = "VK_NV_ycbcr_image_mipmaps")]
+#[doc(alias = "VK_NV_YCBCR_IMAGE_MIPMAPS_EXTENSION_NAME")]
+pub const NV_YCBCR_IMAGE_MIPMAPS_NAME: &CStr = c"VK_NV_ycbcr_image_mipmaps";
+/// The revision of the
+/// [`VK_NV_ycbcr_image_mipmaps`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_NV_ycbcr_image_mipmaps.html)
+/// extension that these bindings were generated from, the C macro
+/// `VK_NV_YCBCR_IMAGE_MIPMAPS_SPEC_VERSION`.
+#[doc(alias = "VK_NV_YCBCR_IMAGE_MIPMAPS_SPEC_VERSION")]
+pub const NV_YCBCR_IMAGE_MIPMAPS_SPEC_VERSION: u32 = 1;
 
 /// The name of the device extension
 /// [`VK_OHOS_external_memory`](https://docs.vulkan.org/refpages/latest/refpages/source/VK_OHOS_external_memory.html),
@@ -8017,6 +8164,20 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
         promoted_to_extension: None,
     },
     ExtensionInfo {
+        name: c"VK_AMDX_multi_level_acceleration_structure",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: Some(Dependency::All(&[
+            Dependency::Extension(c"VK_KHR_acceleration_structure"),
+            Dependency::Any(&[
+                Dependency::Extension(c"VK_KHR_maintenance5"),
+                Dependency::Version(make_api_version(0, 1, 4, 0)),
+            ]),
+        ])),
+        promoted_to_version: None,
+        promoted_to_extension: None,
+    },
+    ExtensionInfo {
         name: c"VK_AMDX_shader_enqueue",
         spec_version: 2,
         level: ExtensionLevel::Device,
@@ -8277,6 +8438,14 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
             ]),
             Dependency::Extension(c"VK_EXT_queue_family_foreign"),
         ])),
+        promoted_to_version: None,
+        promoted_to_extension: None,
+    },
+    ExtensionInfo {
+        name: c"VK_ARM_cooperative_matrix_layouts",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: None,
         promoted_to_version: None,
         promoted_to_extension: None,
     },
@@ -8576,6 +8745,20 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
         spec_version: 1,
         level: ExtensionLevel::Device,
         depends: Some(Dependency::Extension(c"VK_KHR_cooperative_matrix")),
+        promoted_to_version: None,
+        promoted_to_extension: None,
+    },
+    ExtensionInfo {
+        name: c"VK_EXT_cooperative_vector",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: Some(Dependency::Any(&[
+            Dependency::All(&[
+                Dependency::Version(make_api_version(0, 1, 1, 0)),
+                Dependency::Extension(c"VK_KHR_vulkan_memory_model"),
+            ]),
+            Dependency::Version(make_api_version(0, 1, 2, 0)),
+        ])),
         promoted_to_version: None,
         promoted_to_extension: None,
     },
@@ -8935,6 +9118,17 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
         depends: Some(Dependency::Any(&[
             Dependency::Extension(c"VK_KHR_external_memory"),
             Dependency::Version(make_api_version(0, 1, 1, 0)),
+        ])),
+        promoted_to_version: None,
+        promoted_to_extension: None,
+    },
+    ExtensionInfo {
+        name: c"VK_EXT_external_semaphore_drm_syncobj",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: Some(Dependency::Any(&[
+            Dependency::Version(make_api_version(0, 1, 2, 0)),
+            Dependency::Extension(c"VK_KHR_timeline_semaphore"),
         ])),
         promoted_to_version: None,
         promoted_to_extension: None,
@@ -9745,6 +9939,17 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
         promoted_to_extension: None,
     },
     ExtensionInfo {
+        name: c"VK_EXT_shader_early_and_late_fragment_tests",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: Some(Dependency::Any(&[
+            Dependency::Extension(c"VK_KHR_get_physical_device_properties2"),
+            Dependency::Version(make_api_version(0, 1, 1, 0)),
+        ])),
+        promoted_to_version: None,
+        promoted_to_extension: None,
+    },
+    ExtensionInfo {
         name: c"VK_EXT_shader_float8",
         spec_version: 1,
         level: ExtensionLevel::Device,
@@ -10033,6 +10238,14 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
         promoted_to_extension: None,
     },
     ExtensionInfo {
+        name: c"VK_EXT_vertex_address_binding_unrestricted",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: Some(Dependency::Extension(c"VK_KHR_device_address_commands")),
+        promoted_to_version: None,
+        promoted_to_extension: None,
+    },
+    ExtensionInfo {
         name: c"VK_EXT_vertex_attribute_divisor",
         spec_version: 3,
         level: ExtensionLevel::Device,
@@ -10177,6 +10390,22 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
         spec_version: 1,
         level: ExtensionLevel::Device,
         depends: Some(Dependency::Extension(c"VK_KHR_swapchain")),
+        promoted_to_version: None,
+        promoted_to_extension: None,
+    },
+    ExtensionInfo {
+        name: c"VK_GOOGLE_hdr_smpte_st_209450_metadata",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: Some(Dependency::All(&[
+            Dependency::Any(&[
+                Dependency::Extension(c"VK_KHR_get_physical_device_properties2"),
+                Dependency::Version(make_api_version(0, 1, 1, 0)),
+            ]),
+            Dependency::Extension(c"VK_KHR_get_surface_capabilities2"),
+            Dependency::Extension(c"VK_KHR_swapchain"),
+            Dependency::Extension(c"VK_EXT_hdr_metadata"),
+        ])),
         promoted_to_version: None,
         promoted_to_extension: None,
     },
@@ -10963,6 +11192,17 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
         promoted_to_extension: None,
     },
     ExtensionInfo {
+        name: c"VK_KHR_maintenance12",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: Some(Dependency::Any(&[
+            Dependency::Extension(c"VK_KHR_get_physical_device_properties2"),
+            Dependency::Version(make_api_version(0, 1, 1, 0)),
+        ])),
+        promoted_to_version: None,
+        promoted_to_extension: None,
+    },
+    ExtensionInfo {
         name: c"VK_KHR_maintenance2",
         spec_version: 1,
         level: ExtensionLevel::Device,
@@ -11126,17 +11366,6 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
         spec_version: 1,
         level: ExtensionLevel::Instance,
         depends: None,
-        promoted_to_version: None,
-        promoted_to_extension: None,
-    },
-    ExtensionInfo {
-        name: c"VK_KHR_portability_subset",
-        spec_version: 1,
-        level: ExtensionLevel::Device,
-        depends: Some(Dependency::Any(&[
-            Dependency::Extension(c"VK_KHR_get_physical_device_properties2"),
-            Dependency::Version(make_api_version(0, 1, 1, 0)),
-        ])),
         promoted_to_version: None,
         promoted_to_extension: None,
     },
@@ -12099,7 +12328,7 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
             Dependency::Version(make_api_version(0, 1, 1, 0)),
         ])),
         promoted_to_version: None,
-        promoted_to_extension: None,
+        promoted_to_extension: Some(c"VK_EXT_cooperative_vector"),
     },
     ExtensionInfo {
         name: c"VK_NV_copy_memory_indirect",
@@ -12362,6 +12591,17 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
     },
     ExtensionInfo {
         name: c"VK_NV_inherited_viewport_scissor",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: Some(Dependency::Any(&[
+            Dependency::Extension(c"VK_KHR_get_physical_device_properties2"),
+            Dependency::Version(make_api_version(0, 1, 1, 0)),
+        ])),
+        promoted_to_version: None,
+        promoted_to_extension: None,
+    },
+    ExtensionInfo {
+        name: c"VK_NV_internal_handle",
         spec_version: 1,
         level: ExtensionLevel::Device,
         depends: Some(Dependency::Any(&[
@@ -12680,6 +12920,17 @@ pub const EXTENSIONS: &[ExtensionInfo] = &[
         depends: Some(Dependency::Extension(c"VK_NV_external_memory_win32")),
         promoted_to_version: None,
         promoted_to_extension: Some(c"VK_KHR_win32_keyed_mutex"),
+    },
+    ExtensionInfo {
+        name: c"VK_NV_ycbcr_image_mipmaps",
+        spec_version: 1,
+        level: ExtensionLevel::Device,
+        depends: Some(Dependency::Any(&[
+            Dependency::Extension(c"VK_KHR_sampler_ycbcr_conversion"),
+            Dependency::Version(make_api_version(0, 1, 1, 0)),
+        ])),
+        promoted_to_version: None,
+        promoted_to_extension: None,
     },
     ExtensionInfo {
         name: c"VK_OHOS_external_memory",
