@@ -13025,23 +13025,17 @@ impl HdrSmpteSt209450PowerPreferenceGOOGLE {
     /// `VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_COLOR_ACCURACY_GOOGLE` specifies that the
     /// implementation must use the tone mapping algorithm specified in Annex A of SMPTE ST 2094-50.
     #[doc(alias = "VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_COLOR_ACCURACY_GOOGLE")]
-    pub const HDR_SMPTE_ST_209450_POWER_PREFERENCE_COLOR_ACCURACY: Self = Self(0);
+    pub const COLOR_ACCURACY: Self = Self(0);
     /// `VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_LOW_POWER_GOOGLE` specifies that the implementation
     /// may use simplified tone mapping algorithms to reduce power consumption, while still
     /// maintaining accuracy for grayscale content and providing reasonable behavior for color
     /// content.
     #[doc(alias = "VK_HDR_SMPTE_ST_209450_POWER_PREFERENCE_LOW_POWER_GOOGLE")]
-    pub const HDR_SMPTE_ST_209450_POWER_PREFERENCE_LOW_POWER: Self = Self(1);
+    pub const LOW_POWER: Self = Self(1);
     /// The values of this type that have a constant, each with the name of its constant,
     /// sorted by value. A value that several constants share is listed once.
     pub const fn variants() -> &'static [(Self, &'static str)] {
-        &[
-            (
-                Self(0),
-                "HDR_SMPTE_ST_209450_POWER_PREFERENCE_COLOR_ACCURACY",
-            ),
-            (Self(1), "HDR_SMPTE_ST_209450_POWER_PREFERENCE_LOW_POWER"),
-        ]
+        &[(Self(0), "COLOR_ACCURACY"), (Self(1), "LOW_POWER")]
     }
     const fn aliases() -> &'static [(Self, &'static str)] {
         &[]
