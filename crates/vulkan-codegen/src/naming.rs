@@ -891,6 +891,10 @@ mod tests {
             Some("X")
         );
         assert_eq!(strip_screaming_prefix("H264_X", "H_264_"), Some("X"));
+        assert_eq!(strip_screaming_prefix("FOO2_BAR_X", "FOO2BAR_"), Some("X"));
+        assert_eq!(strip_screaming_prefix("FOO2BAR_X", "FOO2_BAR_"), Some("X"));
+        assert_eq!(strip_screaming_prefix("ST", "ST_2_"), None);
+        assert_eq!(strip_screaming_prefix("FOO_12_X", "FOO1_"), None);
         assert_eq!(strip_screaming_prefix("FOO_BAR_X", "FOO_BAR_"), Some("X"));
         assert_eq!(strip_screaming_prefix("FOO_BAR_X", "FOOBAR_"), None);
         assert_eq!(strip_screaming_prefix("FOOBAR_X", "FOO_BAR_"), None);
