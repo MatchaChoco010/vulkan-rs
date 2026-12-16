@@ -319,7 +319,7 @@ impl AccessFlagBits {
     #[doc(alias = "VK_ACCESS_FRAGMENT_SHADING_RATE_ATTACHMENT_READ_BIT_KHR")]
     pub const FRAGMENT_SHADING_RATE_ATTACHMENT_READ_KHR: Self = Self(8388608);
     /// `VK_ACCESS_FRAGMENT_DENSITY_MAP_READ_BIT_EXT` specifies read access to a fragment density
-    /// map attachment during dynamic fragment density map operations Such access occurs in the
+    /// map attachment during dynamic fragment density map operations. Such access occurs in the
     /// [`VK_PIPELINE_STAGE_FRAGMENT_DENSITY_PROCESS_BIT_EXT`](PipelineStageFlagBits::FRAGMENT_DENSITY_PROCESS_EXT)
     /// pipeline stage.
     #[doc(alias = "VK_ACCESS_FRAGMENT_DENSITY_MAP_READ_BIT_EXT")]
@@ -803,7 +803,7 @@ impl AccessFlagBits2 {
     /// decompression commands
     /// [`vkCmdDecompressMemoryEXT`](crate::Device::cmd_decompress_memory_ext) and
     /// [`vkCmdDecompressMemoryIndirectCountEXT`](crate::Device::cmd_decompress_memory_indirect_count_ext).
-    /// Such access occurs in
+    /// Such access occurs in the
     /// [`VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT`](PipelineStageFlagBits2::MEMORY_DECOMPRESSION_EXT)
     /// pipeline stage.
     #[doc(alias = "VK_ACCESS_2_MEMORY_DECOMPRESSION_READ_BIT_EXT")]
@@ -812,7 +812,7 @@ impl AccessFlagBits2 {
     /// decompression commands
     /// [`vkCmdDecompressMemoryEXT`](crate::Device::cmd_decompress_memory_ext) and
     /// [`vkCmdDecompressMemoryIndirectCountEXT`](crate::Device::cmd_decompress_memory_indirect_count_ext).
-    /// Such access occurs in
+    /// Such access occurs in the
     /// [`VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT`](PipelineStageFlagBits2::MEMORY_DECOMPRESSION_EXT)
     /// pipeline stage.
     #[doc(alias = "VK_ACCESS_2_MEMORY_DECOMPRESSION_WRITE_BIT_EXT")]
@@ -1318,7 +1318,7 @@ impl AddressCommandFlagBitsKHR {
     #[doc(alias = "VK_ADDRESS_COMMAND_STORAGE_BUFFER_USAGE_BIT_KHR")]
     pub const STORAGE_BUFFER_USAGE: Self = Self(4);
     /// `VK_ADDRESS_COMMAND_UNKNOWN_STORAGE_BUFFER_USAGE_BIT_KHR` specifies that whether buffers
-    /// containing an any part of an address range were created with
+    /// containing any part of an address range were created with
     /// [`VK_BUFFER_USAGE_STORAGE_BUFFER_BIT`](BufferUsageFlagBits::STORAGE_BUFFER) usage or not is
     /// unknown.
     #[doc(alias = "VK_ADDRESS_COMMAND_UNKNOWN_STORAGE_BUFFER_USAGE_BIT_KHR")]
@@ -1330,7 +1330,7 @@ impl AddressCommandFlagBitsKHR {
     #[doc(alias = "VK_ADDRESS_COMMAND_TRANSFORM_FEEDBACK_BUFFER_USAGE_BIT_KHR")]
     pub const TRANSFORM_FEEDBACK_BUFFER_USAGE: Self = Self(16);
     /// `VK_ADDRESS_COMMAND_UNKNOWN_TRANSFORM_FEEDBACK_BUFFER_USAGE_BIT_KHR` specifies that whether
-    /// buffers containing an any part of an address range were created with
+    /// buffers containing any part of an address range were created with
     /// [`VK_BUFFER_USAGE_TRANSFORM_FEEDBACK_BUFFER_BIT_EXT`](BufferUsageFlagBits::TRANSFORM_FEEDBACK_BUFFER_EXT)
     /// usage or not is unknown.
     #[doc(alias = "VK_ADDRESS_COMMAND_UNKNOWN_TRANSFORM_FEEDBACK_BUFFER_USAGE_BIT_KHR")]
@@ -1952,15 +1952,15 @@ impl BufferUsageFlagBits {
     pub const RESOURCE_DESCRIPTOR_BUFFER_EXT: Self = Self(4194304);
     /// `VK_BUFFER_USAGE_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT` specifies that when building a
     /// [`VkMicromapEXT`](MicromapEXT), the buffer can be used as a read-only micromap build input,
-    /// which includes the `data` and `triangleArray` parameters
+    /// which includes the `data` and `triangleArray` parameters.
     #[doc(alias = "VK_BUFFER_USAGE_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT")]
     pub const MICROMAP_BUILD_INPUT_READ_ONLY_EXT: Self = Self(8388608);
     /// `VK_BUFFER_USAGE_MICROMAP_STORAGE_BIT_EXT` specifies that the buffer can be used to create
     /// [`VkMicromapEXT`](MicromapEXT) objects.
     #[doc(alias = "VK_BUFFER_USAGE_MICROMAP_STORAGE_BIT_EXT")]
     pub const MICROMAP_STORAGE_EXT: Self = Self(16777216);
-    /// `VK_BUFFER_USAGE_EXECUTION_GRAPH_SCRATCH_BIT_AMDX` specifies that the buffer can be used for
-    /// as scratch memory for execution graph dispatch.
+    /// `VK_BUFFER_USAGE_EXECUTION_GRAPH_SCRATCH_BIT_AMDX` specifies that the buffer can be used as
+    /// scratch memory for execution graph dispatch.
     #[doc(alias = "VK_BUFFER_USAGE_EXECUTION_GRAPH_SCRATCH_BIT_AMDX")]
     #[cfg(feature = "beta")]
     pub const EXECUTION_GRAPH_SCRATCH_AMDX: Self = Self(33554432);
@@ -2104,7 +2104,7 @@ impl core::ops::BitAnd<BufferUsageFlagBits> for BufferUsageFlags {
     }
 }
 
-/// Bitmask controlling how a pipeline is created.
+/// Bitmask specifying allowed usage of a buffer.
 ///
 /// C enumeration of flag bits
 /// [`VkBufferUsageFlagBits2`](https://docs.vulkan.org/refpages/latest/refpages/source/VkBufferUsageFlagBits2.html).
@@ -2244,7 +2244,7 @@ impl BufferUsageFlagBits2 {
     pub const RESOURCE_DESCRIPTOR_BUFFER_EXT: Self = Self(4194304);
     /// `VK_BUFFER_USAGE_2_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT` specifies that the buffer can be
     /// used as a read-only [`VkMicromapEXT`](MicromapEXT) build input, which includes the `data`
-    /// and `triangleArray` parameters
+    /// and `triangleArray` parameters.
     #[doc(alias = "VK_BUFFER_USAGE_2_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT")]
     pub const MICROMAP_BUILD_INPUT_READ_ONLY_EXT: Self = Self(8388608);
     /// `VK_BUFFER_USAGE_2_MICROMAP_STORAGE_BIT_EXT` specifies that the buffer can be used to create
@@ -2252,7 +2252,7 @@ impl BufferUsageFlagBits2 {
     #[doc(alias = "VK_BUFFER_USAGE_2_MICROMAP_STORAGE_BIT_EXT")]
     pub const MICROMAP_STORAGE_EXT: Self = Self(16777216);
     /// `VK_BUFFER_USAGE_2_EXECUTION_GRAPH_SCRATCH_BIT_AMDX` specifies that the buffer can be used
-    /// for as scratch memory for execution graph dispatch.
+    /// as scratch memory for execution graph dispatch.
     #[doc(alias = "VK_BUFFER_USAGE_2_EXECUTION_GRAPH_SCRATCH_BIT_AMDX")]
     #[cfg(feature = "beta")]
     pub const EXECUTION_GRAPH_SCRATCH_AMDX: Self = Self(33554432);
@@ -4296,13 +4296,13 @@ impl CullModeFlagBits {
     pub const fn as_raw(self) -> u32 {
         self.0
     }
-    /// `VK_CULL_MODE_NONE` specifies that no triangles are discarded
+    /// `VK_CULL_MODE_NONE` specifies that no triangles are discarded.
     #[doc(alias = "VK_CULL_MODE_NONE")]
     pub const NONE: Self = Self(0);
-    /// `VK_CULL_MODE_FRONT_BIT` specifies that front-facing triangles are discarded
+    /// `VK_CULL_MODE_FRONT_BIT` specifies that front-facing triangles are discarded.
     #[doc(alias = "VK_CULL_MODE_FRONT_BIT")]
     pub const FRONT: Self = Self(1);
-    /// `VK_CULL_MODE_BACK_BIT` specifies that back-facing triangles are discarded
+    /// `VK_CULL_MODE_BACK_BIT` specifies that back-facing triangles are discarded.
     #[doc(alias = "VK_CULL_MODE_BACK_BIT")]
     pub const BACK: Self = Self(2);
     /// `VK_CULL_MODE_FRONT_AND_BACK` specifies that all triangles are discarded.
@@ -4519,7 +4519,7 @@ impl core::ops::BitAnd<DataGraphOpticalFlowCreateFlagBitsARM>
     }
 }
 
-/// Bits specifying flags for a optical flow vector calculation.
+/// Bits specifying flags for an optical flow vector calculation.
 ///
 /// C enumeration of flag bits
 /// [`VkDataGraphOpticalFlowExecuteFlagBitsARM`](https://docs.vulkan.org/refpages/latest/refpages/source/VkDataGraphOpticalFlowExecuteFlagBitsARM.html).
@@ -5314,7 +5314,7 @@ impl DebugReportFlagBitsEXT {
     #[doc(alias = "VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT")]
     pub const PERFORMANCE_WARNING: Self = Self(4);
     /// `VK_DEBUG_REPORT_ERROR_BIT_EXT` specifies that the application has violated a valid usage
-    /// condition of the specification.
+    /// condition of the Specification.
     #[doc(alias = "VK_DEBUG_REPORT_ERROR_BIT_EXT")]
     pub const ERROR: Self = Self(8);
     /// `VK_DEBUG_REPORT_DEBUG_BIT_EXT` specifies diagnostic information from the implementation and
@@ -5443,7 +5443,7 @@ impl DebugUtilsMessageSeverityFlagBitsEXT {
     #[doc(alias = "VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT")]
     pub const WARNING: Self = Self(256);
     /// `VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT` specifies that the application has violated
-    /// a valid usage condition of the specification.
+    /// a valid usage condition of the Specification.
     #[doc(alias = "VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT")]
     pub const ERROR: Self = Self(4096);
     /// The values of this type that have a constant, each with the name of its constant,
@@ -6018,7 +6018,7 @@ impl DescriptorPoolCreateFlagBits {
     /// `VK_DESCRIPTOR_POOL_CREATE_HOST_ONLY_BIT_EXT` specifies that this descriptor pool and the
     /// descriptor sets allocated from it reside entirely in host memory and cannot be bound.
     /// Similar to descriptor sets allocated without this flag, applications can copy-from and
-    /// copy-to descriptors sets allocated from this descriptor pool. Descriptor sets allocated from
+    /// copy-to descriptor sets allocated from this descriptor pool. Descriptor sets allocated from
     /// this pool are partially exempt from the external synchronization requirement in
     /// [`vkUpdateDescriptorSetWithTemplateKHR`](crate::Device::update_descriptor_set_with_template_khr)
     /// and [`vkUpdateDescriptorSets`](crate::Device::update_descriptor_sets). Descriptor sets and
@@ -6572,7 +6572,7 @@ impl DeviceFaultFlagBitsKHR {
     pub const FLAG_VENDOR: Self = Self(8);
     /// `VK_DEVICE_FAULT_FLAG_WATCHDOG_TIMEOUT_KHR` specifies that the fault was the result of a GPU
     /// timeout. Further information may be made available using other platform specific extensions
-    /// via the pNext chain of the [`VkDeviceFaultInfoKHR`](DeviceFaultInfoKHR) structure.
+    /// via the `pNext` chain of the [`VkDeviceFaultInfoKHR`](DeviceFaultInfoKHR) structure.
     #[doc(alias = "VK_DEVICE_FAULT_FLAG_WATCHDOG_TIMEOUT_KHR")]
     pub const FLAG_WATCHDOG_TIMEOUT: Self = Self(16);
     /// `VK_DEVICE_FAULT_FLAG_OVERFLOW_KHR` specifies that prior faults have occurred, but
@@ -8347,6 +8347,11 @@ impl ExternalSemaphoreHandleTypeFlagBits {
     /// Fuchsia uses only the ZX_EVENT_SIGNALED bit when signaling or waiting.
     #[doc(alias = "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_ZIRCON_EVENT_BIT_FUCHSIA")]
     pub const ZIRCON_EVENT_FUCHSIA: Self = Self(128);
+    /// `VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT` specifies a file descriptor handle
+    /// to a Linux DRM synchronization object (syncobj). This type must be used with timeline
+    /// semaphores and Vulkan timeline semaphore values corresponding to syncobj points.
+    #[doc(alias = "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT")]
+    pub const DRM_SYNCOBJ_EXT: Self = Self(256);
     /// `VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD_BIT_KHR` is an alias of
     /// [`VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD_BIT`](Self::OPAQUE_FD).
     #[doc(alias = "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD_BIT_KHR")]
@@ -8381,6 +8386,7 @@ impl ExternalSemaphoreHandleTypeFlagBits {
             (Self(8), "D3D12_FENCE"),
             (Self(16), "SYNC_FD"),
             (Self(128), "ZIRCON_EVENT_FUCHSIA"),
+            (Self(256), "DRM_SYNCOBJ_EXT"),
         ]
     }
     const fn aliases() -> &'static [(Self, &'static str)] {
@@ -8715,7 +8721,7 @@ impl FormatFeatureFlagBits {
     /// image.
     #[doc(alias = "VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT")]
     pub const STORAGE_IMAGE: Self = Self(2);
-    /// `VK_FORMAT_FEATURE_STORAGE_IMAGE_ATOMIC_BIT` specifies that an image view can be used as
+    /// `VK_FORMAT_FEATURE_STORAGE_IMAGE_ATOMIC_BIT` specifies that an image view can be used as a
     /// storage image that supports atomic operations.
     #[doc(alias = "VK_FORMAT_FEATURE_STORAGE_IMAGE_ATOMIC_BIT")]
     pub const STORAGE_IMAGE_ATOMIC: Self = Self(4);
@@ -8806,8 +8812,8 @@ impl FormatFeatureFlagBits {
     /// not 0.
     #[doc(alias = "VK_FORMAT_FEATURE_TRANSFER_DST_BIT")]
     pub const TRANSFER_DST: Self = Self(32768);
-    /// `VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_MINMAX_BIT` specifies `VkImage` can be used as a
-    /// sampled image with a min or max [`VkSamplerReductionMode`](SamplerReductionMode). This bit
+    /// `VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_MINMAX_BIT` specifies that `VkImage` can be used as
+    /// a sampled image with a min or max [`VkSamplerReductionMode`](SamplerReductionMode). This bit
     /// must only be exposed for formats that also support the
     /// [`VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT`](FormatFeatureFlagBits::SAMPLED_IMAGE).
     #[doc(alias = "VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_MINMAX_BIT")]
@@ -9139,7 +9145,7 @@ impl FormatFeatureFlagBits2 {
     /// storage image.
     #[doc(alias = "VK_FORMAT_FEATURE_2_STORAGE_IMAGE_BIT")]
     pub const STORAGE_IMAGE: Self = Self(2);
-    /// `VK_FORMAT_FEATURE_2_STORAGE_IMAGE_ATOMIC_BIT` specifies that an image view can be used as
+    /// `VK_FORMAT_FEATURE_2_STORAGE_IMAGE_ATOMIC_BIT` specifies that an image view can be used as a
     /// storage image that supports atomic operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_STORAGE_IMAGE_ATOMIC_BIT")]
     pub const STORAGE_IMAGE_ATOMIC: Self = Self(4);
@@ -9226,9 +9232,9 @@ impl FormatFeatureFlagBits2 {
     /// image for copy commands and clear commands.
     #[doc(alias = "VK_FORMAT_FEATURE_2_TRANSFER_DST_BIT")]
     pub const TRANSFER_DST: Self = Self(32768);
-    /// `VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_MINMAX_BIT` specifies `VkImage` can be used as a
-    /// sampled image with a min or max [`VkSamplerReductionMode`](SamplerReductionMode). This bit
-    /// must only be exposed for formats that also support the
+    /// `VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_MINMAX_BIT` specifies that `VkImage` can be used
+    /// as a sampled image with a min or max [`VkSamplerReductionMode`](SamplerReductionMode). This
+    /// bit must only be exposed for formats that also support the
     /// [`VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_BIT`](FormatFeatureFlagBits2::SAMPLED_IMAGE).
     #[doc(alias = "VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_MINMAX_BIT")]
     pub const SAMPLED_IMAGE_FILTER_MINMAX: Self = Self(65536);
@@ -9367,16 +9373,16 @@ impl FormatFeatureFlagBits2 {
     #[doc(alias = "VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM")]
     pub const TENSOR_SHADER_ARM: Self = Self(549755813888);
     /// `VK_FORMAT_FEATURE_2_OPTICAL_FLOW_IMAGE_BIT_NV` specifies that an image view with this
-    /// format can be used as an input or reference to optical flow operations
+    /// format can be used as an input or reference to optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_OPTICAL_FLOW_IMAGE_BIT_NV")]
     pub const OPTICAL_FLOW_IMAGE_NV: Self = Self(1099511627776);
     /// `VK_FORMAT_FEATURE_2_OPTICAL_FLOW_VECTOR_BIT_NV` specifies that an image view with this
     /// format can be used as a flow vector map (either as hint, output or global flow) for optical
-    /// flow operations
+    /// flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_OPTICAL_FLOW_VECTOR_BIT_NV")]
     pub const OPTICAL_FLOW_VECTOR_NV: Self = Self(2199023255552);
     /// `VK_FORMAT_FEATURE_2_OPTICAL_FLOW_COST_BIT_NV` specifies that an image view with this format
-    /// can be used as an output cost map for optical flow operations
+    /// can be used as an output cost map for optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_OPTICAL_FLOW_COST_BIT_NV")]
     pub const OPTICAL_FLOW_COST_NV: Self = Self(4398046511104);
     /// `VK_FORMAT_FEATURE_2_TENSOR_IMAGE_ALIASING_BIT_ARM` specifies that a tensor can be aliased
@@ -9385,7 +9391,8 @@ impl FormatFeatureFlagBits2 {
     pub const TENSOR_IMAGE_ALIASING_ARM: Self = Self(8796093022208);
     /// `VK_FORMAT_FEATURE_2_BLOCK_MATCHING_SXD_BIT_QCOM` specifies that image views created with
     /// this format can be used in `OpImageBlockMatchSSDQCOM` and `OpImageBlockMatchSADQCOM` block
-    /// matching operations. Implementations must set this flag for all formats which it sets the
+    /// matching operations. Implementations must set this flag for all formats for which it sets
+    /// the
     /// [`VK_FORMAT_FEATURE_2_BLOCK_MATCHING_BIT_QCOM`](FormatFeatureFlagBits2::BLOCK_MATCHING_QCOM)
     /// flag.
     #[doc(alias = "VK_FORMAT_FEATURE_2_BLOCK_MATCHING_SXD_BIT_QCOM")]
@@ -9394,7 +9401,7 @@ impl FormatFeatureFlagBits2 {
     /// supports the behavior required by
     /// [`VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_LINEAR_BIT`](FormatFeatureFlagBits2::SAMPLED_IMAGE_FILTER_LINEAR)
     /// but only for [`VkImageType`](ImageType) [`VK_IMAGE_TYPE_2D`](ImageType::_2D) and
-    /// [`VK_IMAGE_TYPE_1D`](ImageType::_1D)
+    /// [`VK_IMAGE_TYPE_1D`](ImageType::_1D).
     #[doc(alias = "VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_LINEAR_2D_BIT_IMG")]
     pub const SAMPLED_IMAGE_FILTER_LINEAR_2D_IMG: Self = Self(35184372088832);
     /// `VK_FORMAT_FEATURE_2_HOST_IMAGE_TRANSFER_BIT` specifies that an image can be created with
@@ -9462,20 +9469,20 @@ impl FormatFeatureFlagBits2 {
     #[doc(alias = "VK_FORMAT_FEATURE_2_STENCIL_COPY_ON_TRANSFER_QUEUE_BIT_KHR")]
     pub const STENCIL_COPY_ON_TRANSFER_QUEUE_KHR: Self = Self(36028797018963968);
     /// `VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_IMAGE_BIT_ARM` specifies that an image view
-    /// with this format can be used as an input or reference to optical flow operations
+    /// with this format can be used as an input or reference to optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_IMAGE_BIT_ARM")]
     pub const DATA_GRAPH_OPTICAL_FLOW_IMAGE_ARM: Self = Self(72057594037927936);
     /// `VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_VECTOR_BIT_ARM` specifies that an image view
     /// with this format can be used as a flow vector map (either as hint, output or global flow)
-    /// for optical flow operations
+    /// for optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_VECTOR_BIT_ARM")]
     pub const DATA_GRAPH_OPTICAL_FLOW_VECTOR_ARM: Self = Self(144115188075855872);
     /// `VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_COST_BIT_ARM` specifies that an image view with
-    /// this format can be used as an output cost map for optical flow operations
+    /// this format can be used as an output cost map for optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_COST_BIT_ARM")]
     pub const DATA_GRAPH_OPTICAL_FLOW_COST_ARM: Self = Self(288230376151711744);
     /// `VK_FORMAT_FEATURE_2_COPY_IMAGE_INDIRECT_DST_BIT_KHR` specifies that a [`VkImage`](Image)
-    /// can be used as destination for indirect copies.
+    /// can be used as a destination for indirect copies.
     #[doc(alias = "VK_FORMAT_FEATURE_2_COPY_IMAGE_INDIRECT_DST_BIT_KHR")]
     pub const COPY_IMAGE_INDIRECT_DST_KHR: Self = Self(576460752303423488);
     /// `VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_BIT_KHR` is an alias of
@@ -10695,7 +10702,7 @@ impl HostImageCopyFlagBits {
     /// in host memory is swizzled in exactly the same way as the image data on the device. Using
     /// this flag indicates that the implementations may use a simple memory copy to transfer the
     /// data between the host memory and the device memory. The format of the swizzled data in host
-    /// memory is platform dependent and is not defined in this specification.
+    /// memory is platform dependent and is not defined in the Specification.
     ///
     /// The C header also calls this value `VK_HOST_IMAGE_COPY_MEMCPY`, which is a legacy alias of
     /// `VK_HOST_IMAGE_COPY_MEMCPY_BIT`.
@@ -11539,15 +11546,15 @@ impl ImageCreateFlagBits {
     /// which may be more optimal when written as an attachment by a render pass that has a fragment
     /// density map attachment. Accessing a subsampled image has additional considerations:
     ///
-    /// - Image data read as an image sampler will have undefined values if the sampler was not
-    ///   created with `flags` containing
+    /// - Image data read as an image sampler will be poison if the sampler was not created with
+    ///   `flags` containing
     ///   [`VK_SAMPLER_CREATE_SUBSAMPLED_BIT_EXT`](SamplerCreateFlagBits::SUBSAMPLED_EXT) or was not
     ///   sampled through a combined embedded sampler and image mapping if using descriptor heaps,
     ///   or the use of a combined image sampler with an immutable sampler in
     ///   `VkDescriptorSetLayoutBinding`.
-    /// - Image data read with an input attachment will have undefined values if the contents were
-    ///   not written as an attachment in an earlier subpass of the same render pass.
-    /// - Image data read as an image sampler in the fragment shader will be additionally be read by
+    /// - Image data read with an input attachment will be poison if the contents were not written
+    ///   as an attachment in an earlier subpass of the same render pass.
+    /// - Image data read as an image sampler in the fragment shader will additionally be read by
     ///   the device during
     ///   [`VK_PIPELINE_STAGE_VERTEX_SHADER_BIT`](PipelineStageFlagBits::VERTEX_SHADER) if
     ///   `VkPhysicalDeviceFragmentDensityMap2PropertiesEXT`::`subsampledCoarseReconstructionEarlyAccess`
@@ -11555,9 +11562,9 @@ impl ImageCreateFlagBits {
     ///   [`VK_SAMPLER_CREATE_SUBSAMPLED_COARSE_RECONSTRUCTION_BIT_EXT`](SamplerCreateFlagBits::SUBSAMPLED_COARSE_RECONSTRUCTION_EXT).
     /// - Image data read with load operations are resampled to the fragment density of the render
     ///   pass if `VkPhysicalDeviceFragmentDensityMap2PropertiesEXT`::`subsampledLoads` is
-    ///   [`VK_TRUE`](TRUE). Otherwise, values of image data are undefined.
-    /// - Image contents outside of the render area take on undefined values if the image is stored
-    ///   as a render pass attachment.
+    ///   [`VK_TRUE`](TRUE). Otherwise, values of image data are poison.
+    /// - Image contents outside of the render area become poison if the image is stored as a render
+    ///   pass attachment.
     #[doc(alias = "VK_IMAGE_CREATE_SUBSAMPLED_BIT_EXT")]
     pub const SUBSAMPLED_EXT: Self = Self(16384);
     /// `VK_IMAGE_CREATE_FRAGMENT_DENSITY_MAP_OFFSET_BIT_EXT` specifies that an image can be used in
@@ -11581,7 +11588,7 @@ impl ImageCreateFlagBits {
     #[doc(alias = "VK_IMAGE_CREATE_2D_VIEW_COMPATIBLE_BIT_EXT")]
     pub const _2D_VIEW_COMPATIBLE_EXT: Self = Self(131072);
     /// `VK_IMAGE_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT` specifies that an image can
-    /// be used with multisampled rendering as a single-sampled render pass attachment
+    /// be used with multisampled rendering as a single-sampled render pass attachment.
     #[doc(alias = "VK_IMAGE_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT")]
     pub const MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_EXT: Self = Self(262144);
     /// `VK_IMAGE_CREATE_VIDEO_PROFILE_INDEPENDENT_BIT_KHR` specifies that the image can be used in
@@ -11627,8 +11634,8 @@ impl ImageCreateFlagBits {
     /// [`VK_IMAGE_VIEW_TYPE_2D_ARRAY`](ImageViewType::_2D_ARRAY), the descriptor is accessed as-if
     /// the view was created with [`VK_IMAGE_VIEW_TYPE_1D`](ImageViewType::_1D) or
     /// [`VK_IMAGE_VIEW_TYPE_2D`](ImageViewType::_2D) respectively. Cube map view aliasing is not
-    /// included by this flag bit. Also, image views created with a multi-planar format can not
-    /// alias like this.
+    /// included by this flag bit. Also, image views created with a multi-planar format cannot alias
+    /// like this.
     #[doc(alias = "VK_IMAGE_CREATE_ALIAS_SINGLE_LAYER_DESCRIPTOR_BIT_KHR")]
     pub const ALIAS_SINGLE_LAYER_DESCRIPTOR_KHR: Self = Self(4194304);
     /// `VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT_KHR` is an alias of
@@ -11875,14 +11882,14 @@ impl ImageCreateFlagBits2KHR {
     /// which may be more optimal when written as an attachment by a render pass that has a fragment
     /// density map attachment. Accessing a subsampled image has additional considerations:
     ///
-    /// - Image data read as an image sampler will have undefined values if the sampler was not
-    ///   created with `flags` containing
+    /// - Image data read as an image sampler will be poison if the sampler was not created with
+    ///   `flags` containing
     ///   [`VK_SAMPLER_CREATE_SUBSAMPLED_BIT_EXT`](SamplerCreateFlagBits::SUBSAMPLED_EXT) or was not
     ///   sampled through the use of a combined image sampler with an immutable sampler in
     ///   `VkDescriptorSetLayoutBinding`.
-    /// - Image data read with an input attachment will have undefined values if the contents were
-    ///   not written as an attachment in an earlier subpass of the same render pass.
-    /// - Image data read as an image sampler in the fragment shader will be additionally be read by
+    /// - Image data read with an input attachment will be poison if the contents were not written
+    ///   as an attachment in an earlier subpass of the same render pass.
+    /// - Image data read as an image sampler in the fragment shader will additionally be read by
     ///   the device during
     ///   [`VK_PIPELINE_STAGE_VERTEX_SHADER_BIT`](PipelineStageFlagBits::VERTEX_SHADER) if
     ///   `VkPhysicalDeviceFragmentDensityMap2PropertiesEXT`::`subsampledCoarseReconstructionEarlyAccess`
@@ -11890,9 +11897,9 @@ impl ImageCreateFlagBits2KHR {
     ///   [`VK_SAMPLER_CREATE_SUBSAMPLED_COARSE_RECONSTRUCTION_BIT_EXT`](SamplerCreateFlagBits::SUBSAMPLED_COARSE_RECONSTRUCTION_EXT).
     /// - Image data read with load operations are resampled to the fragment density of the render
     ///   pass if `VkPhysicalDeviceFragmentDensityMap2PropertiesEXT`::`subsampledLoads` is
-    ///   [`VK_TRUE`](TRUE). Otherwise, values of image data are undefined.
-    /// - Image contents outside of the render area take on undefined values if the image is stored
-    ///   as a render pass attachment.
+    ///   [`VK_TRUE`](TRUE). Otherwise, values of image data are poison.
+    /// - Image contents outside of the render area become poison if the image is stored as a render
+    ///   pass attachment.
     #[doc(alias = "VK_IMAGE_CREATE_2_SUBSAMPLED_BIT_EXT")]
     pub const SUBSAMPLED_EXT: Self = Self(16384);
     /// `VK_IMAGE_CREATE_2_FRAGMENT_DENSITY_MAP_OFFSET_BIT_EXT` specifies that an image can be used
@@ -11914,7 +11921,7 @@ impl ImageCreateFlagBits2KHR {
     #[doc(alias = "VK_IMAGE_CREATE_2_2D_VIEW_COMPATIBLE_BIT_EXT")]
     pub const _2D_VIEW_COMPATIBLE_EXT: Self = Self(131072);
     /// `VK_IMAGE_CREATE_2_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT` specifies that an image
-    /// can be used with multisampled rendering as a single-sampled framebuffer attachment
+    /// can be used with multisampled rendering as a single-sampled framebuffer attachment.
     #[doc(alias = "VK_IMAGE_CREATE_2_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT")]
     pub const MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_EXT: Self = Self(262144);
     /// `VK_IMAGE_CREATE_2_VIDEO_PROFILE_INDEPENDENT_BIT_KHR` specifies that the image can be used
@@ -12107,7 +12114,7 @@ impl ImageUsageFlagBits {
     #[doc(alias = "VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT")]
     pub const TRANSIENT_ATTACHMENT: Self = Self(64);
     /// `VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT` specifies that the image can be used to create a
-    /// `VkImageView` suitable for occupying `VkDescriptorSet` slot of type
+    /// `VkImageView` suitable for occupying a `VkDescriptorSet` slot of type
     /// [`VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT`](DescriptorType::INPUT_ATTACHMENT); be read from a
     /// shader as an input attachment; and be used as an input attachment in a framebuffer.
     #[doc(alias = "VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT")]
@@ -12353,7 +12360,7 @@ impl ImageUsageFlagBits2KHR {
     #[doc(alias = "VK_IMAGE_USAGE_2_TRANSIENT_ATTACHMENT_BIT_KHR")]
     pub const TRANSIENT_ATTACHMENT: Self = Self(64);
     /// `VK_IMAGE_USAGE_2_INPUT_ATTACHMENT_BIT_KHR` specifies that the image can be used to create a
-    /// `VkImageView` suitable for occupying `VkDescriptorSet` slot of type
+    /// `VkImageView` suitable for occupying a `VkDescriptorSet` slot of type
     /// [`VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT`](DescriptorType::INPUT_ATTACHMENT); be read from a
     /// shader as an input attachment; and be used as an input attachment in a framebuffer.
     #[doc(alias = "VK_IMAGE_USAGE_2_INPUT_ATTACHMENT_BIT_KHR")]
@@ -12550,14 +12557,14 @@ impl ImageViewCreateFlagBits {
         self.0
     }
     /// `VK_IMAGE_VIEW_CREATE_FRAGMENT_DENSITY_MAP_DYNAMIC_BIT_EXT` specifies that the fragment
-    /// density map will be read by device during
-    /// [`VK_PIPELINE_STAGE_FRAGMENT_DENSITY_PROCESS_BIT_EXT`](PipelineStageFlagBits::FRAGMENT_DENSITY_PROCESS_EXT)
+    /// density map will be read by the device during
+    /// [`VK_PIPELINE_STAGE_FRAGMENT_DENSITY_PROCESS_BIT_EXT`](PipelineStageFlagBits::FRAGMENT_DENSITY_PROCESS_EXT).
     #[doc(alias = "VK_IMAGE_VIEW_CREATE_FRAGMENT_DENSITY_MAP_DYNAMIC_BIT_EXT")]
     pub const FRAGMENT_DENSITY_MAP_DYNAMIC_EXT: Self = Self(1);
     /// `VK_IMAGE_VIEW_CREATE_FRAGMENT_DENSITY_MAP_DEFERRED_BIT_EXT` specifies that the fragment
     /// density map will be read by the host during
     /// [`vkEndCommandBuffer`](crate::Device::end_command_buffer) for the primary command buffer
-    /// that the render pass is recorded into
+    /// that the render pass is recorded into.
     #[doc(alias = "VK_IMAGE_VIEW_CREATE_FRAGMENT_DENSITY_MAP_DEFERRED_BIT_EXT")]
     pub const FRAGMENT_DENSITY_MAP_DEFERRED_EXT: Self = Self(2);
     /// `VK_IMAGE_VIEW_CREATE_DESCRIPTOR_BUFFER_CAPTURE_REPLAY_BIT_EXT` specifies that the image
@@ -13263,7 +13270,7 @@ impl MemoryAllocateFlagBits {
     #[doc(alias = "VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_CAPTURE_REPLAY_BIT")]
     pub const DEVICE_ADDRESS_CAPTURE_REPLAY: Self = Self(4);
     /// `VK_MEMORY_ALLOCATE_ZERO_INITIALIZE_BIT_EXT` specifies that the memory will be zeroed
-    /// automatically by the implementation before application is able to access it.
+    /// automatically by the implementation before the application is able to access it.
     #[doc(alias = "VK_MEMORY_ALLOCATE_ZERO_INITIALIZE_BIT_EXT")]
     pub const ZERO_INITIALIZE_EXT: Self = Self(8);
     /// `VK_MEMORY_ALLOCATE_DEVICE_MASK_BIT_KHR` is an alias of
@@ -13887,8 +13894,8 @@ impl MemoryUnmapFlagBits {
     pub const fn as_raw(self) -> u32 {
         self.0
     }
-    /// `VK_MEMORY_UNMAP_RESERVE_BIT_EXT` requests that virtual address range currently occupied by
-    /// the memory map remain reserved after the [`vkUnmapMemory2`](crate::Device::unmap_memory2)
+    /// `VK_MEMORY_UNMAP_RESERVE_BIT_EXT` requests that the virtual address range currently occupied
+    /// by the memory map remain reserved after the [`vkUnmapMemory2`](crate::Device::unmap_memory2)
     /// call completes. Future system memory map operations or calls to
     /// [`vkMapMemory`](crate::Device::map_memory) or [`vkMapMemory2`](crate::Device::map_memory2)
     /// will not return addresses in that range unless the range has since been unreserved by the
@@ -14348,7 +14355,7 @@ impl OpticalFlowSessionCreateFlagBitsNV {
     /// is also set, the cost for backward flow is generated in a [`VkImageView`](ImageView) which
     /// must be bound to
     /// [`VK_OPTICAL_FLOW_SESSION_BINDING_POINT_BACKWARD_COST_NV`](OpticalFlowSessionBindingPointNV::BACKWARD_COST).
-    /// The cost is the confidence level of the flow vector for each grid in the frame. The Cost
+    /// The cost is the confidence level of the flow vector for each grid in the frame. The cost
     /// implies how (in)accurate the flow vector is. Higher cost value implies the flow vector to be
     /// less accurate and vice-versa.
     #[doc(alias = "VK_OPTICAL_FLOW_SESSION_CREATE_ENABLE_COST_BIT_NV")]
@@ -15360,7 +15367,7 @@ impl core::ops::BitAnd<PipelineCacheCreateFlagBits> for PipelineCacheCreateFlags
     }
 }
 
-/// Bitmask specifying additional parameters of an image.
+/// Bitmask specifying additional color blend state information.
 ///
 /// C enumeration of flag bits
 /// [`VkPipelineColorBlendStateCreateFlagBits`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPipelineColorBlendStateCreateFlagBits.html).
@@ -16152,7 +16159,7 @@ impl PipelineCreateFlagBits2 {
     #[doc(alias = "VK_PIPELINE_CREATE_2_CAPTURE_DATA_BIT_KHR")]
     pub const CAPTURE_DATA_KHR: Self = Self(2147483648);
     /// `VK_PIPELINE_CREATE_2_EXECUTION_GRAPH_BIT_AMDX` specifies that the pipeline will be used in
-    /// an execution graph
+    /// an execution graph.
     #[doc(alias = "VK_PIPELINE_CREATE_2_EXECUTION_GRAPH_BIT_AMDX")]
     #[cfg(feature = "beta")]
     pub const EXECUTION_GRAPH_AMDX: Self = Self(4294967296);
@@ -16197,6 +16204,15 @@ impl PipelineCreateFlagBits2 {
     /// indexing.
     #[doc(alias = "VK_PIPELINE_CREATE_2_64_BIT_INDEXING_BIT_EXT")]
     pub const _64_BIT_INDEXING_EXT: Self = Self(8796093022208);
+    /// `VK_PIPELINE_CREATE_2_RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_BIT_AMDX`
+    /// specifies that the pipeline supports mid-level acceleration structures within an
+    /// acceleration structure hierarchy during traversal.
+    #[doc(
+        alias = "VK_PIPELINE_CREATE_2_RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_BIT_AMDX"
+    )]
+    #[cfg(feature = "beta")]
+    pub const RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_AMDX: Self =
+        Self(140737488355328);
     /// `VK_PIPELINE_CREATE_2_DISABLE_OPTIMIZATION_BIT_KHR` is an alias of
     /// [`VK_PIPELINE_CREATE_2_DISABLE_OPTIMIZATION_BIT`](Self::DISABLE_OPTIMIZATION).
     #[doc(alias = "VK_PIPELINE_CREATE_2_DISABLE_OPTIMIZATION_BIT_KHR")]
@@ -16304,6 +16320,11 @@ impl PipelineCreateFlagBits2 {
                 "OPACITY_MICROMAP_DISALLOW_MIXED_SPECIAL_INDEX_KHR",
             ),
             (Self(8796093022208), "_64_BIT_INDEXING_EXT"),
+            #[cfg(feature = "beta")]
+            (
+                Self(140737488355328),
+                "RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_AMDX",
+            ),
         ]
     }
     const fn aliases() -> &'static [(Self, &'static str)] {
@@ -16724,7 +16745,7 @@ impl PipelineLayoutCreateFlagBits {
     }
     /// `VK_PIPELINE_LAYOUT_CREATE_INDEPENDENT_SETS_BIT_EXT` specifies that implementations must
     /// ensure that the properties and/or absence of a particular descriptor set do not influence
-    /// any other properties of the pipeline layout. This allows pipelines libraries linked without
+    /// any other properties of the pipeline layout. This allows pipeline libraries linked without
     /// [`VK_PIPELINE_CREATE_LINK_TIME_OPTIMIZATION_BIT_EXT`](PipelineCreateFlagBits::LINK_TIME_OPTIMIZATION_EXT)
     /// to be created with a subset of the total descriptor sets.
     #[doc(alias = "VK_PIPELINE_LAYOUT_CREATE_INDEPENDENT_SETS_BIT_EXT")]
@@ -16973,9 +16994,9 @@ impl PipelineStageFlagBits {
     /// `VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT` specifies the stage of the pipeline where
     /// `VkDrawIndirect*` / `VkDispatchIndirect*` / `VkTraceRaysIndirect*` data structures are
     /// consumed. This stage also includes reading commands written by
-    /// [`vkCmdExecuteGeneratedCommandsNV`](crate::Device::cmd_execute_generated_commands_nv). This
-    /// stage also includes reading commands written by
-    /// [`vkCmdExecuteGeneratedCommandsEXT`](crate::Device::cmd_execute_generated_commands_ext).
+    /// [`vkCmdPreprocessGeneratedCommandsNV`](crate::Device::cmd_preprocess_generated_commands_nv).
+    /// This stage also includes reading commands written by
+    /// [`vkCmdPreprocessGeneratedCommandsEXT`](crate::Device::cmd_preprocess_generated_commands_ext).
     #[doc(alias = "VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT")]
     pub const DRAW_INDIRECT: Self = Self(2);
     /// `VK_PIPELINE_STAGE_VERTEX_INPUT_BIT` specifies the stage of the pipeline where vertex and
@@ -17439,7 +17460,7 @@ impl PipelineStageFlagBits2 {
     #[doc(alias = "VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_COPY_BIT_KHR")]
     pub const ACCELERATION_STRUCTURE_COPY_KHR: Self = Self(268435456);
     /// `VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV` specifies the stage of the pipeline where optical
-    /// flow operation are performed.
+    /// flow operations are performed.
     #[doc(alias = "VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV")]
     pub const OPTICAL_FLOW_NV: Self = Self(536870912);
     /// `VK_PIPELINE_STAGE_2_MICROMAP_BUILD_BIT_EXT` specifies the execution of micromap commands
@@ -17504,10 +17525,10 @@ impl PipelineStageFlagBits2 {
     ///   [`VK_QUEUE_DATA_GRAPH_BIT_ARM`](QueueFlagBits::DATA_GRAPH_ARM)
     #[doc(alias = "VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM")]
     pub const DATA_GRAPH_ARM: Self = Self(4398046511104);
-    /// `VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV` specifies the execution of
-    /// [`vkCmdConvertCooperativeVectorMatrixNV`](crate::Device::cmd_convert_cooperative_vector_matrix_nv).
-    #[doc(alias = "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV")]
-    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_NV: Self = Self(17592186044416);
+    /// `VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT` specifies the execution of
+    /// [`vkCmdConvertCooperativeVectorMatrixEXT`](crate::Device::cmd_convert_cooperative_vector_matrix_ext).
+    #[doc(alias = "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT")]
+    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT: Self = Self(17592186044416);
     /// `VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT` specifies the execution of decompression
     /// commands with [`vkCmdDecompressMemoryEXT`](crate::Device::cmd_decompress_memory_ext) and
     /// [`vkCmdDecompressMemoryIndirectCountEXT`](crate::Device::cmd_decompress_memory_indirect_count_ext).
@@ -17653,6 +17674,10 @@ impl PipelineStageFlagBits2 {
     /// [`VK_PIPELINE_STAGE_2_SUBPASS_SHADER_BIT_HUAWEI`](Self::SUBPASS_SHADER_HUAWEI).
     #[doc(alias = "VK_PIPELINE_STAGE_2_SUBPASS_SHADING_BIT_HUAWEI")]
     pub const SUBPASS_SHADING_HUAWEI: Self = Self(549755813888);
+    /// `VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV` is an alias of
+    /// [`VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT`](Self::CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT).
+    #[doc(alias = "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV")]
+    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_NV: Self = Self(17592186044416);
     /// The values of this type that have a constant, each with the name of its constant,
     /// sorted by value. A value that several constants share is listed once.
     pub const fn variants() -> &'static [(Self, &'static str)] {
@@ -17700,7 +17725,10 @@ impl PipelineStageFlagBits2 {
             (Self(1099511627776), "INVOCATION_MASK_HUAWEI"),
             (Self(2199023255552), "CLUSTER_CULLING_SHADER_HUAWEI"),
             (Self(4398046511104), "DATA_GRAPH_ARM"),
-            (Self(17592186044416), "CONVERT_COOPERATIVE_VECTOR_MATRIX_NV"),
+            (
+                Self(17592186044416),
+                "CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT",
+            ),
             (Self(35184372088832), "MEMORY_DECOMPRESSION_EXT"),
             (Self(70368744177664), "COPY_INDIRECT_KHR"),
         ]
@@ -17741,6 +17769,7 @@ impl PipelineStageFlagBits2 {
             (Self(137438953472), "VERTEX_ATTRIBUTE_INPUT_KHR"),
             (Self(274877906944), "PRE_RASTERIZATION_SHADERS_KHR"),
             (Self(549755813888), "SUBPASS_SHADING_HUAWEI"),
+            (Self(17592186044416), "CONVERT_COOPERATIVE_VECTOR_MATRIX_NV"),
         ]
     }
     /// The name of the constant that has this value, as listed by [`Self::variants`], or
@@ -18998,7 +19027,7 @@ impl QueueFlagBits {
     #[doc(alias = "VK_QUEUE_SPARSE_BINDING_BIT")]
     pub const SPARSE_BINDING: Self = Self(8);
     /// `VK_QUEUE_PROTECTED_BIT` specifies that queues in this queue family support the
-    /// [`VK_DEVICE_QUEUE_CREATE_PROTECTED_BIT`](DeviceQueueCreateFlagBits::PROTECTED) bit. (see
+    /// [`VK_DEVICE_QUEUE_CREATE_PROTECTED_BIT`](DeviceQueueCreateFlagBits::PROTECTED) bit (see
     /// Protected Memory). If the physical device supports the `protectedMemory` feature, at least
     /// one of its queue families must support this bit.
     #[doc(alias = "VK_QUEUE_PROTECTED_BIT")]
@@ -19246,8 +19275,8 @@ impl RenderingAttachmentFlagBitsKHR {
     /// [`VK_DEPENDENCY_BY_REGION_BIT`](DependencyFlagBits::BY_REGION) barrier separating the write
     /// attachment and input attachment usage. Using this flag does not remove the general
     /// requirement to use a [`VK_DEPENDENCY_BY_REGION_BIT`](DependencyFlagBits::BY_REGION) barrier
-    /// to resolve hazards when two different fragments accesses a particular attachment region,
-    /// where one of them performs an attachment write, and a subsequent fragment performs an input
+    /// to resolve hazards when two different fragments access a particular attachment region, where
+    /// one of them performs an attachment write, and a subsequent fragment performs an input
     /// attachment read. If
     /// [`VK_RENDERING_LOCAL_READ_CONCURRENT_ACCESS_CONTROL_BIT_KHR`](RenderingFlagBits::LOCAL_READ_CONCURRENT_ACCESS_CONTROL_KHR)
     /// is specified in the rendering info, this flag must be set for an attachment to be used
@@ -19662,20 +19691,20 @@ impl ResolveModeFlagBits {
     /// `VK_RESOLVE_MODE_NONE` specifies that no resolve operation is done.
     #[doc(alias = "VK_RESOLVE_MODE_NONE")]
     pub const NONE: Self = Self(0);
-    /// `VK_RESOLVE_MODE_SAMPLE_ZERO_BIT` specifies that result of the resolve operation is equal to
-    /// the value of sample 0.
+    /// `VK_RESOLVE_MODE_SAMPLE_ZERO_BIT` specifies that the result of the resolve operation is
+    /// equal to the value of sample 0.
     #[doc(alias = "VK_RESOLVE_MODE_SAMPLE_ZERO_BIT")]
     pub const SAMPLE_ZERO: Self = Self(1);
-    /// `VK_RESOLVE_MODE_AVERAGE_BIT` specifies that result of the resolve operation is the average
-    /// of the sample values.
+    /// `VK_RESOLVE_MODE_AVERAGE_BIT` specifies that the result of the resolve operation is the
+    /// average of the sample values.
     #[doc(alias = "VK_RESOLVE_MODE_AVERAGE_BIT")]
     pub const AVERAGE: Self = Self(2);
-    /// `VK_RESOLVE_MODE_MIN_BIT` specifies that result of the resolve operation is the minimum of
-    /// the sample values.
+    /// `VK_RESOLVE_MODE_MIN_BIT` specifies that the result of the resolve operation is the minimum
+    /// of the sample values.
     #[doc(alias = "VK_RESOLVE_MODE_MIN_BIT")]
     pub const MIN: Self = Self(4);
-    /// `VK_RESOLVE_MODE_MAX_BIT` specifies that result of the resolve operation is the maximum of
-    /// the sample values.
+    /// `VK_RESOLVE_MODE_MAX_BIT` specifies that the result of the resolve operation is the maximum
+    /// of the sample values.
     #[doc(alias = "VK_RESOLVE_MODE_MAX_BIT")]
     pub const MAX: Self = Self(8);
     /// `VK_RESOLVE_MODE_EXTERNAL_FORMAT_DOWNSAMPLE_BIT_ANDROID` specifies that rather than a
@@ -21039,24 +21068,24 @@ impl SpirvResourceTypeFlagBitsEXT {
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_COMBINED_SAMPLED_IMAGE_BIT_EXT")]
     pub const COMBINED_SAMPLED_IMAGE: Self = Self(16);
     /// `VK_SPIRV_RESOURCE_TYPE_UNIFORM_BUFFER_BIT_EXT` specifies `OpTypeStruct` variables in the
-    /// `Uniform` storage class decorated with `Block`
+    /// `Uniform` storage class decorated with `Block`.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_UNIFORM_BUFFER_BIT_EXT")]
     pub const UNIFORM_BUFFER: Self = Self(32);
     /// `VK_SPIRV_RESOURCE_TYPE_READ_ONLY_STORAGE_BUFFER_BIT_EXT` specifies `OpTypeStruct` variables
     /// either in the `StorageBuffer` storage class decorated with `Block` or in the `Uniform`
-    /// storage class decorated with `BufferBlock`, and decorated with `NonWritable`
+    /// storage class decorated with `BufferBlock`, and decorated with `NonWritable`.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_READ_ONLY_STORAGE_BUFFER_BIT_EXT")]
     pub const READ_ONLY_STORAGE_BUFFER: Self = Self(64);
     /// `VK_SPIRV_RESOURCE_TYPE_READ_WRITE_STORAGE_BUFFER_BIT_EXT` specifies `OpTypeStruct`
     /// variables either in the `StorageBuffer` storage class decorated with `Block` or in the
-    /// `Uniform` storage class decorated with `BufferBlock`, but not decorated with `NonWritable`
+    /// `Uniform` storage class decorated with `BufferBlock`, but not decorated with `NonWritable`.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_READ_WRITE_STORAGE_BUFFER_BIT_EXT")]
     pub const READ_WRITE_STORAGE_BUFFER: Self = Self(128);
     /// `VK_SPIRV_RESOURCE_TYPE_ACCELERATION_STRUCTURE_BIT_EXT` specifies
-    /// `OpTypeAccelerationStructureKHR` variables
+    /// `OpTypeAccelerationStructureKHR` variables.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_ACCELERATION_STRUCTURE_BIT_EXT")]
     pub const ACCELERATION_STRUCTURE: Self = Self(256);
-    /// `VK_SPIRV_RESOURCE_TYPE_TENSOR_BIT_ARM` specifies `OpTypeTensorARM` variables
+    /// `VK_SPIRV_RESOURCE_TYPE_TENSOR_BIT_ARM` specifies `OpTypeTensorARM` variables.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_TENSOR_BIT_ARM")]
     pub const TENSOR_ARM: Self = Self(512);
     /// `VK_SPIRV_RESOURCE_TYPE_ALL_EXT` specifies that all resource declarations are included.
@@ -22048,7 +22077,7 @@ impl SwapchainCreateFlagBitsKHR {
     #[doc(alias = "VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR")]
     pub const PRESENT_WAIT_2: Self = Self(128);
     /// `VK_SWAPCHAIN_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT` specifies that an image
-    /// can be used with multisampled rendering as a single-sampled render pass attachment
+    /// can be used with multisampled rendering as a single-sampled render pass attachment.
     #[doc(alias = "VK_SWAPCHAIN_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT")]
     pub const MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_EXT: Self = Self(256);
     /// `VK_SWAPCHAIN_CREATE_PRESENT_TIMING_BIT_EXT` specifies that features supported by the
@@ -22908,13 +22937,14 @@ impl VideoChromaSubsamplingFlagBitsKHR {
     /// `VK_VIDEO_CHROMA_SUBSAMPLING_MONOCHROME_BIT_KHR` specifies that the format is monochrome.
     #[doc(alias = "VK_VIDEO_CHROMA_SUBSAMPLING_MONOCHROME_BIT_KHR")]
     pub const MONOCHROME: Self = Self(1);
-    /// `VK_VIDEO_CHROMA_SUBSAMPLING_420_BIT_KHR` specified that the format is 4:2:0 chroma
+    /// `VK_VIDEO_CHROMA_SUBSAMPLING_420_BIT_KHR` specifies that the format is 4:2:0 chroma
     /// subsampled, i.e. the two chroma components are sampled horizontally and vertically at half
     /// the sample rate of the luma component.
     #[doc(alias = "VK_VIDEO_CHROMA_SUBSAMPLING_420_BIT_KHR")]
     pub const _420: Self = Self(2);
     /// `VK_VIDEO_CHROMA_SUBSAMPLING_422_BIT_KHR` - the format is 4:2:2 chroma subsampled, i.e. the
-    /// two chroma components are sampled horizontally at half the sample rate of luma component.
+    /// two chroma components are sampled horizontally at half the sample rate of the luma
+    /// component.
     #[doc(alias = "VK_VIDEO_CHROMA_SUBSAMPLING_422_BIT_KHR")]
     pub const _422: Self = Self(4);
     /// `VK_VIDEO_CHROMA_SUBSAMPLING_444_BIT_KHR` - the format is 4:4:4 chroma sampled, i.e. all
@@ -24430,7 +24460,7 @@ impl VideoEncodeContentFlagBitsKHR {
     /// used to encode desktop content.
     #[doc(alias = "VK_VIDEO_ENCODE_CONTENT_DESKTOP_BIT_KHR")]
     pub const DESKTOP: Self = Self(2);
-    /// `VK_VIDEO_ENCODE_CONTENT_RENDERED_BIT_KHR` specified that video encoding is intended to be
+    /// `VK_VIDEO_ENCODE_CONTENT_RENDERED_BIT_KHR` specifies that video encoding is intended to be
     /// used to encode rendered (e.g. game) content.
     #[doc(alias = "VK_VIDEO_ENCODE_CONTENT_RENDERED_BIT_KHR")]
     pub const RENDERED: Self = Self(4);
@@ -25844,7 +25874,7 @@ impl VideoEncodeH265StdFlagBitsKHR {
     #[doc(alias = "VK_VIDEO_ENCODE_H265_STD_SCALING_LIST_DATA_PRESENT_FLAG_SET_BIT_KHR")]
     pub const SCALING_LIST_DATA_PRESENT_FLAG_SET: Self = Self(4);
     /// `VK_VIDEO_ENCODE_H265_STD_PCM_ENABLED_FLAG_SET_BIT_KHR` specifies whether the implementation
-    /// supports using the application-provided value for `StdVideoH265SpsFlags`::`pcm_enable_flag`
+    /// supports using the application-provided value for `StdVideoH265SpsFlags`::`pcm_enabled_flag`
     /// in the SPS when that value is `1`.
     #[doc(alias = "VK_VIDEO_ENCODE_H265_STD_PCM_ENABLED_FLAG_SET_BIT_KHR")]
     pub const PCM_ENABLED_FLAG_SET: Self = Self(8);
@@ -26740,9 +26770,9 @@ impl VideoEncodeRgbModelConversionFlagBitsVALVE {
     #[doc(alias = "VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_RGB_IDENTITY_BIT_VALVE")]
     pub const RGB_IDENTITY: Self = Self(1);
     /// `VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_YCBCR_IDENTITY_BIT_VALVE` specifies the color
-    /// components are not modified by the color model conversion are assumed to be treated as
+    /// components are not modified by the color model conversion and are assumed to be treated as
     /// though in Y′C<sub>B</sub>C<sub>R</sub> form; video encode R′G′B′ range compression and video
-    /// encode R′G′B′ chroma subsampling is also ignored.
+    /// encode R′G′B′ chroma subsampling are also ignored.
     #[doc(alias = "VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_YCBCR_IDENTITY_BIT_VALVE")]
     pub const YCBCR_IDENTITY: Self = Self(2);
     /// `VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_YCBCR_709_BIT_VALVE` specifies the color components
@@ -28005,7 +28035,7 @@ impl AccessFlags {
     #[doc(alias = "VK_ACCESS_FRAGMENT_SHADING_RATE_ATTACHMENT_READ_BIT_KHR")]
     pub const FRAGMENT_SHADING_RATE_ATTACHMENT_READ_KHR: Self = Self(8388608);
     /// `VK_ACCESS_FRAGMENT_DENSITY_MAP_READ_BIT_EXT` specifies read access to a fragment density
-    /// map attachment during dynamic fragment density map operations Such access occurs in the
+    /// map attachment during dynamic fragment density map operations. Such access occurs in the
     /// [`VK_PIPELINE_STAGE_FRAGMENT_DENSITY_PROCESS_BIT_EXT`](PipelineStageFlagBits::FRAGMENT_DENSITY_PROCESS_EXT)
     /// pipeline stage.
     #[doc(alias = "VK_ACCESS_FRAGMENT_DENSITY_MAP_READ_BIT_EXT")]
@@ -28526,7 +28556,7 @@ impl AccessFlags2 {
     /// decompression commands
     /// [`vkCmdDecompressMemoryEXT`](crate::Device::cmd_decompress_memory_ext) and
     /// [`vkCmdDecompressMemoryIndirectCountEXT`](crate::Device::cmd_decompress_memory_indirect_count_ext).
-    /// Such access occurs in
+    /// Such access occurs in the
     /// [`VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT`](PipelineStageFlagBits2::MEMORY_DECOMPRESSION_EXT)
     /// pipeline stage.
     #[doc(alias = "VK_ACCESS_2_MEMORY_DECOMPRESSION_READ_BIT_EXT")]
@@ -28535,7 +28565,7 @@ impl AccessFlags2 {
     /// decompression commands
     /// [`vkCmdDecompressMemoryEXT`](crate::Device::cmd_decompress_memory_ext) and
     /// [`vkCmdDecompressMemoryIndirectCountEXT`](crate::Device::cmd_decompress_memory_indirect_count_ext).
-    /// Such access occurs in
+    /// Such access occurs in the
     /// [`VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT`](PipelineStageFlagBits2::MEMORY_DECOMPRESSION_EXT)
     /// pipeline stage.
     #[doc(alias = "VK_ACCESS_2_MEMORY_DECOMPRESSION_WRITE_BIT_EXT")]
@@ -29153,7 +29183,7 @@ impl AddressCommandFlagsKHR {
     #[doc(alias = "VK_ADDRESS_COMMAND_STORAGE_BUFFER_USAGE_BIT_KHR")]
     pub const STORAGE_BUFFER_USAGE: Self = Self(4);
     /// `VK_ADDRESS_COMMAND_UNKNOWN_STORAGE_BUFFER_USAGE_BIT_KHR` specifies that whether buffers
-    /// containing an any part of an address range were created with
+    /// containing any part of an address range were created with
     /// [`VK_BUFFER_USAGE_STORAGE_BUFFER_BIT`](BufferUsageFlagBits::STORAGE_BUFFER) usage or not is
     /// unknown.
     #[doc(alias = "VK_ADDRESS_COMMAND_UNKNOWN_STORAGE_BUFFER_USAGE_BIT_KHR")]
@@ -29165,7 +29195,7 @@ impl AddressCommandFlagsKHR {
     #[doc(alias = "VK_ADDRESS_COMMAND_TRANSFORM_FEEDBACK_BUFFER_USAGE_BIT_KHR")]
     pub const TRANSFORM_FEEDBACK_BUFFER_USAGE: Self = Self(16);
     /// `VK_ADDRESS_COMMAND_UNKNOWN_TRANSFORM_FEEDBACK_BUFFER_USAGE_BIT_KHR` specifies that whether
-    /// buffers containing an any part of an address range were created with
+    /// buffers containing any part of an address range were created with
     /// [`VK_BUFFER_USAGE_TRANSFORM_FEEDBACK_BUFFER_BIT_EXT`](BufferUsageFlagBits::TRANSFORM_FEEDBACK_BUFFER_EXT)
     /// usage or not is unknown.
     #[doc(alias = "VK_ADDRESS_COMMAND_UNKNOWN_TRANSFORM_FEEDBACK_BUFFER_USAGE_BIT_KHR")]
@@ -30079,15 +30109,15 @@ impl BufferUsageFlags {
     pub const RESOURCE_DESCRIPTOR_BUFFER_EXT: Self = Self(4194304);
     /// `VK_BUFFER_USAGE_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT` specifies that when building a
     /// [`VkMicromapEXT`](MicromapEXT), the buffer can be used as a read-only micromap build input,
-    /// which includes the `data` and `triangleArray` parameters
+    /// which includes the `data` and `triangleArray` parameters.
     #[doc(alias = "VK_BUFFER_USAGE_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT")]
     pub const MICROMAP_BUILD_INPUT_READ_ONLY_EXT: Self = Self(8388608);
     /// `VK_BUFFER_USAGE_MICROMAP_STORAGE_BIT_EXT` specifies that the buffer can be used to create
     /// [`VkMicromapEXT`](MicromapEXT) objects.
     #[doc(alias = "VK_BUFFER_USAGE_MICROMAP_STORAGE_BIT_EXT")]
     pub const MICROMAP_STORAGE_EXT: Self = Self(16777216);
-    /// `VK_BUFFER_USAGE_EXECUTION_GRAPH_SCRATCH_BIT_AMDX` specifies that the buffer can be used for
-    /// as scratch memory for execution graph dispatch.
+    /// `VK_BUFFER_USAGE_EXECUTION_GRAPH_SCRATCH_BIT_AMDX` specifies that the buffer can be used as
+    /// scratch memory for execution graph dispatch.
     #[doc(alias = "VK_BUFFER_USAGE_EXECUTION_GRAPH_SCRATCH_BIT_AMDX")]
     #[cfg(feature = "beta")]
     pub const EXECUTION_GRAPH_SCRATCH_AMDX: Self = Self(33554432);
@@ -30408,7 +30438,7 @@ impl BufferUsageFlags2 {
     pub const RESOURCE_DESCRIPTOR_BUFFER_EXT: Self = Self(4194304);
     /// `VK_BUFFER_USAGE_2_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT` specifies that the buffer can be
     /// used as a read-only [`VkMicromapEXT`](MicromapEXT) build input, which includes the `data`
-    /// and `triangleArray` parameters
+    /// and `triangleArray` parameters.
     #[doc(alias = "VK_BUFFER_USAGE_2_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT")]
     pub const MICROMAP_BUILD_INPUT_READ_ONLY_EXT: Self = Self(8388608);
     /// `VK_BUFFER_USAGE_2_MICROMAP_STORAGE_BIT_EXT` specifies that the buffer can be used to create
@@ -30416,7 +30446,7 @@ impl BufferUsageFlags2 {
     #[doc(alias = "VK_BUFFER_USAGE_2_MICROMAP_STORAGE_BIT_EXT")]
     pub const MICROMAP_STORAGE_EXT: Self = Self(16777216);
     /// `VK_BUFFER_USAGE_2_EXECUTION_GRAPH_SCRATCH_BIT_AMDX` specifies that the buffer can be used
-    /// for as scratch memory for execution graph dispatch.
+    /// as scratch memory for execution graph dispatch.
     #[doc(alias = "VK_BUFFER_USAGE_2_EXECUTION_GRAPH_SCRATCH_BIT_AMDX")]
     #[cfg(feature = "beta")]
     pub const EXECUTION_GRAPH_SCRATCH_AMDX: Self = Self(33554432);
@@ -33229,13 +33259,13 @@ impl CullModeFlags {
     pub const fn union(self, other: Self) -> Self {
         Self(self.0 | other.0)
     }
-    /// `VK_CULL_MODE_NONE` specifies that no triangles are discarded
+    /// `VK_CULL_MODE_NONE` specifies that no triangles are discarded.
     #[doc(alias = "VK_CULL_MODE_NONE")]
     pub const NONE: Self = Self(0);
-    /// `VK_CULL_MODE_FRONT_BIT` specifies that front-facing triangles are discarded
+    /// `VK_CULL_MODE_FRONT_BIT` specifies that front-facing triangles are discarded.
     #[doc(alias = "VK_CULL_MODE_FRONT_BIT")]
     pub const FRONT: Self = Self(1);
-    /// `VK_CULL_MODE_BACK_BIT` specifies that back-facing triangles are discarded
+    /// `VK_CULL_MODE_BACK_BIT` specifies that back-facing triangles are discarded.
     #[doc(alias = "VK_CULL_MODE_BACK_BIT")]
     pub const BACK: Self = Self(2);
     /// `VK_CULL_MODE_FRONT_AND_BACK` specifies that all triangles are discarded.
@@ -34491,7 +34521,7 @@ impl DebugReportFlagsEXT {
     #[doc(alias = "VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT")]
     pub const PERFORMANCE_WARNING: Self = Self(4);
     /// `VK_DEBUG_REPORT_ERROR_BIT_EXT` specifies that the application has violated a valid usage
-    /// condition of the specification.
+    /// condition of the Specification.
     #[doc(alias = "VK_DEBUG_REPORT_ERROR_BIT_EXT")]
     pub const ERROR: Self = Self(8);
     /// `VK_DEBUG_REPORT_DEBUG_BIT_EXT` specifies diagnostic information from the implementation and
@@ -34658,7 +34688,7 @@ impl DebugUtilsMessageSeverityFlagsEXT {
     #[doc(alias = "VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT")]
     pub const WARNING: Self = Self(256);
     /// `VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT` specifies that the application has violated
-    /// a valid usage condition of the specification.
+    /// a valid usage condition of the Specification.
     #[doc(alias = "VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT")]
     pub const ERROR: Self = Self(4096);
     /// The values of this type that have a constant, each with the name of its constant,
@@ -35649,7 +35679,7 @@ impl DescriptorPoolCreateFlags {
     /// `VK_DESCRIPTOR_POOL_CREATE_HOST_ONLY_BIT_EXT` specifies that this descriptor pool and the
     /// descriptor sets allocated from it reside entirely in host memory and cannot be bound.
     /// Similar to descriptor sets allocated without this flag, applications can copy-from and
-    /// copy-to descriptors sets allocated from this descriptor pool. Descriptor sets allocated from
+    /// copy-to descriptor sets allocated from this descriptor pool. Descriptor sets allocated from
     /// this pool are partially exempt from the external synchronization requirement in
     /// [`vkUpdateDescriptorSetWithTemplateKHR`](crate::Device::update_descriptor_set_with_template_khr)
     /// and [`vkUpdateDescriptorSets`](crate::Device::update_descriptor_sets). Descriptor sets and
@@ -36761,7 +36791,7 @@ impl DeviceFaultFlagsKHR {
     pub const FLAG_VENDOR: Self = Self(8);
     /// `VK_DEVICE_FAULT_FLAG_WATCHDOG_TIMEOUT_KHR` specifies that the fault was the result of a GPU
     /// timeout. Further information may be made available using other platform specific extensions
-    /// via the pNext chain of the [`VkDeviceFaultInfoKHR`](DeviceFaultInfoKHR) structure.
+    /// via the `pNext` chain of the [`VkDeviceFaultInfoKHR`](DeviceFaultInfoKHR) structure.
     #[doc(alias = "VK_DEVICE_FAULT_FLAG_WATCHDOG_TIMEOUT_KHR")]
     pub const FLAG_WATCHDOG_TIMEOUT: Self = Self(16);
     /// `VK_DEVICE_FAULT_FLAG_OVERFLOW_KHR` specifies that prior faults have occurred, but
@@ -39464,7 +39494,7 @@ impl core::ops::Not for ExternalMemoryHandleTypeFlagsNV {
     }
 }
 
-/// Bitmask of VkExternalSemaphoreFeatureFlagBitsKHR.
+/// Bitmask of VkExternalSemaphoreFeatureFlagBits.
 ///
 /// C bitmask type
 /// [`VkExternalSemaphoreFeatureFlags`](https://docs.vulkan.org/refpages/latest/refpages/source/VkExternalSemaphoreFeatureFlags.html).
@@ -39704,6 +39734,11 @@ impl ExternalSemaphoreHandleTypeFlags {
     /// Fuchsia uses only the ZX_EVENT_SIGNALED bit when signaling or waiting.
     #[doc(alias = "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_ZIRCON_EVENT_BIT_FUCHSIA")]
     pub const ZIRCON_EVENT_FUCHSIA: Self = Self(128);
+    /// `VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT` specifies a file descriptor handle
+    /// to a Linux DRM synchronization object (syncobj). This type must be used with timeline
+    /// semaphores and Vulkan timeline semaphore values corresponding to syncobj points.
+    #[doc(alias = "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT")]
+    pub const DRM_SYNCOBJ_EXT: Self = Self(256);
     /// `VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD_BIT_KHR` is an alias of
     /// [`VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD_BIT`](Self::OPAQUE_FD).
     #[doc(alias = "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD_BIT_KHR")]
@@ -39738,6 +39773,7 @@ impl ExternalSemaphoreHandleTypeFlags {
             (Self(8), "D3D12_FENCE"),
             (Self(16), "SYNC_FD"),
             (Self(128), "ZIRCON_EVENT_FUCHSIA"),
+            (Self(256), "DRM_SYNCOBJ_EXT"),
         ]
     }
     const fn aliases() -> &'static [(Self, &'static str)] {
@@ -40181,7 +40217,7 @@ impl FormatFeatureFlags {
     /// image.
     #[doc(alias = "VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT")]
     pub const STORAGE_IMAGE: Self = Self(2);
-    /// `VK_FORMAT_FEATURE_STORAGE_IMAGE_ATOMIC_BIT` specifies that an image view can be used as
+    /// `VK_FORMAT_FEATURE_STORAGE_IMAGE_ATOMIC_BIT` specifies that an image view can be used as a
     /// storage image that supports atomic operations.
     #[doc(alias = "VK_FORMAT_FEATURE_STORAGE_IMAGE_ATOMIC_BIT")]
     pub const STORAGE_IMAGE_ATOMIC: Self = Self(4);
@@ -40272,8 +40308,8 @@ impl FormatFeatureFlags {
     /// not 0.
     #[doc(alias = "VK_FORMAT_FEATURE_TRANSFER_DST_BIT")]
     pub const TRANSFER_DST: Self = Self(32768);
-    /// `VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_MINMAX_BIT` specifies `VkImage` can be used as a
-    /// sampled image with a min or max [`VkSamplerReductionMode`](SamplerReductionMode). This bit
+    /// `VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_MINMAX_BIT` specifies that `VkImage` can be used as
+    /// a sampled image with a min or max [`VkSamplerReductionMode`](SamplerReductionMode). This bit
     /// must only be exposed for formats that also support the
     /// [`VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT`](FormatFeatureFlagBits::SAMPLED_IMAGE).
     #[doc(alias = "VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_MINMAX_BIT")]
@@ -40642,7 +40678,7 @@ impl FormatFeatureFlags2 {
     /// storage image.
     #[doc(alias = "VK_FORMAT_FEATURE_2_STORAGE_IMAGE_BIT")]
     pub const STORAGE_IMAGE: Self = Self(2);
-    /// `VK_FORMAT_FEATURE_2_STORAGE_IMAGE_ATOMIC_BIT` specifies that an image view can be used as
+    /// `VK_FORMAT_FEATURE_2_STORAGE_IMAGE_ATOMIC_BIT` specifies that an image view can be used as a
     /// storage image that supports atomic operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_STORAGE_IMAGE_ATOMIC_BIT")]
     pub const STORAGE_IMAGE_ATOMIC: Self = Self(4);
@@ -40729,9 +40765,9 @@ impl FormatFeatureFlags2 {
     /// image for copy commands and clear commands.
     #[doc(alias = "VK_FORMAT_FEATURE_2_TRANSFER_DST_BIT")]
     pub const TRANSFER_DST: Self = Self(32768);
-    /// `VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_MINMAX_BIT` specifies `VkImage` can be used as a
-    /// sampled image with a min or max [`VkSamplerReductionMode`](SamplerReductionMode). This bit
-    /// must only be exposed for formats that also support the
+    /// `VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_MINMAX_BIT` specifies that `VkImage` can be used
+    /// as a sampled image with a min or max [`VkSamplerReductionMode`](SamplerReductionMode). This
+    /// bit must only be exposed for formats that also support the
     /// [`VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_BIT`](FormatFeatureFlagBits2::SAMPLED_IMAGE).
     #[doc(alias = "VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_MINMAX_BIT")]
     pub const SAMPLED_IMAGE_FILTER_MINMAX: Self = Self(65536);
@@ -40870,16 +40906,16 @@ impl FormatFeatureFlags2 {
     #[doc(alias = "VK_FORMAT_FEATURE_2_TENSOR_SHADER_BIT_ARM")]
     pub const TENSOR_SHADER_ARM: Self = Self(549755813888);
     /// `VK_FORMAT_FEATURE_2_OPTICAL_FLOW_IMAGE_BIT_NV` specifies that an image view with this
-    /// format can be used as an input or reference to optical flow operations
+    /// format can be used as an input or reference to optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_OPTICAL_FLOW_IMAGE_BIT_NV")]
     pub const OPTICAL_FLOW_IMAGE_NV: Self = Self(1099511627776);
     /// `VK_FORMAT_FEATURE_2_OPTICAL_FLOW_VECTOR_BIT_NV` specifies that an image view with this
     /// format can be used as a flow vector map (either as hint, output or global flow) for optical
-    /// flow operations
+    /// flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_OPTICAL_FLOW_VECTOR_BIT_NV")]
     pub const OPTICAL_FLOW_VECTOR_NV: Self = Self(2199023255552);
     /// `VK_FORMAT_FEATURE_2_OPTICAL_FLOW_COST_BIT_NV` specifies that an image view with this format
-    /// can be used as an output cost map for optical flow operations
+    /// can be used as an output cost map for optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_OPTICAL_FLOW_COST_BIT_NV")]
     pub const OPTICAL_FLOW_COST_NV: Self = Self(4398046511104);
     /// `VK_FORMAT_FEATURE_2_TENSOR_IMAGE_ALIASING_BIT_ARM` specifies that a tensor can be aliased
@@ -40888,7 +40924,8 @@ impl FormatFeatureFlags2 {
     pub const TENSOR_IMAGE_ALIASING_ARM: Self = Self(8796093022208);
     /// `VK_FORMAT_FEATURE_2_BLOCK_MATCHING_SXD_BIT_QCOM` specifies that image views created with
     /// this format can be used in `OpImageBlockMatchSSDQCOM` and `OpImageBlockMatchSADQCOM` block
-    /// matching operations. Implementations must set this flag for all formats which it sets the
+    /// matching operations. Implementations must set this flag for all formats for which it sets
+    /// the
     /// [`VK_FORMAT_FEATURE_2_BLOCK_MATCHING_BIT_QCOM`](FormatFeatureFlagBits2::BLOCK_MATCHING_QCOM)
     /// flag.
     #[doc(alias = "VK_FORMAT_FEATURE_2_BLOCK_MATCHING_SXD_BIT_QCOM")]
@@ -40897,7 +40934,7 @@ impl FormatFeatureFlags2 {
     /// supports the behavior required by
     /// [`VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_LINEAR_BIT`](FormatFeatureFlagBits2::SAMPLED_IMAGE_FILTER_LINEAR)
     /// but only for [`VkImageType`](ImageType) [`VK_IMAGE_TYPE_2D`](ImageType::_2D) and
-    /// [`VK_IMAGE_TYPE_1D`](ImageType::_1D)
+    /// [`VK_IMAGE_TYPE_1D`](ImageType::_1D).
     #[doc(alias = "VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_FILTER_LINEAR_2D_BIT_IMG")]
     pub const SAMPLED_IMAGE_FILTER_LINEAR_2D_IMG: Self = Self(35184372088832);
     /// `VK_FORMAT_FEATURE_2_HOST_IMAGE_TRANSFER_BIT` specifies that an image can be created with
@@ -40965,20 +41002,20 @@ impl FormatFeatureFlags2 {
     #[doc(alias = "VK_FORMAT_FEATURE_2_STENCIL_COPY_ON_TRANSFER_QUEUE_BIT_KHR")]
     pub const STENCIL_COPY_ON_TRANSFER_QUEUE_KHR: Self = Self(36028797018963968);
     /// `VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_IMAGE_BIT_ARM` specifies that an image view
-    /// with this format can be used as an input or reference to optical flow operations
+    /// with this format can be used as an input or reference to optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_IMAGE_BIT_ARM")]
     pub const DATA_GRAPH_OPTICAL_FLOW_IMAGE_ARM: Self = Self(72057594037927936);
     /// `VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_VECTOR_BIT_ARM` specifies that an image view
     /// with this format can be used as a flow vector map (either as hint, output or global flow)
-    /// for optical flow operations
+    /// for optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_VECTOR_BIT_ARM")]
     pub const DATA_GRAPH_OPTICAL_FLOW_VECTOR_ARM: Self = Self(144115188075855872);
     /// `VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_COST_BIT_ARM` specifies that an image view with
-    /// this format can be used as an output cost map for optical flow operations
+    /// this format can be used as an output cost map for optical flow operations.
     #[doc(alias = "VK_FORMAT_FEATURE_2_DATA_GRAPH_OPTICAL_FLOW_COST_BIT_ARM")]
     pub const DATA_GRAPH_OPTICAL_FLOW_COST_ARM: Self = Self(288230376151711744);
     /// `VK_FORMAT_FEATURE_2_COPY_IMAGE_INDIRECT_DST_BIT_KHR` specifies that a [`VkImage`](Image)
-    /// can be used as destination for indirect copies.
+    /// can be used as a destination for indirect copies.
     #[doc(alias = "VK_FORMAT_FEATURE_2_COPY_IMAGE_INDIRECT_DST_BIT_KHR")]
     pub const COPY_IMAGE_INDIRECT_DST_KHR: Self = Self(576460752303423488);
     /// `VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_BIT_KHR` is an alias of
@@ -42763,7 +42800,7 @@ impl HostImageCopyFlags {
     /// in host memory is swizzled in exactly the same way as the image data on the device. Using
     /// this flag indicates that the implementations may use a simple memory copy to transfer the
     /// data between the host memory and the device memory. The format of the swizzled data in host
-    /// memory is platform dependent and is not defined in this specification.
+    /// memory is platform dependent and is not defined in the Specification.
     ///
     /// The C header also calls this value `VK_HOST_IMAGE_COPY_MEMCPY`, which is a legacy alias of
     /// `VK_HOST_IMAGE_COPY_MEMCPY_BIT`.
@@ -43936,15 +43973,15 @@ impl ImageCreateFlags {
     /// which may be more optimal when written as an attachment by a render pass that has a fragment
     /// density map attachment. Accessing a subsampled image has additional considerations:
     ///
-    /// - Image data read as an image sampler will have undefined values if the sampler was not
-    ///   created with `flags` containing
+    /// - Image data read as an image sampler will be poison if the sampler was not created with
+    ///   `flags` containing
     ///   [`VK_SAMPLER_CREATE_SUBSAMPLED_BIT_EXT`](SamplerCreateFlagBits::SUBSAMPLED_EXT) or was not
     ///   sampled through a combined embedded sampler and image mapping if using descriptor heaps,
     ///   or the use of a combined image sampler with an immutable sampler in
     ///   `VkDescriptorSetLayoutBinding`.
-    /// - Image data read with an input attachment will have undefined values if the contents were
-    ///   not written as an attachment in an earlier subpass of the same render pass.
-    /// - Image data read as an image sampler in the fragment shader will be additionally be read by
+    /// - Image data read with an input attachment will be poison if the contents were not written
+    ///   as an attachment in an earlier subpass of the same render pass.
+    /// - Image data read as an image sampler in the fragment shader will additionally be read by
     ///   the device during
     ///   [`VK_PIPELINE_STAGE_VERTEX_SHADER_BIT`](PipelineStageFlagBits::VERTEX_SHADER) if
     ///   `VkPhysicalDeviceFragmentDensityMap2PropertiesEXT`::`subsampledCoarseReconstructionEarlyAccess`
@@ -43952,9 +43989,9 @@ impl ImageCreateFlags {
     ///   [`VK_SAMPLER_CREATE_SUBSAMPLED_COARSE_RECONSTRUCTION_BIT_EXT`](SamplerCreateFlagBits::SUBSAMPLED_COARSE_RECONSTRUCTION_EXT).
     /// - Image data read with load operations are resampled to the fragment density of the render
     ///   pass if `VkPhysicalDeviceFragmentDensityMap2PropertiesEXT`::`subsampledLoads` is
-    ///   [`VK_TRUE`](TRUE). Otherwise, values of image data are undefined.
-    /// - Image contents outside of the render area take on undefined values if the image is stored
-    ///   as a render pass attachment.
+    ///   [`VK_TRUE`](TRUE). Otherwise, values of image data are poison.
+    /// - Image contents outside of the render area become poison if the image is stored as a render
+    ///   pass attachment.
     #[doc(alias = "VK_IMAGE_CREATE_SUBSAMPLED_BIT_EXT")]
     pub const SUBSAMPLED_EXT: Self = Self(16384);
     /// `VK_IMAGE_CREATE_FRAGMENT_DENSITY_MAP_OFFSET_BIT_EXT` specifies that an image can be used in
@@ -43978,7 +44015,7 @@ impl ImageCreateFlags {
     #[doc(alias = "VK_IMAGE_CREATE_2D_VIEW_COMPATIBLE_BIT_EXT")]
     pub const _2D_VIEW_COMPATIBLE_EXT: Self = Self(131072);
     /// `VK_IMAGE_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT` specifies that an image can
-    /// be used with multisampled rendering as a single-sampled render pass attachment
+    /// be used with multisampled rendering as a single-sampled render pass attachment.
     #[doc(alias = "VK_IMAGE_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT")]
     pub const MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_EXT: Self = Self(262144);
     /// `VK_IMAGE_CREATE_VIDEO_PROFILE_INDEPENDENT_BIT_KHR` specifies that the image can be used in
@@ -44024,8 +44061,8 @@ impl ImageCreateFlags {
     /// [`VK_IMAGE_VIEW_TYPE_2D_ARRAY`](ImageViewType::_2D_ARRAY), the descriptor is accessed as-if
     /// the view was created with [`VK_IMAGE_VIEW_TYPE_1D`](ImageViewType::_1D) or
     /// [`VK_IMAGE_VIEW_TYPE_2D`](ImageViewType::_2D) respectively. Cube map view aliasing is not
-    /// included by this flag bit. Also, image views created with a multi-planar format can not
-    /// alias like this.
+    /// included by this flag bit. Also, image views created with a multi-planar format cannot alias
+    /// like this.
     #[doc(alias = "VK_IMAGE_CREATE_ALIAS_SINGLE_LAYER_DESCRIPTOR_BIT_KHR")]
     pub const ALIAS_SINGLE_LAYER_DESCRIPTOR_KHR: Self = Self(4194304);
     /// `VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT_KHR` is an alias of
@@ -44309,14 +44346,14 @@ impl ImageCreateFlags2KHR {
     /// which may be more optimal when written as an attachment by a render pass that has a fragment
     /// density map attachment. Accessing a subsampled image has additional considerations:
     ///
-    /// - Image data read as an image sampler will have undefined values if the sampler was not
-    ///   created with `flags` containing
+    /// - Image data read as an image sampler will be poison if the sampler was not created with
+    ///   `flags` containing
     ///   [`VK_SAMPLER_CREATE_SUBSAMPLED_BIT_EXT`](SamplerCreateFlagBits::SUBSAMPLED_EXT) or was not
     ///   sampled through the use of a combined image sampler with an immutable sampler in
     ///   `VkDescriptorSetLayoutBinding`.
-    /// - Image data read with an input attachment will have undefined values if the contents were
-    ///   not written as an attachment in an earlier subpass of the same render pass.
-    /// - Image data read as an image sampler in the fragment shader will be additionally be read by
+    /// - Image data read with an input attachment will be poison if the contents were not written
+    ///   as an attachment in an earlier subpass of the same render pass.
+    /// - Image data read as an image sampler in the fragment shader will additionally be read by
     ///   the device during
     ///   [`VK_PIPELINE_STAGE_VERTEX_SHADER_BIT`](PipelineStageFlagBits::VERTEX_SHADER) if
     ///   `VkPhysicalDeviceFragmentDensityMap2PropertiesEXT`::`subsampledCoarseReconstructionEarlyAccess`
@@ -44324,9 +44361,9 @@ impl ImageCreateFlags2KHR {
     ///   [`VK_SAMPLER_CREATE_SUBSAMPLED_COARSE_RECONSTRUCTION_BIT_EXT`](SamplerCreateFlagBits::SUBSAMPLED_COARSE_RECONSTRUCTION_EXT).
     /// - Image data read with load operations are resampled to the fragment density of the render
     ///   pass if `VkPhysicalDeviceFragmentDensityMap2PropertiesEXT`::`subsampledLoads` is
-    ///   [`VK_TRUE`](TRUE). Otherwise, values of image data are undefined.
-    /// - Image contents outside of the render area take on undefined values if the image is stored
-    ///   as a render pass attachment.
+    ///   [`VK_TRUE`](TRUE). Otherwise, values of image data are poison.
+    /// - Image contents outside of the render area become poison if the image is stored as a render
+    ///   pass attachment.
     #[doc(alias = "VK_IMAGE_CREATE_2_SUBSAMPLED_BIT_EXT")]
     pub const SUBSAMPLED_EXT: Self = Self(16384);
     /// `VK_IMAGE_CREATE_2_FRAGMENT_DENSITY_MAP_OFFSET_BIT_EXT` specifies that an image can be used
@@ -44348,7 +44385,7 @@ impl ImageCreateFlags2KHR {
     #[doc(alias = "VK_IMAGE_CREATE_2_2D_VIEW_COMPATIBLE_BIT_EXT")]
     pub const _2D_VIEW_COMPATIBLE_EXT: Self = Self(131072);
     /// `VK_IMAGE_CREATE_2_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT` specifies that an image
-    /// can be used with multisampled rendering as a single-sampled framebuffer attachment
+    /// can be used with multisampled rendering as a single-sampled framebuffer attachment.
     #[doc(alias = "VK_IMAGE_CREATE_2_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT")]
     pub const MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_EXT: Self = Self(262144);
     /// `VK_IMAGE_CREATE_2_VIDEO_PROFILE_INDEPENDENT_BIT_KHR` specifies that the image can be used
@@ -44866,7 +44903,7 @@ impl ImageUsageFlags {
     #[doc(alias = "VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT")]
     pub const TRANSIENT_ATTACHMENT: Self = Self(64);
     /// `VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT` specifies that the image can be used to create a
-    /// `VkImageView` suitable for occupying `VkDescriptorSet` slot of type
+    /// `VkImageView` suitable for occupying a `VkDescriptorSet` slot of type
     /// [`VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT`](DescriptorType::INPUT_ATTACHMENT); be read from a
     /// shader as an input attachment; and be used as an input attachment in a framebuffer.
     #[doc(alias = "VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT")]
@@ -45149,7 +45186,7 @@ impl ImageUsageFlags2KHR {
     #[doc(alias = "VK_IMAGE_USAGE_2_TRANSIENT_ATTACHMENT_BIT_KHR")]
     pub const TRANSIENT_ATTACHMENT: Self = Self(64);
     /// `VK_IMAGE_USAGE_2_INPUT_ATTACHMENT_BIT_KHR` specifies that the image can be used to create a
-    /// `VkImageView` suitable for occupying `VkDescriptorSet` slot of type
+    /// `VkImageView` suitable for occupying a `VkDescriptorSet` slot of type
     /// [`VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT`](DescriptorType::INPUT_ATTACHMENT); be read from a
     /// shader as an input attachment; and be used as an input attachment in a framebuffer.
     #[doc(alias = "VK_IMAGE_USAGE_2_INPUT_ATTACHMENT_BIT_KHR")]
@@ -45383,14 +45420,14 @@ impl ImageViewCreateFlags {
         Self(self.0 | other.0)
     }
     /// `VK_IMAGE_VIEW_CREATE_FRAGMENT_DENSITY_MAP_DYNAMIC_BIT_EXT` specifies that the fragment
-    /// density map will be read by device during
-    /// [`VK_PIPELINE_STAGE_FRAGMENT_DENSITY_PROCESS_BIT_EXT`](PipelineStageFlagBits::FRAGMENT_DENSITY_PROCESS_EXT)
+    /// density map will be read by the device during
+    /// [`VK_PIPELINE_STAGE_FRAGMENT_DENSITY_PROCESS_BIT_EXT`](PipelineStageFlagBits::FRAGMENT_DENSITY_PROCESS_EXT).
     #[doc(alias = "VK_IMAGE_VIEW_CREATE_FRAGMENT_DENSITY_MAP_DYNAMIC_BIT_EXT")]
     pub const FRAGMENT_DENSITY_MAP_DYNAMIC_EXT: Self = Self(1);
     /// `VK_IMAGE_VIEW_CREATE_FRAGMENT_DENSITY_MAP_DEFERRED_BIT_EXT` specifies that the fragment
     /// density map will be read by the host during
     /// [`vkEndCommandBuffer`](crate::Device::end_command_buffer) for the primary command buffer
-    /// that the render pass is recorded into
+    /// that the render pass is recorded into.
     #[doc(alias = "VK_IMAGE_VIEW_CREATE_FRAGMENT_DENSITY_MAP_DEFERRED_BIT_EXT")]
     pub const FRAGMENT_DENSITY_MAP_DEFERRED_EXT: Self = Self(2);
     /// `VK_IMAGE_VIEW_CREATE_DESCRIPTOR_BUFFER_CAPTURE_REPLAY_BIT_EXT` specifies that the image
@@ -46442,7 +46479,7 @@ impl MemoryAllocateFlags {
     #[doc(alias = "VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_CAPTURE_REPLAY_BIT")]
     pub const DEVICE_ADDRESS_CAPTURE_REPLAY: Self = Self(4);
     /// `VK_MEMORY_ALLOCATE_ZERO_INITIALIZE_BIT_EXT` specifies that the memory will be zeroed
-    /// automatically by the implementation before application is able to access it.
+    /// automatically by the implementation before the application is able to access it.
     #[doc(alias = "VK_MEMORY_ALLOCATE_ZERO_INITIALIZE_BIT_EXT")]
     pub const ZERO_INITIALIZE_EXT: Self = Self(8);
     /// `VK_MEMORY_ALLOCATE_DEVICE_MASK_BIT_KHR` is an alias of
@@ -47250,8 +47287,8 @@ impl MemoryUnmapFlags {
     pub const fn union(self, other: Self) -> Self {
         Self(self.0 | other.0)
     }
-    /// `VK_MEMORY_UNMAP_RESERVE_BIT_EXT` requests that virtual address range currently occupied by
-    /// the memory map remain reserved after the [`vkUnmapMemory2`](crate::Device::unmap_memory2)
+    /// `VK_MEMORY_UNMAP_RESERVE_BIT_EXT` requests that the virtual address range currently occupied
+    /// by the memory map remain reserved after the [`vkUnmapMemory2`](crate::Device::unmap_memory2)
     /// call completes. Future system memory map operations or calls to
     /// [`vkMapMemory`](crate::Device::map_memory) or [`vkMapMemory2`](crate::Device::map_memory2)
     /// will not return addresses in that range unless the range has since been unreserved by the
@@ -48006,7 +48043,7 @@ impl OpticalFlowSessionCreateFlagsNV {
     /// is also set, the cost for backward flow is generated in a [`VkImageView`](ImageView) which
     /// must be bound to
     /// [`VK_OPTICAL_FLOW_SESSION_BINDING_POINT_BACKWARD_COST_NV`](OpticalFlowSessionBindingPointNV::BACKWARD_COST).
-    /// The cost is the confidence level of the flow vector for each grid in the frame. The Cost
+    /// The cost is the confidence level of the flow vector for each grid in the frame. The cost
     /// implies how (in)accurate the flow vector is. Higher cost value implies the flow vector to be
     /// less accurate and vice-versa.
     #[doc(alias = "VK_OPTICAL_FLOW_SESSION_CREATE_ENABLE_COST_BIT_NV")]
@@ -49369,7 +49406,7 @@ impl core::ops::Not for PhysicalDeviceSchedulingControlsFlagsARM {
     }
 }
 
-/// Bitmask of VkPipelineCreateFlagBits.
+/// Bitmask of VkPipelineCacheCreateFlagBits.
 ///
 /// C bitmask type
 /// [`VkPipelineCacheCreateFlags`](https://docs.vulkan.org/refpages/latest/refpages/source/VkPipelineCacheCreateFlags.html).
@@ -50841,7 +50878,7 @@ impl PipelineCreateFlags2 {
     #[doc(alias = "VK_PIPELINE_CREATE_2_CAPTURE_DATA_BIT_KHR")]
     pub const CAPTURE_DATA_KHR: Self = Self(2147483648);
     /// `VK_PIPELINE_CREATE_2_EXECUTION_GRAPH_BIT_AMDX` specifies that the pipeline will be used in
-    /// an execution graph
+    /// an execution graph.
     #[doc(alias = "VK_PIPELINE_CREATE_2_EXECUTION_GRAPH_BIT_AMDX")]
     #[cfg(feature = "beta")]
     pub const EXECUTION_GRAPH_AMDX: Self = Self(4294967296);
@@ -50886,6 +50923,15 @@ impl PipelineCreateFlags2 {
     /// indexing.
     #[doc(alias = "VK_PIPELINE_CREATE_2_64_BIT_INDEXING_BIT_EXT")]
     pub const _64_BIT_INDEXING_EXT: Self = Self(8796093022208);
+    /// `VK_PIPELINE_CREATE_2_RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_BIT_AMDX`
+    /// specifies that the pipeline supports mid-level acceleration structures within an
+    /// acceleration structure hierarchy during traversal.
+    #[doc(
+        alias = "VK_PIPELINE_CREATE_2_RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_BIT_AMDX"
+    )]
+    #[cfg(feature = "beta")]
+    pub const RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_AMDX: Self =
+        Self(140737488355328);
     /// `VK_PIPELINE_CREATE_2_DISABLE_OPTIMIZATION_BIT_KHR` is an alias of
     /// [`VK_PIPELINE_CREATE_2_DISABLE_OPTIMIZATION_BIT`](Self::DISABLE_OPTIMIZATION).
     #[doc(alias = "VK_PIPELINE_CREATE_2_DISABLE_OPTIMIZATION_BIT_KHR")]
@@ -50993,6 +51039,11 @@ impl PipelineCreateFlags2 {
                 "OPACITY_MICROMAP_DISALLOW_MIXED_SPECIAL_INDEX_KHR",
             ),
             (Self(8796093022208), "_64_BIT_INDEXING_EXT"),
+            #[cfg(feature = "beta")]
+            (
+                Self(140737488355328),
+                "RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_AMDX",
+            ),
         ]
     }
     const fn aliases() -> &'static [(Self, &'static str)] {
@@ -51916,7 +51967,7 @@ impl PipelineLayoutCreateFlags {
     }
     /// `VK_PIPELINE_LAYOUT_CREATE_INDEPENDENT_SETS_BIT_EXT` specifies that implementations must
     /// ensure that the properties and/or absence of a particular descriptor set do not influence
-    /// any other properties of the pipeline layout. This allows pipelines libraries linked without
+    /// any other properties of the pipeline layout. This allows pipeline libraries linked without
     /// [`VK_PIPELINE_CREATE_LINK_TIME_OPTIMIZATION_BIT_EXT`](PipelineCreateFlagBits::LINK_TIME_OPTIMIZATION_EXT)
     /// to be created with a subset of the total descriptor sets.
     #[doc(alias = "VK_PIPELINE_LAYOUT_CREATE_INDEPENDENT_SETS_BIT_EXT")]
@@ -52910,9 +52961,9 @@ impl PipelineStageFlags {
     /// `VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT` specifies the stage of the pipeline where
     /// `VkDrawIndirect*` / `VkDispatchIndirect*` / `VkTraceRaysIndirect*` data structures are
     /// consumed. This stage also includes reading commands written by
-    /// [`vkCmdExecuteGeneratedCommandsNV`](crate::Device::cmd_execute_generated_commands_nv). This
-    /// stage also includes reading commands written by
-    /// [`vkCmdExecuteGeneratedCommandsEXT`](crate::Device::cmd_execute_generated_commands_ext).
+    /// [`vkCmdPreprocessGeneratedCommandsNV`](crate::Device::cmd_preprocess_generated_commands_nv).
+    /// This stage also includes reading commands written by
+    /// [`vkCmdPreprocessGeneratedCommandsEXT`](crate::Device::cmd_preprocess_generated_commands_ext).
     #[doc(alias = "VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT")]
     pub const DRAW_INDIRECT: Self = Self(2);
     /// `VK_PIPELINE_STAGE_VERTEX_INPUT_BIT` specifies the stage of the pipeline where vertex and
@@ -53413,7 +53464,7 @@ impl PipelineStageFlags2 {
     #[doc(alias = "VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_COPY_BIT_KHR")]
     pub const ACCELERATION_STRUCTURE_COPY_KHR: Self = Self(268435456);
     /// `VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV` specifies the stage of the pipeline where optical
-    /// flow operation are performed.
+    /// flow operations are performed.
     #[doc(alias = "VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV")]
     pub const OPTICAL_FLOW_NV: Self = Self(536870912);
     /// `VK_PIPELINE_STAGE_2_MICROMAP_BUILD_BIT_EXT` specifies the execution of micromap commands
@@ -53478,10 +53529,10 @@ impl PipelineStageFlags2 {
     ///   [`VK_QUEUE_DATA_GRAPH_BIT_ARM`](QueueFlagBits::DATA_GRAPH_ARM)
     #[doc(alias = "VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM")]
     pub const DATA_GRAPH_ARM: Self = Self(4398046511104);
-    /// `VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV` specifies the execution of
-    /// [`vkCmdConvertCooperativeVectorMatrixNV`](crate::Device::cmd_convert_cooperative_vector_matrix_nv).
-    #[doc(alias = "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV")]
-    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_NV: Self = Self(17592186044416);
+    /// `VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT` specifies the execution of
+    /// [`vkCmdConvertCooperativeVectorMatrixEXT`](crate::Device::cmd_convert_cooperative_vector_matrix_ext).
+    #[doc(alias = "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT")]
+    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT: Self = Self(17592186044416);
     /// `VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT` specifies the execution of decompression
     /// commands with [`vkCmdDecompressMemoryEXT`](crate::Device::cmd_decompress_memory_ext) and
     /// [`vkCmdDecompressMemoryIndirectCountEXT`](crate::Device::cmd_decompress_memory_indirect_count_ext).
@@ -53627,6 +53678,10 @@ impl PipelineStageFlags2 {
     /// [`VK_PIPELINE_STAGE_2_SUBPASS_SHADER_BIT_HUAWEI`](Self::SUBPASS_SHADER_HUAWEI).
     #[doc(alias = "VK_PIPELINE_STAGE_2_SUBPASS_SHADING_BIT_HUAWEI")]
     pub const SUBPASS_SHADING_HUAWEI: Self = Self(549755813888);
+    /// `VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV` is an alias of
+    /// [`VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT`](Self::CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT).
+    #[doc(alias = "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV")]
+    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_NV: Self = Self(17592186044416);
     /// The values of this type that have a constant, each with the name of its constant,
     /// sorted by value. A value that several constants share is listed once.
     pub const fn variants() -> &'static [(Self, &'static str)] {
@@ -53674,7 +53729,10 @@ impl PipelineStageFlags2 {
             (Self(1099511627776), "INVOCATION_MASK_HUAWEI"),
             (Self(2199023255552), "CLUSTER_CULLING_SHADER_HUAWEI"),
             (Self(4398046511104), "DATA_GRAPH_ARM"),
-            (Self(17592186044416), "CONVERT_COOPERATIVE_VECTOR_MATRIX_NV"),
+            (
+                Self(17592186044416),
+                "CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT",
+            ),
             (Self(35184372088832), "MEMORY_DECOMPRESSION_EXT"),
             (Self(70368744177664), "COPY_INDIRECT_KHR"),
         ]
@@ -53715,6 +53773,7 @@ impl PipelineStageFlags2 {
             (Self(137438953472), "VERTEX_ATTRIBUTE_INPUT_KHR"),
             (Self(274877906944), "PRE_RASTERIZATION_SHADERS_KHR"),
             (Self(549755813888), "SUBPASS_SHADING_HUAWEI"),
+            (Self(17592186044416), "CONVERT_COOPERATIVE_VECTOR_MATRIX_NV"),
         ]
     }
     /// The name of the constant that has this value, as listed by [`Self::variants`], or
@@ -55881,7 +55940,7 @@ impl QueueFlags {
     #[doc(alias = "VK_QUEUE_SPARSE_BINDING_BIT")]
     pub const SPARSE_BINDING: Self = Self(8);
     /// `VK_QUEUE_PROTECTED_BIT` specifies that queues in this queue family support the
-    /// [`VK_DEVICE_QUEUE_CREATE_PROTECTED_BIT`](DeviceQueueCreateFlagBits::PROTECTED) bit. (see
+    /// [`VK_DEVICE_QUEUE_CREATE_PROTECTED_BIT`](DeviceQueueCreateFlagBits::PROTECTED) bit (see
     /// Protected Memory). If the physical device supports the `protectedMemory` feature, at least
     /// one of its queue families must support this bit.
     #[doc(alias = "VK_QUEUE_PROTECTED_BIT")]
@@ -56204,8 +56263,8 @@ impl RenderingAttachmentFlagsKHR {
     /// [`VK_DEPENDENCY_BY_REGION_BIT`](DependencyFlagBits::BY_REGION) barrier separating the write
     /// attachment and input attachment usage. Using this flag does not remove the general
     /// requirement to use a [`VK_DEPENDENCY_BY_REGION_BIT`](DependencyFlagBits::BY_REGION) barrier
-    /// to resolve hazards when two different fragments accesses a particular attachment region,
-    /// where one of them performs an attachment write, and a subsequent fragment performs an input
+    /// to resolve hazards when two different fragments access a particular attachment region, where
+    /// one of them performs an attachment write, and a subsequent fragment performs an input
     /// attachment read. If
     /// [`VK_RENDERING_LOCAL_READ_CONCURRENT_ACCESS_CONTROL_BIT_KHR`](RenderingFlagBits::LOCAL_READ_CONCURRENT_ACCESS_CONTROL_KHR)
     /// is specified in the rendering info, this flag must be set for an attachment to be used
@@ -56731,20 +56790,20 @@ impl ResolveModeFlags {
     /// `VK_RESOLVE_MODE_NONE` specifies that no resolve operation is done.
     #[doc(alias = "VK_RESOLVE_MODE_NONE")]
     pub const NONE: Self = Self(0);
-    /// `VK_RESOLVE_MODE_SAMPLE_ZERO_BIT` specifies that result of the resolve operation is equal to
-    /// the value of sample 0.
+    /// `VK_RESOLVE_MODE_SAMPLE_ZERO_BIT` specifies that the result of the resolve operation is
+    /// equal to the value of sample 0.
     #[doc(alias = "VK_RESOLVE_MODE_SAMPLE_ZERO_BIT")]
     pub const SAMPLE_ZERO: Self = Self(1);
-    /// `VK_RESOLVE_MODE_AVERAGE_BIT` specifies that result of the resolve operation is the average
-    /// of the sample values.
+    /// `VK_RESOLVE_MODE_AVERAGE_BIT` specifies that the result of the resolve operation is the
+    /// average of the sample values.
     #[doc(alias = "VK_RESOLVE_MODE_AVERAGE_BIT")]
     pub const AVERAGE: Self = Self(2);
-    /// `VK_RESOLVE_MODE_MIN_BIT` specifies that result of the resolve operation is the minimum of
-    /// the sample values.
+    /// `VK_RESOLVE_MODE_MIN_BIT` specifies that the result of the resolve operation is the minimum
+    /// of the sample values.
     #[doc(alias = "VK_RESOLVE_MODE_MIN_BIT")]
     pub const MIN: Self = Self(4);
-    /// `VK_RESOLVE_MODE_MAX_BIT` specifies that result of the resolve operation is the maximum of
-    /// the sample values.
+    /// `VK_RESOLVE_MODE_MAX_BIT` specifies that the result of the resolve operation is the maximum
+    /// of the sample values.
     #[doc(alias = "VK_RESOLVE_MODE_MAX_BIT")]
     pub const MAX: Self = Self(8);
     /// `VK_RESOLVE_MODE_EXTERNAL_FORMAT_DOWNSAMPLE_BIT_ANDROID` specifies that rather than a
@@ -57062,7 +57121,7 @@ impl core::ops::Not for SampleCountFlags {
     }
 }
 
-/// Reserved for future use.
+/// Bitmask of VkSamplerCreateFlagBits.
 ///
 /// C bitmask type
 /// [`VkSamplerCreateFlags`](https://docs.vulkan.org/refpages/latest/refpages/source/VkSamplerCreateFlags.html).
@@ -59026,24 +59085,24 @@ impl SpirvResourceTypeFlagsEXT {
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_COMBINED_SAMPLED_IMAGE_BIT_EXT")]
     pub const COMBINED_SAMPLED_IMAGE: Self = Self(16);
     /// `VK_SPIRV_RESOURCE_TYPE_UNIFORM_BUFFER_BIT_EXT` specifies `OpTypeStruct` variables in the
-    /// `Uniform` storage class decorated with `Block`
+    /// `Uniform` storage class decorated with `Block`.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_UNIFORM_BUFFER_BIT_EXT")]
     pub const UNIFORM_BUFFER: Self = Self(32);
     /// `VK_SPIRV_RESOURCE_TYPE_READ_ONLY_STORAGE_BUFFER_BIT_EXT` specifies `OpTypeStruct` variables
     /// either in the `StorageBuffer` storage class decorated with `Block` or in the `Uniform`
-    /// storage class decorated with `BufferBlock`, and decorated with `NonWritable`
+    /// storage class decorated with `BufferBlock`, and decorated with `NonWritable`.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_READ_ONLY_STORAGE_BUFFER_BIT_EXT")]
     pub const READ_ONLY_STORAGE_BUFFER: Self = Self(64);
     /// `VK_SPIRV_RESOURCE_TYPE_READ_WRITE_STORAGE_BUFFER_BIT_EXT` specifies `OpTypeStruct`
     /// variables either in the `StorageBuffer` storage class decorated with `Block` or in the
-    /// `Uniform` storage class decorated with `BufferBlock`, but not decorated with `NonWritable`
+    /// `Uniform` storage class decorated with `BufferBlock`, but not decorated with `NonWritable`.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_READ_WRITE_STORAGE_BUFFER_BIT_EXT")]
     pub const READ_WRITE_STORAGE_BUFFER: Self = Self(128);
     /// `VK_SPIRV_RESOURCE_TYPE_ACCELERATION_STRUCTURE_BIT_EXT` specifies
-    /// `OpTypeAccelerationStructureKHR` variables
+    /// `OpTypeAccelerationStructureKHR` variables.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_ACCELERATION_STRUCTURE_BIT_EXT")]
     pub const ACCELERATION_STRUCTURE: Self = Self(256);
-    /// `VK_SPIRV_RESOURCE_TYPE_TENSOR_BIT_ARM` specifies `OpTypeTensorARM` variables
+    /// `VK_SPIRV_RESOURCE_TYPE_TENSOR_BIT_ARM` specifies `OpTypeTensorARM` variables.
     #[doc(alias = "VK_SPIRV_RESOURCE_TYPE_TENSOR_BIT_ARM")]
     pub const TENSOR_ARM: Self = Self(512);
     /// `VK_SPIRV_RESOURCE_TYPE_ALL_EXT` specifies that all resource declarations are included.
@@ -60583,7 +60642,7 @@ impl SwapchainCreateFlagsKHR {
     #[doc(alias = "VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR")]
     pub const PRESENT_WAIT_2: Self = Self(128);
     /// `VK_SWAPCHAIN_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT` specifies that an image
-    /// can be used with multisampled rendering as a single-sampled render pass attachment
+    /// can be used with multisampled rendering as a single-sampled render pass attachment.
     #[doc(alias = "VK_SWAPCHAIN_CREATE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_BIT_EXT")]
     pub const MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_EXT: Self = Self(256);
     /// `VK_SWAPCHAIN_CREATE_PRESENT_TIMING_BIT_EXT` specifies that features supported by the
@@ -62063,7 +62122,7 @@ impl core::ops::Not for VideoBeginCodingFlagsKHR {
     }
 }
 
-/// Bitmask of VkVideoCapabilitiesFlagBitsKHR.
+/// Bitmask of VkVideoCapabilityFlagBitsKHR.
 ///
 /// C bitmask type
 /// [`VkVideoCapabilityFlagsKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkVideoCapabilityFlagsKHR.html).
@@ -62261,13 +62320,14 @@ impl VideoChromaSubsamplingFlagsKHR {
     /// `VK_VIDEO_CHROMA_SUBSAMPLING_MONOCHROME_BIT_KHR` specifies that the format is monochrome.
     #[doc(alias = "VK_VIDEO_CHROMA_SUBSAMPLING_MONOCHROME_BIT_KHR")]
     pub const MONOCHROME: Self = Self(1);
-    /// `VK_VIDEO_CHROMA_SUBSAMPLING_420_BIT_KHR` specified that the format is 4:2:0 chroma
+    /// `VK_VIDEO_CHROMA_SUBSAMPLING_420_BIT_KHR` specifies that the format is 4:2:0 chroma
     /// subsampled, i.e. the two chroma components are sampled horizontally and vertically at half
     /// the sample rate of the luma component.
     #[doc(alias = "VK_VIDEO_CHROMA_SUBSAMPLING_420_BIT_KHR")]
     pub const _420: Self = Self(2);
     /// `VK_VIDEO_CHROMA_SUBSAMPLING_422_BIT_KHR` - the format is 4:2:2 chroma subsampled, i.e. the
-    /// two chroma components are sampled horizontally at half the sample rate of luma component.
+    /// two chroma components are sampled horizontally at half the sample rate of the luma
+    /// component.
     #[doc(alias = "VK_VIDEO_CHROMA_SUBSAMPLING_422_BIT_KHR")]
     pub const _422: Self = Self(4);
     /// `VK_VIDEO_CHROMA_SUBSAMPLING_444_BIT_KHR` - the format is 4:4:4 chroma sampled, i.e. all
@@ -64345,7 +64405,7 @@ impl VideoEncodeContentFlagsKHR {
     /// used to encode desktop content.
     #[doc(alias = "VK_VIDEO_ENCODE_CONTENT_DESKTOP_BIT_KHR")]
     pub const DESKTOP: Self = Self(2);
-    /// `VK_VIDEO_ENCODE_CONTENT_RENDERED_BIT_KHR` specified that video encoding is intended to be
+    /// `VK_VIDEO_ENCODE_CONTENT_RENDERED_BIT_KHR` specifies that video encoding is intended to be
     /// used to encode rendered (e.g. game) content.
     #[doc(alias = "VK_VIDEO_ENCODE_CONTENT_RENDERED_BIT_KHR")]
     pub const RENDERED: Self = Self(4);
@@ -64647,7 +64707,7 @@ impl core::ops::Not for VideoEncodeFeedbackFlagsKHR {
     }
 }
 
-/// Bitmask of VkVideoEncodeFlagBits.
+/// Bitmask of VkVideoEncodeFlagBitsKHR.
 ///
 /// C bitmask type
 /// [`VkVideoEncodeFlagsKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/VkVideoEncodeFlagsKHR.html).
@@ -66078,7 +66138,7 @@ impl VideoEncodeH265StdFlagsKHR {
     #[doc(alias = "VK_VIDEO_ENCODE_H265_STD_SCALING_LIST_DATA_PRESENT_FLAG_SET_BIT_KHR")]
     pub const SCALING_LIST_DATA_PRESENT_FLAG_SET: Self = Self(4);
     /// `VK_VIDEO_ENCODE_H265_STD_PCM_ENABLED_FLAG_SET_BIT_KHR` specifies whether the implementation
-    /// supports using the application-provided value for `StdVideoH265SpsFlags`::`pcm_enable_flag`
+    /// supports using the application-provided value for `StdVideoH265SpsFlags`::`pcm_enabled_flag`
     /// in the SPS when that value is `1`.
     #[doc(alias = "VK_VIDEO_ENCODE_H265_STD_PCM_ENABLED_FLAG_SET_BIT_KHR")]
     pub const PCM_ENABLED_FLAG_SET: Self = Self(8);
@@ -67276,9 +67336,9 @@ impl VideoEncodeRgbModelConversionFlagsVALVE {
     #[doc(alias = "VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_RGB_IDENTITY_BIT_VALVE")]
     pub const RGB_IDENTITY: Self = Self(1);
     /// `VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_YCBCR_IDENTITY_BIT_VALVE` specifies the color
-    /// components are not modified by the color model conversion are assumed to be treated as
+    /// components are not modified by the color model conversion and are assumed to be treated as
     /// though in Y′C<sub>B</sub>C<sub>R</sub> form; video encode R′G′B′ range compression and video
-    /// encode R′G′B′ chroma subsampling is also ignored.
+    /// encode R′G′B′ chroma subsampling are also ignored.
     #[doc(alias = "VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_YCBCR_IDENTITY_BIT_VALVE")]
     pub const YCBCR_IDENTITY: Self = Self(2);
     /// `VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_YCBCR_709_BIT_VALVE` specifies the color components

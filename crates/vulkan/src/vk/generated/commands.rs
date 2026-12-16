@@ -195,7 +195,10 @@ pub struct InstanceFn {
     /// The pointer to [`vkGetPhysicalDeviceCooperativeMatrixPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeMatrixPropertiesNV.html), or `None` if it is not loaded.
     pub get_physical_device_cooperative_matrix_properties_nv:
         PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV,
-    /// The pointer to [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html), or `None` if it is not loaded.
+    /// The pointer to [`vkGetPhysicalDeviceCooperativeVectorPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html), or `None` if it is not loaded.
+    pub get_physical_device_cooperative_vector_properties_ext:
+        PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT,
+    /// The pointer to [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html), or `None` if it is not loaded.
     pub get_physical_device_cooperative_vector_properties_nv:
         PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV,
     /// The pointer to [`vkGetPhysicalDeviceDescriptorSizeEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceDescriptorSizeEXT.html), or `None` if it is not loaded.
@@ -260,6 +263,8 @@ pub struct InstanceFn {
     /// The pointer to [`vkGetPhysicalDeviceImageFormatProperties2KHR`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceImageFormatProperties2.html), or `None` if it is not loaded.
     pub get_physical_device_image_format_properties2_khr:
         PFN_vkGetPhysicalDeviceImageFormatProperties2KHR,
+    /// The pointer to [`vkGetPhysicalDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceInternalHandleNV.html), or `None` if it is not loaded.
+    pub get_physical_device_internal_handle_nv: PFN_vkGetPhysicalDeviceInternalHandleNV,
     /// The pointer to [`vkGetPhysicalDeviceMemoryProperties`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceMemoryProperties.html), or `None` if it is not loaded.
     pub get_physical_device_memory_properties: PFN_vkGetPhysicalDeviceMemoryProperties,
     /// The pointer to [`vkGetPhysicalDeviceMemoryProperties2`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceMemoryProperties2.html), or `None` if it is not loaded.
@@ -614,6 +619,10 @@ impl InstanceFn {
                     instance,
                     c"vkGetPhysicalDeviceCooperativeMatrixPropertiesNV".as_ptr(),
                 )),
+                get_physical_device_cooperative_vector_properties_ext: crate::load_pfn(get(
+                    instance,
+                    c"vkGetPhysicalDeviceCooperativeVectorPropertiesEXT".as_ptr(),
+                )),
                 get_physical_device_cooperative_vector_properties_nv: crate::load_pfn(get(
                     instance,
                     c"vkGetPhysicalDeviceCooperativeVectorPropertiesNV".as_ptr(),
@@ -714,6 +723,10 @@ impl InstanceFn {
                 get_physical_device_image_format_properties2_khr: crate::load_pfn(get(
                     instance,
                     c"vkGetPhysicalDeviceImageFormatProperties2KHR".as_ptr(),
+                )),
+                get_physical_device_internal_handle_nv: crate::load_pfn(get(
+                    instance,
+                    c"vkGetPhysicalDeviceInternalHandleNV".as_ptr(),
                 )),
                 get_physical_device_memory_properties: crate::load_pfn(get(
                     instance,
@@ -1086,7 +1099,9 @@ pub struct DeviceFn {
     pub cmd_clear_depth_stencil_image: PFN_vkCmdClearDepthStencilImage,
     /// The pointer to [`vkCmdControlVideoCodingKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdControlVideoCodingKHR.html), or `None` if it is not loaded.
     pub cmd_control_video_coding_khr: PFN_vkCmdControlVideoCodingKHR,
-    /// The pointer to [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixNV.html), or `None` if it is not loaded.
+    /// The pointer to [`vkCmdConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html), or `None` if it is not loaded.
+    pub cmd_convert_cooperative_vector_matrix_ext: PFN_vkCmdConvertCooperativeVectorMatrixEXT,
+    /// The pointer to [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html), or `None` if it is not loaded.
     pub cmd_convert_cooperative_vector_matrix_nv: PFN_vkCmdConvertCooperativeVectorMatrixNV,
     /// The pointer to [`vkCmdCopyAccelerationStructureKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdCopyAccelerationStructureKHR.html), or `None` if it is not loaded.
     pub cmd_copy_acceleration_structure_khr: PFN_vkCmdCopyAccelerationStructureKHR,
@@ -1622,7 +1637,9 @@ pub struct DeviceFn {
     pub cmd_write_timestamp2_khr: PFN_vkCmdWriteTimestamp2KHR,
     /// The pointer to [`vkCompileDeferredNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCompileDeferredNV.html), or `None` if it is not loaded.
     pub compile_deferred_nv: PFN_vkCompileDeferredNV,
-    /// The pointer to [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixNV.html), or `None` if it is not loaded.
+    /// The pointer to [`vkConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html), or `None` if it is not loaded.
+    pub convert_cooperative_vector_matrix_ext: PFN_vkConvertCooperativeVectorMatrixEXT,
+    /// The pointer to [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html), or `None` if it is not loaded.
     pub convert_cooperative_vector_matrix_nv: PFN_vkConvertCooperativeVectorMatrixNV,
     /// The pointer to [`vkCopyAccelerationStructureKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCopyAccelerationStructureKHR.html), or `None` if it is not loaded.
     pub copy_acceleration_structure_khr: PFN_vkCopyAccelerationStructureKHR,
@@ -1940,6 +1957,8 @@ pub struct DeviceFn {
     /// The pointer to [`vkGetClusterAccelerationStructureBuildSizesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetClusterAccelerationStructureBuildSizesNV.html), or `None` if it is not loaded.
     pub get_cluster_acceleration_structure_build_sizes_nv:
         PFN_vkGetClusterAccelerationStructureBuildSizesNV,
+    /// The pointer to [`vkGetCommandBufferInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetCommandBufferInternalHandleNV.html), or `None` if it is not loaded.
+    pub get_command_buffer_internal_handle_nv: PFN_vkGetCommandBufferInternalHandleNV,
     /// The pointer to [`vkGetCudaModuleCacheNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetCudaModuleCacheNV.html), or `None` if it is not loaded.
     #[cfg(feature = "beta")]
     pub get_cuda_module_cache_nv: PFN_vkGetCudaModuleCacheNV,
@@ -2012,6 +2031,8 @@ pub struct DeviceFn {
     pub get_device_image_subresource_layout: PFN_vkGetDeviceImageSubresourceLayout,
     /// The pointer to [`vkGetDeviceImageSubresourceLayoutKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceImageSubresourceLayout.html), or `None` if it is not loaded.
     pub get_device_image_subresource_layout_khr: PFN_vkGetDeviceImageSubresourceLayoutKHR,
+    /// The pointer to [`vkGetDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceInternalHandleNV.html), or `None` if it is not loaded.
+    pub get_device_internal_handle_nv: PFN_vkGetDeviceInternalHandleNV,
     /// The pointer to [`vkGetDeviceMemoryCommitment`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceMemoryCommitment.html), or `None` if it is not loaded.
     pub get_device_memory_commitment: PFN_vkGetDeviceMemoryCommitment,
     /// The pointer to [`vkGetDeviceMemoryOpaqueCaptureAddress`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceMemoryOpaqueCaptureAddress.html), or `None` if it is not loaded.
@@ -2182,6 +2203,8 @@ pub struct DeviceFn {
     pub get_queue_checkpoint_data2_nv: PFN_vkGetQueueCheckpointData2NV,
     /// The pointer to [`vkGetQueueCheckpointDataNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetQueueCheckpointDataNV.html), or `None` if it is not loaded.
     pub get_queue_checkpoint_data_nv: PFN_vkGetQueueCheckpointDataNV,
+    /// The pointer to [`vkGetQueueInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetQueueInternalHandleNV.html), or `None` if it is not loaded.
+    pub get_queue_internal_handle_nv: PFN_vkGetQueueInternalHandleNV,
     /// The pointer to [`vkGetRayTracingCaptureReplayShaderGroupHandlesKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetRayTracingCaptureReplayShaderGroupHandlesKHR.html), or `None` if it is not loaded.
     pub get_ray_tracing_capture_replay_shader_group_handles_khr:
         PFN_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR,
@@ -2727,6 +2750,10 @@ impl DeviceFn {
                 cmd_control_video_coding_khr: crate::load_pfn(get(
                     device,
                     c"vkCmdControlVideoCodingKHR".as_ptr(),
+                )),
+                cmd_convert_cooperative_vector_matrix_ext: crate::load_pfn(get(
+                    device,
+                    c"vkCmdConvertCooperativeVectorMatrixEXT".as_ptr(),
                 )),
                 cmd_convert_cooperative_vector_matrix_nv: crate::load_pfn(get(
                     device,
@@ -3616,6 +3643,10 @@ impl DeviceFn {
                     c"vkCmdWriteTimestamp2KHR".as_ptr(),
                 )),
                 compile_deferred_nv: crate::load_pfn(get(device, c"vkCompileDeferredNV".as_ptr())),
+                convert_cooperative_vector_matrix_ext: crate::load_pfn(get(
+                    device,
+                    c"vkConvertCooperativeVectorMatrixEXT".as_ptr(),
+                )),
                 convert_cooperative_vector_matrix_nv: crate::load_pfn(get(
                     device,
                     c"vkConvertCooperativeVectorMatrixNV".as_ptr(),
@@ -4115,6 +4146,10 @@ impl DeviceFn {
                     device,
                     c"vkGetClusterAccelerationStructureBuildSizesNV".as_ptr(),
                 )),
+                get_command_buffer_internal_handle_nv: crate::load_pfn(get(
+                    device,
+                    c"vkGetCommandBufferInternalHandleNV".as_ptr(),
+                )),
                 #[cfg(feature = "beta")]
                 get_cuda_module_cache_nv: crate::load_pfn(get(
                     device,
@@ -4241,6 +4276,10 @@ impl DeviceFn {
                 get_device_image_subresource_layout_khr: crate::load_pfn(get(
                     device,
                     c"vkGetDeviceImageSubresourceLayoutKHR".as_ptr(),
+                )),
+                get_device_internal_handle_nv: crate::load_pfn(get(
+                    device,
+                    c"vkGetDeviceInternalHandleNV".as_ptr(),
                 )),
                 get_device_memory_commitment: crate::load_pfn(get(
                     device,
@@ -4527,6 +4566,10 @@ impl DeviceFn {
                 get_queue_checkpoint_data_nv: crate::load_pfn(get(
                     device,
                     c"vkGetQueueCheckpointDataNV".as_ptr(),
+                )),
+                get_queue_internal_handle_nv: crate::load_pfn(get(
+                    device,
+                    c"vkGetQueueInternalHandleNV".as_ptr(),
                 )),
                 get_ray_tracing_capture_replay_shader_group_handles_khr: crate::load_pfn(get(
                     device,
@@ -4938,8 +4981,8 @@ impl crate::Entry {
     ///   controlling creation of the instance.
     /// - `pAllocator` controls host memory allocation as described in the Memory Allocation
     ///   chapter.
-    /// - `pInstance` points a [`VkInstance`](Instance) handle in which the resulting instance is
-    ///   returned.
+    /// - `pInstance` is a pointer to a [`VkInstance`](Instance) handle in which the resulting
+    ///   instance is returned.
     ///
     /// # Safety
     ///
@@ -7031,7 +7074,7 @@ impl crate::Instance {
     ///
     /// # Parameters
     ///
-    /// - `physicalDevice` is the physical device associated with the display specified by `mode`
+    /// - `physicalDevice` is the physical device associated with the display specified by `mode`.
     /// - `mode` is the display mode the application intends to program when using the specified
     ///   plane. Note this parameter also implicitly specifies a display.
     /// - `planeIndex` is the plane which the application intends to use with the display, and is
@@ -7416,7 +7459,51 @@ impl crate::Instance {
     /// Returns properties describing what cooperative vector types are supported.
     ///
     /// Calls the C command
-    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html)
+    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html)
+    /// with the arguments as they are. The command is provided by
+    /// [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
+    ///
+    /// # Parameters
+    ///
+    /// - `physicalDevice` is the physical device.
+    /// - `pPropertyCount` is a pointer to an integer related to the number of cooperative vector
+    ///   properties available or queried.
+    /// - `pProperties` is either `NULL` or a pointer to an array of
+    ///   [`VkCooperativeVectorPropertiesEXT`](CooperativeVectorPropertiesEXT) structures.
+    ///
+    /// # Safety
+    ///
+    /// The call has to satisfy the valid usage that the Vulkan specification states for
+    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetPhysicalDeviceCooperativeVectorPropertiesEXT` is not loaded: the loader
+    /// returned no pointer for it, for example because the version or the extension that provides
+    /// it is not enabled.
+    pub unsafe fn get_physical_device_cooperative_vector_properties_ext_raw(
+        &self,
+        physical_device: PhysicalDevice,
+        p_property_count: *mut u32,
+        p_properties: *mut CooperativeVectorPropertiesEXT<'_>,
+    ) -> VkResult {
+        unsafe {
+            (self
+                .fp()
+                .get_physical_device_cooperative_vector_properties_ext
+                .expect("vkGetPhysicalDeviceCooperativeVectorPropertiesEXT is not loaded"))(
+                physical_device,
+                p_property_count,
+                p_properties,
+            )
+        }
+    }
+    /// Returns properties describing what cooperative vector types are supported.
+    ///
+    /// Calls the C command
+    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html),
+    /// an alias of
+    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesEXT`](crate::Instance::get_physical_device_cooperative_vector_properties_ext),
     /// with the arguments as they are. The command is provided by
     /// [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
     ///
@@ -7426,12 +7513,12 @@ impl crate::Instance {
     /// - `pPropertyCount` is a pointer to an integer related to the number of cooperative vector
     ///   properties available or queried.
     /// - `pProperties` is either `NULL` or a pointer to an array of
-    ///   [`VkCooperativeVectorPropertiesNV`](CooperativeVectorPropertiesNV) structures.
+    ///   [`VkCooperativeVectorPropertiesEXT`](CooperativeVectorPropertiesEXT) structures.
     ///
     /// # Safety
     ///
     /// The call has to satisfy the valid usage that the Vulkan specification states for
-    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html).
+    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html).
     ///
     /// # Panics
     ///
@@ -7442,7 +7529,7 @@ impl crate::Instance {
         &self,
         physical_device: PhysicalDevice,
         p_property_count: *mut u32,
-        p_properties: *mut CooperativeVectorPropertiesNV<'_>,
+        p_properties: *mut CooperativeVectorPropertiesEXT<'_>,
     ) -> VkResult {
         unsafe {
             (self
@@ -7893,7 +7980,7 @@ impl crate::Instance {
     ///
     /// # Parameters
     ///
-    /// - `physicalDevice` is the physical device from which to query the image capabilities
+    /// - `physicalDevice` is the physical device from which to query the image capabilities.
     /// - `format` is the image format, corresponding to
     ///   [`VkImageCreateInfo`](ImageCreateInfo)::`format`.
     /// - `type` is the image type, corresponding to
@@ -8527,6 +8614,44 @@ impl crate::Instance {
             )
         }
     }
+    /// Get an internal handle for a physical device.
+    ///
+    /// Calls the C command
+    /// [`vkGetPhysicalDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceInternalHandleNV.html)
+    /// with the arguments as they are. The command is provided by
+    /// [`VK_NV_internal_handle`](NV_INTERNAL_HANDLE_NAME).
+    ///
+    /// # Parameters
+    ///
+    /// - `physicalDevice` is the physical device to query.
+    /// - `pHandle` is a pointer to a [`VkInternalHandleNV`](InternalHandleNV) value in which the
+    ///   internal handle is returned.
+    ///
+    /// # Safety
+    ///
+    /// The call has to satisfy the valid usage that the Vulkan specification states for
+    /// [`vkGetPhysicalDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceInternalHandleNV.html).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetPhysicalDeviceInternalHandleNV` is not loaded: the loader returned no
+    /// pointer for it, for example because the version or the extension that provides it is not
+    /// enabled.
+    pub unsafe fn get_physical_device_internal_handle_nv_raw(
+        &self,
+        physical_device: PhysicalDevice,
+        p_handle: *mut InternalHandleNV,
+    ) {
+        unsafe {
+            (self
+                .fp()
+                .get_physical_device_internal_handle_nv
+                .expect("vkGetPhysicalDeviceInternalHandleNV is not loaded"))(
+                physical_device,
+                p_handle,
+            )
+        }
+    }
     /// Reports memory information for the specified physical device.
     ///
     /// Calls the C command
@@ -9004,7 +9129,7 @@ impl crate::Instance {
     ///   structure that specifies the data graph processing engine and queue family to query.
     /// - `pQueueFamilyDataGraphProcessingEngineProperties` is a pointer to a
     ///   [`VkQueueFamilyDataGraphProcessingEnginePropertiesARM`](QueueFamilyDataGraphProcessingEnginePropertiesARM)
-    ///   structure in which the queries properties are returned.
+    ///   structure in which the queried properties are returned.
     ///
     /// # Safety
     ///
@@ -9072,7 +9197,7 @@ impl crate::Instance {
             )
         }
     }
-    /// Reports the number of passes require for a performance query pool type.
+    /// Reports the number of passes required for a performance query pool type.
     ///
     /// Calls the C command
     /// [`vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR.html)
@@ -12764,7 +12889,65 @@ impl crate::Instance {
     /// Returns properties describing what cooperative vector types are supported.
     ///
     /// Calls the C command
-    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html)
+    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html)
+    /// through [`Self::get_physical_device_cooperative_vector_properties_ext_raw`], which describes
+    /// the parameters. Asks the command for the number of elements and then for the elements, again
+    /// for as long as it reports `VK_INCOMPLETE`, and returns what it writes to `pProperties`. The
+    /// command is provided by [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
+    ///
+    /// # Errors
+    ///
+    /// Returns the result code of the command if it is an error. The registry lists
+    /// [`VK_ERROR_OUT_OF_HOST_MEMORY`](VkResult::ERROR_OUT_OF_HOST_MEMORY),
+    /// [`VK_ERROR_OUT_OF_DEVICE_MEMORY`](VkResult::ERROR_OUT_OF_DEVICE_MEMORY),
+    /// [`VK_ERROR_UNKNOWN`](VkResult::ERROR_UNKNOWN) or
+    /// [`VK_ERROR_VALIDATION_FAILED`](VkResult::ERROR_VALIDATION_FAILED) for it.
+    ///
+    /// # Safety
+    ///
+    /// The same as for [`Self::get_physical_device_cooperative_vector_properties_ext_raw`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetPhysicalDeviceCooperativeVectorPropertiesEXT` is not loaded: the loader
+    /// returned no pointer for it, for example because the version or the extension that provides
+    /// it is not enabled.
+    #[doc(alias = "vkGetPhysicalDeviceCooperativeVectorPropertiesEXT")]
+    pub unsafe fn get_physical_device_cooperative_vector_properties_ext(
+        &self,
+        physical_device: PhysicalDevice,
+    ) -> crate::vk::Result<Vec<CooperativeVectorPropertiesEXT<'static>>> {
+        unsafe {
+            loop {
+                let mut count: u32 = 0;
+                self.get_physical_device_cooperative_vector_properties_ext_raw(
+                    physical_device,
+                    &mut count,
+                    core::ptr::null_mut(),
+                )
+                .into_result()?;
+                let mut values: Vec<CooperativeVectorPropertiesEXT<'static>> =
+                    alloc::vec![Default::default(); count as usize];
+                let result = self.get_physical_device_cooperative_vector_properties_ext_raw(
+                    physical_device,
+                    &mut count,
+                    values.as_mut_ptr(),
+                );
+                if result == VkResult::INCOMPLETE {
+                    continue;
+                }
+                result.into_result()?;
+                values.truncate(count as usize);
+                return Ok(values);
+            }
+        }
+    }
+    /// Returns properties describing what cooperative vector types are supported.
+    ///
+    /// Calls the C command
+    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html),
+    /// an alias of
+    /// [`vkGetPhysicalDeviceCooperativeVectorPropertiesEXT`](crate::Instance::get_physical_device_cooperative_vector_properties_ext),
     /// through [`Self::get_physical_device_cooperative_vector_properties_nv_raw`], which describes
     /// the parameters. Asks the command for the number of elements and then for the elements, again
     /// for as long as it reports `VK_INCOMPLETE`, and returns what it writes to `pProperties`. The
@@ -12791,7 +12974,7 @@ impl crate::Instance {
     pub unsafe fn get_physical_device_cooperative_vector_properties_nv(
         &self,
         physical_device: PhysicalDevice,
-    ) -> crate::vk::Result<Vec<CooperativeVectorPropertiesNV<'static>>> {
+    ) -> crate::vk::Result<Vec<CooperativeVectorPropertiesEXT<'static>>> {
         unsafe {
             loop {
                 let mut count: u32 = 0;
@@ -12801,7 +12984,7 @@ impl crate::Instance {
                     core::ptr::null_mut(),
                 )
                 .into_result()?;
-                let mut values: Vec<CooperativeVectorPropertiesNV<'static>> =
+                let mut values: Vec<CooperativeVectorPropertiesEXT<'static>> =
                     alloc::vec![Default::default(); count as usize];
                 let result = self.get_physical_device_cooperative_vector_properties_nv_raw(
                     physical_device,
@@ -13781,6 +13964,34 @@ impl crate::Instance {
             .into_result()
         }
     }
+    /// Get an internal handle for a physical device.
+    ///
+    /// Calls the C command
+    /// [`vkGetPhysicalDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceInternalHandleNV.html)
+    /// through [`Self::get_physical_device_internal_handle_nv_raw`], which describes the
+    /// parameters. Returns what the command writes to `pHandle`. The command is provided by
+    /// [`VK_NV_internal_handle`](NV_INTERNAL_HANDLE_NAME).
+    ///
+    /// # Safety
+    ///
+    /// The same as for [`Self::get_physical_device_internal_handle_nv_raw`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetPhysicalDeviceInternalHandleNV` is not loaded: the loader returned no
+    /// pointer for it, for example because the version or the extension that provides it is not
+    /// enabled.
+    #[doc(alias = "vkGetPhysicalDeviceInternalHandleNV")]
+    pub unsafe fn get_physical_device_internal_handle_nv(
+        &self,
+        physical_device: PhysicalDevice,
+    ) -> InternalHandleNV {
+        unsafe {
+            let mut value: InternalHandleNV = core::mem::zeroed::<InternalHandleNV>();
+            self.get_physical_device_internal_handle_nv_raw(physical_device, &mut value);
+            value
+        }
+    }
     /// Reports memory information for the specified physical device.
     ///
     /// Calls the C command
@@ -14330,7 +14541,7 @@ impl crate::Instance {
             }
         }
     }
-    /// Reports the number of passes require for a performance query pool type.
+    /// Reports the number of passes required for a performance query pool type.
     ///
     /// Calls the C command
     /// [`vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR.html)
@@ -17556,7 +17767,7 @@ impl crate::Device {
     /// - `commandBuffer` is the command buffer into which the command is recorded.
     /// - `firstCounterRange` is the index of the first transform feedback buffer corresponding to
     ///   `pCounterInfos`\[0\].
-    /// - `counterRangeCount` is the size of the `pCounterRanges` array.
+    /// - `counterRangeCount` is the size of the `pCounterInfos` array.
     /// - `pCounterInfos` is `NULL` or a pointer to an array of
     ///   [`VkBindTransformFeedbackBuffer2InfoEXT`](BindTransformFeedbackBuffer2InfoEXT) structures
     ///   defining memory ranges containing counters used to resume transform feedback from a
@@ -18146,12 +18357,12 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `commandBuffer` is the command buffer into which the command will be recorded
-    /// - `imageView` is an image view handle specifying the invocation mask image `imageView` may
+    /// - `commandBuffer` is the command buffer into which the command will be recorded.
+    /// - `imageView` is an image view handle specifying the invocation mask image. `imageView` may
     ///   be `VK_NULL_HANDLE`, which is equivalent to specifying a view of an image filled with ones
     ///   value.
     /// - `imageLayout` is the layout that the image subresources accessible from `imageView` will
-    ///   be in when the invocation mask image is accessed
+    ///   be in when the invocation mask image is accessed.
     ///
     /// # Safety
     ///
@@ -19387,7 +19598,51 @@ impl crate::Device {
     /// Convert a cooperative vector matrix from one layout and type to another.
     ///
     /// Calls the C command
-    /// [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixNV.html)
+    /// [`vkCmdConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html)
+    /// with the arguments as they are. The command is provided by
+    /// [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
+    ///
+    /// # Parameters
+    ///
+    /// - `commandBuffer` is the command buffer into which the command will be recorded.
+    /// - `infoCount` is the number of layout conversions to perform.
+    /// - `pInfos` is a pointer to an array of
+    ///   [`VkConvertCooperativeVectorMatrixInfoEXT`](ConvertCooperativeVectorMatrixInfoEXT)
+    ///   structures containing information about the layout conversion.
+    ///
+    /// # Safety
+    ///
+    /// The call has to satisfy the valid usage that the Vulkan specification states for
+    /// [`vkCmdConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkCmdConvertCooperativeVectorMatrixEXT` is not loaded: the loader returned no
+    /// pointer for it, for example because the version or the extension that provides it is not
+    /// enabled.
+    pub unsafe fn cmd_convert_cooperative_vector_matrix_ext_raw(
+        &self,
+        command_buffer: CommandBuffer,
+        info_count: u32,
+        p_infos: *const ConvertCooperativeVectorMatrixInfoEXT<'_>,
+    ) {
+        unsafe {
+            (self
+                .fp()
+                .cmd_convert_cooperative_vector_matrix_ext
+                .expect("vkCmdConvertCooperativeVectorMatrixEXT is not loaded"))(
+                command_buffer,
+                info_count,
+                p_infos,
+            )
+        }
+    }
+    /// Convert a cooperative vector matrix from one layout and type to another.
+    ///
+    /// Calls the C command
+    /// [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html),
+    /// an alias of
+    /// [`vkCmdConvertCooperativeVectorMatrixEXT`](crate::Device::cmd_convert_cooperative_vector_matrix_ext),
     /// with the arguments as they are. The command is provided by
     /// [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
     ///
@@ -19396,13 +19651,13 @@ impl crate::Device {
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
     /// - `infoCount` is the number of layout conversions to perform.
     /// - `pInfos` is a pointer to an array of
-    ///   [`VkConvertCooperativeVectorMatrixInfoNV`](ConvertCooperativeVectorMatrixInfoNV)
+    ///   [`VkConvertCooperativeVectorMatrixInfoEXT`](ConvertCooperativeVectorMatrixInfoEXT)
     ///   structures containing information about the layout conversion.
     ///
     /// # Safety
     ///
     /// The call has to satisfy the valid usage that the Vulkan specification states for
-    /// [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixNV.html).
+    /// [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html).
     ///
     /// # Panics
     ///
@@ -19413,7 +19668,7 @@ impl crate::Device {
         &self,
         command_buffer: CommandBuffer,
         info_count: u32,
-        p_infos: *const ConvertCooperativeVectorMatrixInfoNV<'_>,
+        p_infos: *const ConvertCooperativeVectorMatrixInfoEXT<'_>,
     ) {
         unsafe {
             (self
@@ -20076,7 +20331,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
-    /// - `pCopyMemoryInfo` a pointer to a
+    /// - `pCopyMemoryInfo` is a pointer to a
     ///   [`VkCopyDeviceMemoryImageInfoKHR`](CopyDeviceMemoryImageInfoKHR) structure describing the
     ///   copies to perform.
     ///
@@ -20196,7 +20451,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
-    /// - `pCopyMemoryInfo` a pointer to a [`VkCopyDeviceMemoryInfoKHR`](CopyDeviceMemoryInfoKHR)
+    /// - `pCopyMemoryInfo` is a pointer to a [`VkCopyDeviceMemoryInfoKHR`](CopyDeviceMemoryInfoKHR)
     ///   structure describing the copies to perform.
     ///
     /// # Safety
@@ -20366,7 +20621,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
-    /// - `pCopyMemoryInfo` a pointer to a
+    /// - `pCopyMemoryInfo` is a pointer to a
     ///   [`VkCopyDeviceMemoryImageInfoKHR`](CopyDeviceMemoryImageInfoKHR) structure describing the
     ///   copies to perform.
     ///
@@ -20474,9 +20729,8 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
-    /// - `pInfo` is an a pointer to a
-    ///   [`VkCopyMicromapToMemoryInfoEXT`](CopyMicromapToMemoryInfoEXT) structure defining the copy
-    ///   operation.
+    /// - `pInfo` is a pointer to a [`VkCopyMicromapToMemoryInfoEXT`](CopyMicromapToMemoryInfoEXT)
+    ///   structure defining the copy operation.
     ///
     /// # Safety
     ///
@@ -20626,7 +20880,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
-    /// - `pCopyTensorInfo` is a pointer to [`VkCopyTensorInfoARM`](CopyTensorInfoARM) structure
+    /// - `pCopyTensorInfo` is a pointer to a [`VkCopyTensorInfoARM`](CopyTensorInfoARM) structure
     ///   describing the copy parameters.
     ///
     /// # Safety
@@ -20911,7 +21165,7 @@ impl crate::Device {
     ///   out as an array of [`VkDecompressMemoryRegionEXT`](DecompressMemoryRegionEXT) structures.
     /// - `indirectCommandsCountAddress` is the device address containing a 32-bit integer value
     ///   specifying the decompression count.
-    /// - `maxDecompressionCount` is maximum number of decompressions that will be executed. The
+    /// - `maxDecompressionCount` is the maximum number of decompressions that will be executed. The
     ///   actual number of executed decompressions is the minimum of the count specified in
     ///   `indirectCommandsCountAddress` and `maxDecompressionCount`.
     /// - `stride` is the byte stride between successive sets of decompression parameters located
@@ -21186,8 +21440,8 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
-    /// - `session` is the [`VkDataGraphPipelineSessionARM`](DataGraphPipelineSessionARM) that data
-    ///   graph pipeline being dispatched will use.
+    /// - `session` is the [`VkDataGraphPipelineSessionARM`](DataGraphPipelineSessionARM) that the
+    ///   data graph pipeline being dispatched will use.
     /// - `pInfo` is `NULL` or a pointer to a
     ///   [`VkDataGraphPipelineDispatchInfoARM`](DataGraphPipelineDispatchInfoARM) structure.
     ///
@@ -22064,7 +22318,7 @@ impl crate::Device {
     /// - `counterBufferOffset` is the offset into the buffer used to read the byte count, which is
     ///   used to calculate the vertex count for this draw call.
     /// - `counterOffset` is subtracted from the byte count read from the `counterBuffer` at the
-    ///   `counterBufferOffset`
+    ///   `counterBufferOffset`.
     /// - `vertexStride` is the stride in bytes between each element of the vertex data that is used
     ///   to calculate the vertex count from the counter value. This value is typically the same
     ///   value that was used in the graphics pipeline state when the transform feedback was
@@ -22635,7 +22889,7 @@ impl crate::Device {
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
     /// - `taskCount` is the number of local workgroups to dispatch in the X dimension. Y and Z
-    ///   dimension are implicitly set to one.
+    ///   dimensions are implicitly set to one.
     /// - `firstTask` is the X component of the first workgroup ID.
     ///
     /// # Safety
@@ -23330,9 +23584,8 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `commandBuffer` is the command buffer into which the command is recorded.
-    /// - `firstCounterRange`, which the specification describes under the name
-    ///   `firstCounterBuffer`: `firstCounterBuffer` is the index of the first transform feedback
-    ///   buffer corresponding to `pCounterInfos`\[0\].
+    /// - `firstCounterRange` is the index of the first transform feedback buffer corresponding to
+    ///   `pCounterInfos`\[0\].
     /// - `counterRangeCount` is the size of the `pCounterInfos` array.
     /// - `pCounterInfos` is `NULL` or a pointer to an array of
     ///   [`VkBindTransformFeedbackBuffer2InfoEXT`](BindTransformFeedbackBuffer2InfoEXT) structures
@@ -23607,8 +23860,8 @@ impl crate::Device {
     /// - `dstOffset` is the byte offset into the buffer at which to start filling, and must be a
     ///   multiple of 4.
     /// - `size` is the number of bytes to fill, and must be either a multiple of 4, or
-    ///   [`VK_WHOLE_SIZE`](WHOLE_SIZE) to fill the range from `offset` to the end of the buffer. If
-    ///   [`VK_WHOLE_SIZE`](WHOLE_SIZE) is used and the remaining size of the buffer is not a
+    ///   [`VK_WHOLE_SIZE`](WHOLE_SIZE) to fill the range from `dstOffset` to the end of the buffer.
+    ///   If [`VK_WHOLE_SIZE`](WHOLE_SIZE) is used and the remaining size of the buffer is not a
     ///   multiple of 4, then the nearest smaller multiple is used.
     /// - `data` is the 4-byte word written repeatedly to the buffer to fill `size` bytes of data.
     ///   The data word is written to memory according to the host endianness.
@@ -23657,8 +23910,8 @@ impl crate::Device {
     ///   selecting the memory range to be filled.
     /// - `dstFlags` is a [`VkAddressCommandFlagsKHR`](AddressCommandFlagsKHR) value defining the
     ///   copy flags for the destination address range.
-    /// - `data` is the 4-byte word written repeatedly to the destination range to fill `size` bytes
-    ///   of data.
+    /// - `data` is the 4-byte word written repeatedly to the destination range to fill
+    ///   `pDstRange->size` bytes of data.
     ///
     /// # Safety
     ///
@@ -23905,8 +24158,8 @@ impl crate::Device {
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
     /// - `session` is the optical flow session object on which this command is operating.
-    /// - `pExecuteInfo` Info is a pointer to a
-    ///   [`VkOpticalFlowExecuteInfoNV`](OpticalFlowExecuteInfoNV).
+    /// - `pExecuteInfo` is a pointer to a [`VkOpticalFlowExecuteInfoNV`](OpticalFlowExecuteInfoNV)
+    ///   structure.
     ///
     /// # Safety
     ///
@@ -24091,7 +24344,7 @@ impl crate::Device {
     ///   [`VkGeneratedCommandsInfoEXT`](GeneratedCommandsInfoEXT) structure containing parameters
     ///   affecting the preprocessing step.
     /// - `stateCommandBuffer` is a command buffer from which to snapshot current states affecting
-    ///   the preprocessing step. When a graphics command action token is used, graphics state is
+    ///   the preprocessing step. When a graphics action command token is used, graphics state is
     ///   snapshotted. When a compute action command token is used, compute state is snapshotted.
     ///   When a ray tracing action command token is used, ray tracing state is snapshotted. It can
     ///   be deleted at any time after this command has been recorded.
@@ -25109,7 +25362,7 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `commandBuffer` is the command buffer that will receive the marker
+    /// - `commandBuffer` is the command buffer that will receive the marker.
     /// - `pCheckpointMarker` is an opaque application-provided value that will be associated with
     ///   the checkpoint.
     ///
@@ -25240,7 +25493,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
-    /// - `firstAttachment` the first color attachment the color blending enable applies.
+    /// - `firstAttachment` the first color attachment the color blending enable applies to.
     /// - `attachmentCount` the number of color blending enables in the `pColorBlendEnables` array.
     /// - `pColorBlendEnables` an array of booleans to indicate whether color blending is enabled
     ///   for the corresponding attachment.
@@ -26520,7 +26773,7 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `commandBuffer` is command buffer whose current device mask is modified.
+    /// - `commandBuffer` is the command buffer whose current device mask is modified.
     /// - `deviceMask` is the new value of the current device mask.
     ///
     /// # Safety
@@ -26549,7 +26802,7 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `commandBuffer` is command buffer whose current device mask is modified.
+    /// - `commandBuffer` is the command buffer whose current device mask is modified.
     /// - `deviceMask` is the new value of the current device mask.
     ///
     /// # Safety
@@ -26587,7 +26840,7 @@ impl crate::Device {
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
     /// - `firstDiscardRectangle` is the index of the first discard rectangle whose state is updated
     ///   by the command.
-    /// - `discardRectangleCount` is the number of discard rectangles whose state are updated by the
+    /// - `discardRectangleCount` is the number of discard rectangles whose state is updated by the
     ///   command.
     /// - `pDiscardRectangles` is a pointer to an array of [`VkRect2D`](Rect2D) structures
     ///   specifying discard rectangles.
@@ -27618,7 +27871,7 @@ impl crate::Device {
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
     /// - `primitiveRestartEnable` controls whether a special vertex index value is treated as
     ///   restarting the assembly of primitives. It behaves in the same way as
-    ///   `VkPipelineInputAssemblyStateCreateInfo`::`primitiveRestartEnable`
+    ///   `VkPipelineInputAssemblyStateCreateInfo`::`primitiveRestartEnable`.
     ///
     /// # Safety
     ///
@@ -27659,7 +27912,7 @@ impl crate::Device {
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
     /// - `primitiveRestartEnable` controls whether a special vertex index value is treated as
     ///   restarting the assembly of primitives. It behaves in the same way as
-    ///   `VkPipelineInputAssemblyStateCreateInfo`::`primitiveRestartEnable`
+    ///   `VkPipelineInputAssemblyStateCreateInfo`::`primitiveRestartEnable`.
     ///
     /// # Safety
     ///
@@ -29322,8 +29575,8 @@ impl crate::Device {
     ///   [`VkStridedDeviceAddressRegionKHR`](StridedDeviceAddressRegionKHR) that holds the shader
     ///   binding table data for the callable shader stage.
     /// - `width` is the width of the ray trace query dimensions.
-    /// - `height` is height of the ray trace query dimensions.
-    /// - `depth` is depth of the ray trace query dimensions.
+    /// - `height` is the height of the ray trace query dimensions.
+    /// - `depth` is the depth of the ray trace query dimensions.
     ///
     /// # Safety
     ///
@@ -29394,8 +29647,8 @@ impl crate::Device {
     /// - `callableShaderBindingStride` is the size in bytes of each shader binding table record in
     ///   `callableShaderBindingTableBuffer`.
     /// - `width` is the width of the ray trace query dimensions.
-    /// - `height` is height of the ray trace query dimensions.
-    /// - `depth` is depth of the ray trace query dimensions.
+    /// - `height` is the height of the ray trace query dimensions.
+    /// - `depth` is the depth of the ray trace query dimensions.
     ///
     /// # Safety
     ///
@@ -29954,7 +30207,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `commandBuffer` is the command buffer into which the command will be recorded.
-    /// - `pInfo` specifies a pointer to an [`VkMemoryMarkerInfoAMD`](MemoryMarkerInfoAMD) structure
+    /// - `pInfo` specifies a pointer to a [`VkMemoryMarkerInfoAMD`](MemoryMarkerInfoAMD) structure
     ///   defining parameters of this command.
     ///
     /// # Safety
@@ -30195,20 +30448,58 @@ impl crate::Device {
     /// Convert a cooperative vector matrix from one layout and type to another.
     ///
     /// Calls the C command
-    /// [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixNV.html)
+    /// [`vkConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html)
+    /// with the arguments as they are. The command is provided by
+    /// [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
+    ///
+    /// # Parameters
+    ///
+    /// - `pInfo` is a pointer to a
+    ///   [`VkConvertCooperativeVectorMatrixInfoEXT`](ConvertCooperativeVectorMatrixInfoEXT)
+    ///   structure containing information about the layout conversion.
+    ///
+    /// # Safety
+    ///
+    /// The call has to satisfy the valid usage that the Vulkan specification states for
+    /// [`vkConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkConvertCooperativeVectorMatrixEXT` is not loaded: the loader returned no
+    /// pointer for it, for example because the version or the extension that provides it is not
+    /// enabled.
+    pub unsafe fn convert_cooperative_vector_matrix_ext_raw(
+        &self,
+        p_info: *const ConvertCooperativeVectorMatrixInfoEXT<'_>,
+    ) -> VkResult {
+        unsafe {
+            (self
+                .fp()
+                .convert_cooperative_vector_matrix_ext
+                .expect("vkConvertCooperativeVectorMatrixEXT is not loaded"))(
+                self.handle(), p_info
+            )
+        }
+    }
+    /// Convert a cooperative vector matrix from one layout and type to another.
+    ///
+    /// Calls the C command
+    /// [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html),
+    /// an alias of
+    /// [`vkConvertCooperativeVectorMatrixEXT`](crate::Device::convert_cooperative_vector_matrix_ext),
     /// with the arguments as they are. The command is provided by
     /// [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
     ///
     /// # Parameters
     ///
     /// - `pInfo` is a pointer to a
-    ///   [`VkConvertCooperativeVectorMatrixInfoNV`](ConvertCooperativeVectorMatrixInfoNV) structure
-    ///   containing information about the layout conversion.
+    ///   [`VkConvertCooperativeVectorMatrixInfoEXT`](ConvertCooperativeVectorMatrixInfoEXT)
+    ///   structure containing information about the layout conversion.
     ///
     /// # Safety
     ///
     /// The call has to satisfy the valid usage that the Vulkan specification states for
-    /// [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixNV.html).
+    /// [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html).
     ///
     /// # Panics
     ///
@@ -30216,7 +30507,7 @@ impl crate::Device {
     /// for it, for example because the version or the extension that provides it is not enabled.
     pub unsafe fn convert_cooperative_vector_matrix_nv_raw(
         &self,
-        p_info: *const ConvertCooperativeVectorMatrixInfoNV<'_>,
+        p_info: *const ConvertCooperativeVectorMatrixInfoEXT<'_>,
     ) -> VkResult {
         unsafe {
             (self
@@ -32181,7 +32472,7 @@ impl crate::Device {
     ///   chapter.
     /// - `pSession` is a pointer to a [`VkOpticalFlowSessionNV`](OpticalFlowSessionNV) handle
     ///   specifying the optical flow session object which will be created by this function when it
-    ///   returns [`VK_SUCCESS`](VkResult::SUCCESS)
+    ///   returns [`VK_SUCCESS`](VkResult::SUCCESS).
     ///
     /// # Safety
     ///
@@ -32348,10 +32639,11 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `pCreateInfo` is a pointer to a [`VkPrivateDataSlotCreateInfo`](PrivateDataSlotCreateInfo)
+    ///   structure.
     /// - `pAllocator` controls host memory allocation as described in the Memory Allocation
     ///   chapter.
     /// - `pPrivateDataSlot` is a pointer to a [`VkPrivateDataSlot`](PrivateDataSlot) handle in
-    ///   which the resulting private data slot is returned
+    ///   which the resulting private data slot is returned.
     ///
     /// # Safety
     ///
@@ -32391,10 +32683,11 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `pCreateInfo` is a pointer to a [`VkPrivateDataSlotCreateInfo`](PrivateDataSlotCreateInfo)
+    ///   structure.
     /// - `pAllocator` controls host memory allocation as described in the Memory Allocation
     ///   chapter.
     /// - `pPrivateDataSlot` is a pointer to a [`VkPrivateDataSlot`](PrivateDataSlot) handle in
-    ///   which the resulting private data slot is returned
+    ///   which the resulting private data slot is returned.
     ///
     /// # Safety
     ///
@@ -33291,7 +33584,7 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `pCreateInfo` is a pointer to
+    /// - `pCreateInfo` is a pointer to a
     ///   [`VkVideoSessionParametersCreateInfoKHR`](VideoSessionParametersCreateInfoKHR) structure
     ///   containing parameters to be used to create the video session parameters object.
     /// - `pAllocator` controls host memory allocation as described in the Memory Allocation
@@ -36321,6 +36614,43 @@ impl crate::Device {
             )
         }
     }
+    /// Get an internal handle for a command buffer.
+    ///
+    /// Calls the C command
+    /// [`vkGetCommandBufferInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetCommandBufferInternalHandleNV.html)
+    /// with the arguments as they are. The command is provided by
+    /// [`VK_NV_internal_handle`](NV_INTERNAL_HANDLE_NAME).
+    ///
+    /// # Parameters
+    ///
+    /// - `commandBuffer` is the command buffer to query.
+    /// - `pHandle` is a pointer to a [`VkInternalHandleNV`](InternalHandleNV) value in which the
+    ///   internal handle is returned.
+    ///
+    /// # Safety
+    ///
+    /// The call has to satisfy the valid usage that the Vulkan specification states for
+    /// [`vkGetCommandBufferInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetCommandBufferInternalHandleNV.html).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetCommandBufferInternalHandleNV` is not loaded: the loader returned no pointer
+    /// for it, for example because the version or the extension that provides it is not enabled.
+    pub unsafe fn get_command_buffer_internal_handle_nv_raw(
+        &self,
+        command_buffer: CommandBuffer,
+        p_handle: *mut InternalHandleNV,
+    ) {
+        unsafe {
+            (self
+                .fp()
+                .get_command_buffer_internal_handle_nv
+                .expect("vkGetCommandBufferInternalHandleNV is not loaded"))(
+                command_buffer,
+                p_handle,
+            )
+        }
+    }
     /// Get CUDA module cache.
     ///
     /// Calls the C command
@@ -36331,8 +36661,8 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `module` is the CUDA module.
-    /// - `pCacheSize` is a pointer containing the amount of bytes to be copied in `pCacheData`
-    /// - `pCacheData` is a pointer to a buffer in which to copy the binary cache
+    /// - `pCacheSize` is a pointer containing the amount of bytes to be copied in `pCacheData`.
+    /// - `pCacheData` is a pointer to a buffer in which to copy the binary cache.
     ///
     /// # Safety
     ///
@@ -36463,7 +36793,7 @@ impl crate::Device {
     ///   [`VkDataGraphPipelineSessionBindPointRequirementsInfoARM`](DataGraphPipelineSessionBindPointRequirementsInfoARM)
     ///   structure containing parameters for the bind point requirements query.
     /// - `pBindPointRequirementCount` is a pointer to an integer related to the number of bind
-    ///   point available or queried, as described below.
+    ///   points available or queried, as described below.
     /// - `pBindPointRequirements` is either `NULL` or a pointer to an array of
     ///   [`VkDataGraphPipelineSessionBindPointRequirementARM`](DataGraphPipelineSessionBindPointRequirementARM)
     ///   structures.
@@ -37137,8 +37467,7 @@ impl crate::Device {
     /// - `timeout` is the timeout period in units of nanoseconds. `timeout` is adjusted to the
     ///   closest value allowed by the implementation-dependent timeout accuracy, which may be
     ///   substantially longer than one nanosecond, and may be longer than the requested period.
-    /// - `pFaultCounts`, which the specification describes under the name `pFaultCount`:
-    ///   `pFaultCount` is a pointer to an integer related to the number of fault reports available
+    /// - `pFaultCounts` is a pointer to an integer related to the number of fault reports available
     ///   or queried, as described below.
     /// - `pFaultInfo` is `NULL` or a pointer to an array of
     ///   [`VkDeviceFaultInfoKHR`](DeviceFaultInfoKHR) structures in which fault information is
@@ -37638,6 +37967,37 @@ impl crate::Device {
                 self.handle(),
                 p_info,
                 p_layout,
+            )
+        }
+    }
+    /// Get an internal handle for a device.
+    ///
+    /// Calls the C command
+    /// [`vkGetDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceInternalHandleNV.html)
+    /// with the arguments as they are. The command is provided by
+    /// [`VK_NV_internal_handle`](NV_INTERNAL_HANDLE_NAME).
+    ///
+    /// # Parameters
+    ///
+    /// - `pHandle` is a pointer to a [`VkInternalHandleNV`](InternalHandleNV) value in which the
+    ///   internal handle is returned.
+    ///
+    /// # Safety
+    ///
+    /// The call has to satisfy the valid usage that the Vulkan specification states for
+    /// [`vkGetDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceInternalHandleNV.html).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetDeviceInternalHandleNV` is not loaded: the loader returned no pointer for
+    /// it, for example because the version or the extension that provides it is not enabled.
+    pub unsafe fn get_device_internal_handle_nv_raw(&self, p_handle: *mut InternalHandleNV) {
+        unsafe {
+            (self
+                .fp()
+                .get_device_internal_handle_nv
+                .expect("vkGetDeviceInternalHandleNV is not loaded"))(
+                self.handle(), p_handle
             )
         }
     }
@@ -39547,7 +39907,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `pInfo` is a pointer pointing to a `VkMemoryGetNativeBufferInfoOHOS` structure.
-    /// - `pBuffer` is a pointer to an `OH_NativeBuffer` object.
+    /// - `pBuffer` is a pointer to a `OH_NativeBuffer` object.
     ///
     /// # Safety
     ///
@@ -39793,7 +40153,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `handleType` is a [`VkExternalMemoryHandleTypeFlagBits`](ExternalMemoryHandleTypeFlagBits)
-    ///   value specifying the type of `zirconHandle`
+    ///   value specifying the type of `zirconHandle`.
     /// - `zirconHandle` is a `zx_handle_t` (Zircon) handle to the external resource.
     /// - `pMemoryZirconHandleProperties` is a pointer to a
     ///   [`VkMemoryZirconHandlePropertiesFUCHSIA`](MemoryZirconHandlePropertiesFUCHSIA) structure
@@ -39881,8 +40241,8 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `buffer` is the `OH_NativeBuffer` object specifies the buffer for which its properties are
-    ///   to be queried.
+    /// - `buffer` is the `OH_NativeBuffer` object specifying the buffer for which its properties
+    ///   are to be queried.
     /// - `pProperties` is a pointer to a
     ///   [`VkNativeBufferPropertiesOHOS`](NativeBufferPropertiesOHOS) structure in which the
     ///   properties of `buffer` are returned.
@@ -40565,7 +40925,7 @@ impl crate::Device {
     /// - `firstQuery` is the initial query index.
     /// - `queryCount` is the number of queries to read.
     /// - `dataSize` is the size in bytes of the buffer pointed to by `pData`.
-    /// - `pData` is a pointer to an application-allocated buffer where the results will be written
+    /// - `pData` is a pointer to an application-allocated buffer where the results will be written.
     /// - `stride` is the stride in bytes between results for individual queries within `pData`.
     /// - `flags` is a bitmask of [`VkQueryResultFlagBits`](QueryResultFlagBits) specifying how and
     ///   when results are returned.
@@ -40615,7 +40975,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `queue` is the [`VkQueue`](Queue) object the caller would like to retrieve checkpoint data
-    ///   for
+    ///   for.
     /// - `pCheckpointDataCount` is a pointer to an integer related to the number of checkpoint
     ///   markers available or queried, as described below.
     /// - `pCheckpointData` is either `NULL` or a pointer to an array of `VkCheckpointData2NV`
@@ -40657,7 +41017,7 @@ impl crate::Device {
     /// # Parameters
     ///
     /// - `queue` is the [`VkQueue`](Queue) object the caller would like to retrieve checkpoint data
-    ///   for
+    ///   for.
     /// - `pCheckpointDataCount` is a pointer to an integer related to the number of checkpoint
     ///   markers available or queried, as described below.
     /// - `pCheckpointData` is either `NULL` or a pointer to an array of `VkCheckpointDataNV`
@@ -40687,6 +41047,40 @@ impl crate::Device {
                 p_checkpoint_data_count,
                 p_checkpoint_data,
             )
+        }
+    }
+    /// Get an internal handle for a queue.
+    ///
+    /// Calls the C command
+    /// [`vkGetQueueInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetQueueInternalHandleNV.html)
+    /// with the arguments as they are. The command is provided by
+    /// [`VK_NV_internal_handle`](NV_INTERNAL_HANDLE_NAME).
+    ///
+    /// # Parameters
+    ///
+    /// - `queue` is the queue to query.
+    /// - `pHandle` is a pointer to a [`VkInternalHandleNV`](InternalHandleNV) value in which the
+    ///   internal handle is returned.
+    ///
+    /// # Safety
+    ///
+    /// The call has to satisfy the valid usage that the Vulkan specification states for
+    /// [`vkGetQueueInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetQueueInternalHandleNV.html).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetQueueInternalHandleNV` is not loaded: the loader returned no pointer for it,
+    /// for example because the version or the extension that provides it is not enabled.
+    pub unsafe fn get_queue_internal_handle_nv_raw(
+        &self,
+        queue: Queue,
+        p_handle: *mut InternalHandleNV,
+    ) {
+        unsafe {
+            (self
+                .fp()
+                .get_queue_internal_handle_nv
+                .expect("vkGetQueueInternalHandleNV is not loaded"))(queue, p_handle)
         }
     }
     /// Query opaque capture replay data for pipeline shader group handles.
@@ -40846,7 +41240,7 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `pipeline` is the ray tracing pipeline object containing the shaders groups.
+    /// - `pipeline` is the ray tracing pipeline object containing the shader groups.
     /// - `group` is the index of the shader group to query.
     /// - `groupShader` is the type of shader from the group to query.
     ///
@@ -41410,7 +41804,7 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `instrumentation` is the shader instrumentation object to retrieve values from
+    /// - `instrumentation` is the shader instrumentation object to retrieve values from.
     /// - `pMetricBlockCount` is a pointer to an integer related to the number of metric blocks
     ///   available or queried.
     /// - `pMetricValues` is either `NULL` or a pointer to an application-allocated buffer where the
@@ -44585,7 +44979,7 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `descriptorSet` is the descriptor set to update
+    /// - `descriptorSet` is the descriptor set to update.
     /// - `descriptorUpdateTemplate` is a [`VkDescriptorUpdateTemplate`](DescriptorUpdateTemplate)
     ///   object specifying the update mapping between `pData` and the descriptor set to update.
     /// - `pData` is a pointer to memory containing one or more
@@ -44633,7 +45027,7 @@ impl crate::Device {
     ///
     /// # Parameters
     ///
-    /// - `descriptorSet` is the descriptor set to update
+    /// - `descriptorSet` is the descriptor set to update.
     /// - `descriptorUpdateTemplate` is a [`VkDescriptorUpdateTemplate`](DescriptorUpdateTemplate)
     ///   object specifying the update mapping between `pData` and the descriptor set to update.
     /// - `pData` is a pointer to memory containing one or more
@@ -48181,7 +48575,45 @@ impl crate::Device {
     /// Convert a cooperative vector matrix from one layout and type to another.
     ///
     /// Calls the C command
-    /// [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixNV.html)
+    /// [`vkCmdConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html)
+    /// through [`Self::cmd_convert_cooperative_vector_matrix_ext_raw`], which describes the
+    /// parameters. The command is provided by
+    /// [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
+    ///
+    /// # Safety
+    ///
+    /// The same as for [`Self::cmd_convert_cooperative_vector_matrix_ext_raw`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkCmdConvertCooperativeVectorMatrixEXT` is not loaded: the loader returned no
+    /// pointer for it, for example because the version or the extension that provides it is not
+    /// enabled. Also panics if `infos` has more elements than `infoCount`, a `uint32_t`, can count.
+    #[doc(alias = "vkCmdConvertCooperativeVectorMatrixEXT")]
+    pub unsafe fn cmd_convert_cooperative_vector_matrix_ext(
+        &self,
+        command_buffer: CommandBuffer,
+        infos: &[ConvertCooperativeVectorMatrixInfoEXT<'_>],
+    ) {
+        unsafe {
+            let info_count_len: usize = infos.len();
+            self.cmd_convert_cooperative_vector_matrix_ext_raw(
+                command_buffer,
+                len_as_count(
+                    info_count_len,
+                    "vkCmdConvertCooperativeVectorMatrixEXT",
+                    "infoCount",
+                ),
+                infos.as_ptr(),
+            )
+        }
+    }
+    /// Convert a cooperative vector matrix from one layout and type to another.
+    ///
+    /// Calls the C command
+    /// [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html),
+    /// an alias of
+    /// [`vkCmdConvertCooperativeVectorMatrixEXT`](crate::Device::cmd_convert_cooperative_vector_matrix_ext),
     /// through [`Self::cmd_convert_cooperative_vector_matrix_nv_raw`], which describes the
     /// parameters. The command is provided by
     /// [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
@@ -48199,7 +48631,7 @@ impl crate::Device {
     pub unsafe fn cmd_convert_cooperative_vector_matrix_nv(
         &self,
         command_buffer: CommandBuffer,
-        infos: &[ConvertCooperativeVectorMatrixInfoNV<'_>],
+        infos: &[ConvertCooperativeVectorMatrixInfoEXT<'_>],
     ) {
         unsafe {
             let info_count_len: usize = infos.len();
@@ -56218,11 +56650,44 @@ impl crate::Device {
     /// Convert a cooperative vector matrix from one layout and type to another.
     ///
     /// Calls the C command
-    /// [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixNV.html)
+    /// [`vkConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html)
+    /// through [`Self::convert_cooperative_vector_matrix_ext_raw`], which describes the parameters.
+    /// The command is provided by [`VK_EXT_cooperative_vector`](EXT_COOPERATIVE_VECTOR_NAME).
+    ///
+    /// # Errors
+    ///
+    /// Returns the result code of the command if it is an error. The registry lists
+    /// [`VK_ERROR_OUT_OF_HOST_MEMORY`](VkResult::ERROR_OUT_OF_HOST_MEMORY),
+    /// [`VK_ERROR_UNKNOWN`](VkResult::ERROR_UNKNOWN) or
+    /// [`VK_ERROR_VALIDATION_FAILED`](VkResult::ERROR_VALIDATION_FAILED) for it.
+    ///
+    /// # Safety
+    ///
+    /// The same as for [`Self::convert_cooperative_vector_matrix_ext_raw`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkConvertCooperativeVectorMatrixEXT` is not loaded: the loader returned no
+    /// pointer for it, for example because the version or the extension that provides it is not
+    /// enabled.
+    #[doc(alias = "vkConvertCooperativeVectorMatrixEXT")]
+    pub unsafe fn convert_cooperative_vector_matrix_ext(
+        &self,
+        info: &ConvertCooperativeVectorMatrixInfoEXT<'_>,
+    ) -> crate::vk::Result<()> {
+        unsafe {
+            self.convert_cooperative_vector_matrix_ext_raw(core::ptr::from_ref(info))
+                .into_result()
+        }
+    }
+    /// Convert a cooperative vector matrix from one layout and type to another.
+    ///
+    /// Calls the C command
+    /// [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html),
+    /// an alias of
+    /// [`vkConvertCooperativeVectorMatrixEXT`](crate::Device::convert_cooperative_vector_matrix_ext),
     /// through [`Self::convert_cooperative_vector_matrix_nv_raw`], which describes the parameters.
-    /// Returns the result code of the command when it is not an error, which the registry lists as
-    /// [`VK_SUCCESS`](VkResult::SUCCESS) or [`VK_INCOMPLETE`](VkResult::INCOMPLETE). The command is
-    /// provided by [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
+    /// The command is provided by [`VK_NV_cooperative_vector`](NV_COOPERATIVE_VECTOR_NAME).
     ///
     /// # Errors
     ///
@@ -56242,12 +56707,11 @@ impl crate::Device {
     #[doc(alias = "vkConvertCooperativeVectorMatrixNV")]
     pub unsafe fn convert_cooperative_vector_matrix_nv(
         &self,
-        info: &ConvertCooperativeVectorMatrixInfoNV<'_>,
-    ) -> crate::vk::Result<VkResult> {
+        info: &ConvertCooperativeVectorMatrixInfoEXT<'_>,
+    ) -> crate::vk::Result<()> {
         unsafe {
-            let result = self.convert_cooperative_vector_matrix_nv_raw(core::ptr::from_ref(info));
-            result.into_result()?;
-            Ok(result)
+            self.convert_cooperative_vector_matrix_nv_raw(core::ptr::from_ref(info))
+                .into_result()
         }
     }
     /// Copy an acceleration structure on the host.
@@ -61751,6 +62215,33 @@ impl crate::Device {
             )
         }
     }
+    /// Get an internal handle for a command buffer.
+    ///
+    /// Calls the C command
+    /// [`vkGetCommandBufferInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetCommandBufferInternalHandleNV.html)
+    /// through [`Self::get_command_buffer_internal_handle_nv_raw`], which describes the parameters.
+    /// Returns what the command writes to `pHandle`. The command is provided by
+    /// [`VK_NV_internal_handle`](NV_INTERNAL_HANDLE_NAME).
+    ///
+    /// # Safety
+    ///
+    /// The same as for [`Self::get_command_buffer_internal_handle_nv_raw`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetCommandBufferInternalHandleNV` is not loaded: the loader returned no pointer
+    /// for it, for example because the version or the extension that provides it is not enabled.
+    #[doc(alias = "vkGetCommandBufferInternalHandleNV")]
+    pub unsafe fn get_command_buffer_internal_handle_nv(
+        &self,
+        command_buffer: CommandBuffer,
+    ) -> InternalHandleNV {
+        unsafe {
+            let mut value: InternalHandleNV = core::mem::zeroed::<InternalHandleNV>();
+            self.get_command_buffer_internal_handle_nv_raw(command_buffer, &mut value);
+            value
+        }
+    }
     /// Get CUDA module cache.
     ///
     /// Calls the C command
@@ -62908,6 +63399,30 @@ impl crate::Device {
                 core::ptr::from_ref(info),
                 core::ptr::from_mut(&mut *layout),
             )
+        }
+    }
+    /// Get an internal handle for a device.
+    ///
+    /// Calls the C command
+    /// [`vkGetDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceInternalHandleNV.html)
+    /// through [`Self::get_device_internal_handle_nv_raw`], which describes the parameters. Returns
+    /// what the command writes to `pHandle`. The command is provided by
+    /// [`VK_NV_internal_handle`](NV_INTERNAL_HANDLE_NAME).
+    ///
+    /// # Safety
+    ///
+    /// The same as for [`Self::get_device_internal_handle_nv_raw`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetDeviceInternalHandleNV` is not loaded: the loader returned no pointer for
+    /// it, for example because the version or the extension that provides it is not enabled.
+    #[doc(alias = "vkGetDeviceInternalHandleNV")]
+    pub unsafe fn get_device_internal_handle_nv(&self) -> InternalHandleNV {
+        unsafe {
+            let mut value: InternalHandleNV = core::mem::zeroed::<InternalHandleNV>();
+            self.get_device_internal_handle_nv_raw(&mut value);
+            value
         }
     }
     /// Query the current commitment for a VkDeviceMemory.
@@ -65709,6 +66224,30 @@ impl crate::Device {
             self.get_queue_checkpoint_data_nv_raw(queue, &mut count, values.as_mut_ptr());
             values.truncate(count as usize);
             values
+        }
+    }
+    /// Get an internal handle for a queue.
+    ///
+    /// Calls the C command
+    /// [`vkGetQueueInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetQueueInternalHandleNV.html)
+    /// through [`Self::get_queue_internal_handle_nv_raw`], which describes the parameters. Returns
+    /// what the command writes to `pHandle`. The command is provided by
+    /// [`VK_NV_internal_handle`](NV_INTERNAL_HANDLE_NAME).
+    ///
+    /// # Safety
+    ///
+    /// The same as for [`Self::get_queue_internal_handle_nv_raw`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if `vkGetQueueInternalHandleNV` is not loaded: the loader returned no pointer for it,
+    /// for example because the version or the extension that provides it is not enabled.
+    #[doc(alias = "vkGetQueueInternalHandleNV")]
+    pub unsafe fn get_queue_internal_handle_nv(&self, queue: Queue) -> InternalHandleNV {
+        unsafe {
+            let mut value: InternalHandleNV = core::mem::zeroed::<InternalHandleNV>();
+            self.get_queue_internal_handle_nv_raw(queue, &mut value);
+            value
         }
     }
     /// Query opaque capture replay data for pipeline shader group handles.

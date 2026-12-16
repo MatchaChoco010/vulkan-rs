@@ -917,7 +917,16 @@ pub mod command {
         version: None,
         extensions: &[c"VK_KHR_video_queue"],
     };
-    /// What the registry states about the C command [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixNV.html).
+    /// What the registry states about the C command [`vkCmdConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html).
+    pub const CMD_CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT: CommandInfo = CommandInfo {
+        name: "vkCmdConvertCooperativeVectorMatrixEXT",
+        level: CommandLevel::Device,
+        success_codes: &[],
+        error_codes: &[],
+        version: None,
+        extensions: &[c"VK_EXT_cooperative_vector"],
+    };
+    /// What the registry states about the C command [`vkCmdConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdConvertCooperativeVectorMatrixEXT.html).
     pub const CMD_CONVERT_COOPERATIVE_VECTOR_MATRIX_NV: CommandInfo = CommandInfo {
         name: "vkCmdConvertCooperativeVectorMatrixNV",
         level: CommandLevel::Device,
@@ -3306,11 +3315,24 @@ pub mod command {
         version: None,
         extensions: &[c"VK_NV_ray_tracing"],
     };
-    /// What the registry states about the C command [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixNV.html).
+    /// What the registry states about the C command [`vkConvertCooperativeVectorMatrixEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html).
+    pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT: CommandInfo = CommandInfo {
+        name: "vkConvertCooperativeVectorMatrixEXT",
+        level: CommandLevel::Device,
+        success_codes: &[VkResult::SUCCESS],
+        error_codes: &[
+            VkResult::ERROR_OUT_OF_HOST_MEMORY,
+            VkResult::ERROR_UNKNOWN,
+            VkResult::ERROR_VALIDATION_FAILED,
+        ],
+        version: None,
+        extensions: &[c"VK_EXT_cooperative_vector"],
+    };
+    /// What the registry states about the C command [`vkConvertCooperativeVectorMatrixNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkConvertCooperativeVectorMatrixEXT.html).
     pub const CONVERT_COOPERATIVE_VECTOR_MATRIX_NV: CommandInfo = CommandInfo {
         name: "vkConvertCooperativeVectorMatrixNV",
         level: CommandLevel::Device,
-        success_codes: &[VkResult::SUCCESS, VkResult::INCOMPLETE],
+        success_codes: &[VkResult::SUCCESS],
         error_codes: &[
             VkResult::ERROR_OUT_OF_HOST_MEMORY,
             VkResult::ERROR_UNKNOWN,
@@ -5693,6 +5715,15 @@ pub mod command {
         version: None,
         extensions: &[c"VK_NV_cluster_acceleration_structure"],
     };
+    /// What the registry states about the C command [`vkGetCommandBufferInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetCommandBufferInternalHandleNV.html).
+    pub const GET_COMMAND_BUFFER_INTERNAL_HANDLE_NV: CommandInfo = CommandInfo {
+        name: "vkGetCommandBufferInternalHandleNV",
+        level: CommandLevel::Device,
+        success_codes: &[],
+        error_codes: &[],
+        version: None,
+        extensions: &[c"VK_NV_internal_handle"],
+    };
     /// What the registry states about the C command [`vkGetCudaModuleCacheNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetCudaModuleCacheNV.html).
     pub const GET_CUDA_MODULE_CACHE_NV: CommandInfo = CommandInfo {
         name: "vkGetCudaModuleCacheNV",
@@ -6030,6 +6061,15 @@ pub mod command {
         error_codes: &[],
         version: None,
         extensions: &[c"VK_KHR_maintenance5"],
+    };
+    /// What the registry states about the C command [`vkGetDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceInternalHandleNV.html).
+    pub const GET_DEVICE_INTERNAL_HANDLE_NV: CommandInfo = CommandInfo {
+        name: "vkGetDeviceInternalHandleNV",
+        level: CommandLevel::Device,
+        success_codes: &[],
+        error_codes: &[],
+        version: None,
+        extensions: &[c"VK_NV_internal_handle"],
     };
     /// What the registry states about the C command [`vkGetDeviceMemoryCommitment`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceMemoryCommitment.html).
     pub const GET_DEVICE_MEMORY_COMMITMENT: CommandInfo = CommandInfo {
@@ -6934,7 +6974,21 @@ pub mod command {
         version: None,
         extensions: &[c"VK_NV_cooperative_matrix"],
     };
-    /// What the registry states about the C command [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html).
+    /// What the registry states about the C command [`vkGetPhysicalDeviceCooperativeVectorPropertiesEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html).
+    pub const GET_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT: CommandInfo = CommandInfo {
+        name: "vkGetPhysicalDeviceCooperativeVectorPropertiesEXT",
+        level: CommandLevel::Instance,
+        success_codes: &[VkResult::SUCCESS, VkResult::INCOMPLETE],
+        error_codes: &[
+            VkResult::ERROR_OUT_OF_HOST_MEMORY,
+            VkResult::ERROR_OUT_OF_DEVICE_MEMORY,
+            VkResult::ERROR_UNKNOWN,
+            VkResult::ERROR_VALIDATION_FAILED,
+        ],
+        version: None,
+        extensions: &[c"VK_EXT_cooperative_vector"],
+    };
+    /// What the registry states about the C command [`vkGetPhysicalDeviceCooperativeVectorPropertiesNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html).
     pub const GET_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV: CommandInfo = CommandInfo {
         name: "vkGetPhysicalDeviceCooperativeVectorPropertiesNV",
         level: CommandLevel::Instance,
@@ -7221,6 +7275,15 @@ pub mod command {
         ],
         version: None,
         extensions: &[c"VK_KHR_get_physical_device_properties2"],
+    };
+    /// What the registry states about the C command [`vkGetPhysicalDeviceInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceInternalHandleNV.html).
+    pub const GET_PHYSICAL_DEVICE_INTERNAL_HANDLE_NV: CommandInfo = CommandInfo {
+        name: "vkGetPhysicalDeviceInternalHandleNV",
+        level: CommandLevel::Instance,
+        success_codes: &[],
+        error_codes: &[],
+        version: None,
+        extensions: &[c"VK_NV_internal_handle"],
     };
     /// What the registry states about the C command [`vkGetPhysicalDeviceMemoryProperties`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetPhysicalDeviceMemoryProperties.html).
     pub const GET_PHYSICAL_DEVICE_MEMORY_PROPERTIES: CommandInfo = CommandInfo {
@@ -7874,6 +7937,15 @@ pub mod command {
         error_codes: &[],
         version: None,
         extensions: &[c"VK_NV_device_diagnostic_checkpoints"],
+    };
+    /// What the registry states about the C command [`vkGetQueueInternalHandleNV`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetQueueInternalHandleNV.html).
+    pub const GET_QUEUE_INTERNAL_HANDLE_NV: CommandInfo = CommandInfo {
+        name: "vkGetQueueInternalHandleNV",
+        level: CommandLevel::Device,
+        success_codes: &[],
+        error_codes: &[],
+        version: None,
+        extensions: &[c"VK_NV_internal_handle"],
     };
     /// What the registry states about the C command [`vkGetRandROutputDisplayEXT`](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetRandROutputDisplayEXT.html).
     pub const GET_RAND_R_OUTPUT_DISPLAY_EXT: CommandInfo = CommandInfo {
@@ -9521,6 +9593,7 @@ pub const COMMANDS: &[CommandInfo] = &[
     command::CMD_CLEAR_COLOR_IMAGE,
     command::CMD_CLEAR_DEPTH_STENCIL_IMAGE,
     command::CMD_CONTROL_VIDEO_CODING_KHR,
+    command::CMD_CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT,
     command::CMD_CONVERT_COOPERATIVE_VECTOR_MATRIX_NV,
     command::CMD_COPY_ACCELERATION_STRUCTURE_KHR,
     command::CMD_COPY_ACCELERATION_STRUCTURE_NV,
@@ -9783,6 +9856,7 @@ pub const COMMANDS: &[CommandInfo] = &[
     command::CMD_WRITE_TIMESTAMP2,
     command::CMD_WRITE_TIMESTAMP2_KHR,
     command::COMPILE_DEFERRED_NV,
+    command::CONVERT_COOPERATIVE_VECTOR_MATRIX_EXT,
     command::CONVERT_COOPERATIVE_VECTOR_MATRIX_NV,
     command::COPY_ACCELERATION_STRUCTURE_KHR,
     command::COPY_ACCELERATION_STRUCTURE_TO_MEMORY_KHR,
@@ -9972,6 +10046,7 @@ pub const COMMANDS: &[CommandInfo] = &[
     command::GET_CALIBRATED_TIMESTAMPS_EXT,
     command::GET_CALIBRATED_TIMESTAMPS_KHR,
     command::GET_CLUSTER_ACCELERATION_STRUCTURE_BUILD_SIZES_NV,
+    command::GET_COMMAND_BUFFER_INTERNAL_HANDLE_NV,
     command::GET_CUDA_MODULE_CACHE_NV,
     command::GET_DATA_GRAPH_PIPELINE_AVAILABLE_PROPERTIES_ARM,
     command::GET_DATA_GRAPH_PIPELINE_PROPERTIES_ARM,
@@ -10004,6 +10079,7 @@ pub const COMMANDS: &[CommandInfo] = &[
     command::GET_DEVICE_IMAGE_SPARSE_MEMORY_REQUIREMENTS_KHR,
     command::GET_DEVICE_IMAGE_SUBRESOURCE_LAYOUT,
     command::GET_DEVICE_IMAGE_SUBRESOURCE_LAYOUT_KHR,
+    command::GET_DEVICE_INTERNAL_HANDLE_NV,
     command::GET_DEVICE_MEMORY_COMMITMENT,
     command::GET_DEVICE_MEMORY_OPAQUE_CAPTURE_ADDRESS,
     command::GET_DEVICE_MEMORY_OPAQUE_CAPTURE_ADDRESS_KHR,
@@ -10079,6 +10155,7 @@ pub const COMMANDS: &[CommandInfo] = &[
     command::GET_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES2_EXT,
     command::GET_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES_KHR,
     command::GET_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES_NV,
+    command::GET_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT,
     command::GET_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV,
     command::GET_PHYSICAL_DEVICE_DESCRIPTOR_SIZE_EXT,
     command::GET_PHYSICAL_DEVICE_DIRECT_FB_PRESENTATION_SUPPORT_EXT,
@@ -10104,6 +10181,7 @@ pub const COMMANDS: &[CommandInfo] = &[
     command::GET_PHYSICAL_DEVICE_IMAGE_FORMAT_PROPERTIES,
     command::GET_PHYSICAL_DEVICE_IMAGE_FORMAT_PROPERTIES2,
     command::GET_PHYSICAL_DEVICE_IMAGE_FORMAT_PROPERTIES2_KHR,
+    command::GET_PHYSICAL_DEVICE_INTERNAL_HANDLE_NV,
     command::GET_PHYSICAL_DEVICE_MEMORY_PROPERTIES,
     command::GET_PHYSICAL_DEVICE_MEMORY_PROPERTIES2,
     command::GET_PHYSICAL_DEVICE_MEMORY_PROPERTIES2_KHR,
@@ -10158,6 +10236,7 @@ pub const COMMANDS: &[CommandInfo] = &[
     command::GET_QUERY_POOL_RESULTS,
     command::GET_QUEUE_CHECKPOINT_DATA2_NV,
     command::GET_QUEUE_CHECKPOINT_DATA_NV,
+    command::GET_QUEUE_INTERNAL_HANDLE_NV,
     command::GET_RAND_R_OUTPUT_DISPLAY_EXT,
     command::GET_RAY_TRACING_CAPTURE_REPLAY_SHADER_GROUP_HANDLES_KHR,
     command::GET_RAY_TRACING_SHADER_GROUP_HANDLES_KHR,
