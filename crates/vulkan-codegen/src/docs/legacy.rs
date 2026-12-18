@@ -899,14 +899,14 @@ mod tests {
         let of_kind = |kind| ir.legacy.iter().filter(move |mark| mark.kind == kind);
         assert_eq!(
             kinds.map(|kind| of_kind(kind).count()),
-            [128, 91, 2],
+            crate::test_support::as_of_the_registry(&[(363, [128, 91, 2]), (372, [132, 96, 2])]),
             "the names that the registry marks as legacy"
         );
         assert_eq!(
             kinds.map(|kind| of_kind(kind)
                 .map(|mark| mark.marked_by.len())
                 .sum::<usize>()),
-            [185, 116, 2],
+            crate::test_support::as_of_the_registry(&[(363, [185, 116, 2]), (372, [189, 121, 2])]),
             "the entries of the <deprecate> blocks: several versions and extensions mark the same name"
         );
         let links = ir
@@ -923,7 +923,10 @@ mod tests {
             located("appendices/legacy.adoc"),
             "the descriptions locate the anchors that the registry links to, all of them in the appendix"
         );
-        assert_eq!(links.len(), 12);
+        assert_eq!(
+            links.len(),
+            crate::test_support::as_of_the_registry(&[(363, 12), (372, 13)])
+        );
         let left_out = of_kind(LegacyKind::Type)
             .filter(|mark| model.links.get(&mark.name).is_none())
             .map(|mark| mark.name.as_str())
@@ -933,7 +936,7 @@ mod tests {
         let stated = |mark: &&Legacy| !model.legacy_statement(&Cfg::default(), mark).is_empty();
         assert_eq!(
             kinds.map(|kind| of_kind(kind).filter(stated).count()),
-            [83, 61, 2],
+            crate::test_support::as_of_the_registry(&[(363, [83, 61, 2]), (372, [87, 66, 2])]),
             "the marks that the specification shows, with the five macros"
         );
         let is_an_alias = |mark: &&Legacy| model.canonical(&mark.name) != mark.name;

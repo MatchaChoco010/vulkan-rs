@@ -2302,7 +2302,7 @@ mod tests {
         for (_, anchor, page) in &expected {
             assert_eq!(docs.anchors.get(*anchor).map(String::as_str), Some(*page));
         }
-        let anchors = crate::test_support::as_of_the_registry(&[(363, 2), (371, 3)]);
+        let anchors = crate::test_support::as_of_the_registry(&[(363, 2), (371, 3), (372, 4)]);
         assert_eq!(
             docs.anchors.len(),
             12 + anchors,
