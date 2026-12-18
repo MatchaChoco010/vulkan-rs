@@ -4248,21 +4248,34 @@ fn generated_documentation_matches_the_specification() {
             entries("feature"),
             spec.legacy.entries_of_other_apis
         ],
-        [185, 116, 2, 0],
+        if vk::HEADER_VERSION >= 372 {
+            [189, 121, 2, 0]
+        } else {
+            [185, 116, 2, 0]
+        },
         "the <deprecate> blocks of the versions and extensions of the vulkan API list this many types, commands and features, and the last number is what the blocks of the other versions and extensions list, which the bindings leave out with them"
     );
     assert_eq!(
         ["type", "command", "feature"].map(|kind| spec.legacy.names(kind)),
-        [128, 91, 2],
+        if vk::HEADER_VERSION >= 372 {
+            [132, 96, 2]
+        } else {
+            [128, 91, 2]
+        },
         "this many different types, commands and features are marked as legacy, some of them by several versions and extensions"
     );
+    let [types_shown, commands_shown, features_shown] = if vk::HEADER_VERSION >= 372 {
+        [87, 66, 2]
+    } else {
+        [83, 61, 2]
+    };
     assert_eq!(
         ["type", "command", "feature"].map(|kind| checker
             .legacy_shown
             .get(kind)
             .copied()
             .unwrap_or(0)),
-        [83, 61, 2],
+        [types_shown, commands_shown, features_shown],
         "the specification shows this many of the marked types, commands and features as legacy: those that a version marks, or an extension that is at least as promoted as they are (core, then KHR, then EXT, then a vendor), and that are not type aliases"
     );
     assert_eq!(
@@ -4287,7 +4300,13 @@ fn generated_documentation_matches_the_specification() {
             .get(kind)
             .copied()
             .unwrap_or(0)),
-        [83 - LEGACY_MACROS_WITHOUT_AN_ITEM.len(), 61, 61, 2, 2],
+        [
+            types_shown - LEGACY_MACROS_WITHOUT_AN_ITEM.len(),
+            commands_shown,
+            commands_shown,
+            features_shown,
+            features_shown
+        ],
         "the legacy statement is in the documentation of every type that is shown as legacy except the version macros that the bindings do not have, because they have the macros that supersede them; of the raw method and the wrapper of every such command; and of the member and the setter of every such feature"
     );
     assert_eq!(

@@ -2302,10 +2302,25 @@ mod tests {
         for (_, anchor, page) in &expected {
             assert_eq!(docs.anchors.get(*anchor).map(String::as_str), Some(*page));
         }
-        let anchors = crate::test_support::as_of_the_registry(&[(363, 2), (371, 3)]);
+        let links = vulkan_registry::Registry::get()
+            .legacy
+            .iter()
+            .map(|mark| mark.link.as_str())
+            .collect::<BTreeSet<_>>();
+        let anchors = expected
+            .iter()
+            .map(|(_, anchor, _)| *anchor)
+            .collect::<BTreeSet<_>>();
         assert_eq!(
-            docs.anchors.len(),
-            12 + anchors,
+            anchors.len(),
+            crate::test_support::as_of_the_registry(&[(363, 2), (371, 3)]),
+        );
+        assert_eq!(
+            docs.anchors
+                .keys()
+                .map(String::as_str)
+                .collect::<BTreeSet<_>>(),
+            &links | &anchors,
             "with the links of the registry"
         );
     }
